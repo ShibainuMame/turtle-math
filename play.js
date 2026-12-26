@@ -133,11 +133,12 @@ function spark(mood) {
   pool.pet.append(el);
   setTimeout(() => el.remove(), 1450);
 }
+const bondMessage = (l) => (tankLimit(l) > tankLimit(l - 1) ? lines.room[0] : lines.close[l - 1]);
 function unlockMessage(l) {
   const goodsNews = [...catalog.values()]
     .filter((i) => i.level === l && i.price != null)
     .map((i) => i.name);
-  return `<div class="friend-level">なかよし Lv.${l}！<div>${benefit(l)}</div>${goodsNews.length ? "<small>おみせに とうじょう　" + goodsNews.join("・") + "</small>" : ""}</div>`;
+  return `<div class="friend-level">なかよし Lv.${l}！<div>${benefit(l)}</div>${tankLimit(l) > tankLimit(l - 1) ? `<strong class="roomUp">${lines.room[0]}<br>それぞれ ${tankLimit(l)}ポイント！</strong>` : ""}${goodsNews.length ? "<small>おみせに とうじょう　" + goodsNews.join("・") + "</small>" : ""}</div>`;
 }
 function cheerLevel() {
   const l = state.bond;
@@ -146,7 +147,7 @@ function cheerLevel() {
   $(".award")?.remove();
   pool.home.insertAdjacentHTML("beforeend", '<div class="award">' + unlockMessage(l) + "</div>");
   effect("bond");
-  respond(address("bond", lines.close[l - 1], true), l === 30 ? "rainbow" : "party");
+  respond(address("bond", bondMessage(l), true), l === 30 ? "rainbow" : "party");
 }
 function earnedPlay(action) {
   lastAction = action;

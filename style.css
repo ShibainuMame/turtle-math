@@ -1038,74 +1038,21 @@ article button svg {
 }
 .friend {
   position: absolute;
-  width: min(9vw, 10vh);
-  animation: cruise var(--speed) var(--delay) linear infinite;
-  pointer-events: none;
-}
-.friend svg {
-  animation: drifting 2.6s ease-in-out infinite alternate;
-}
-.friend.tiny {
-  width: 6vw;
 }
 @keyframes drifting {
   to {
     transform: translateY(-25%) rotate(6deg);
   }
 }
-@keyframes cruise {
-  0%,
-  100% {
-    transform: translateX(calc(5vw - var(--start))) scaleX(-1);
-  }
-  47% {
-    transform: translateX(calc(85vw - var(--start))) scaleX(-1);
-  }
-  50% {
-    transform: translateX(calc(85vw - var(--start))) scaleX(1);
-  }
-  97% {
-    transform: translateX(calc(5vw - var(--start))) scaleX(1);
-  }
-}
-.friend.crab {
-  top: 68% !important;
-  animation-timing-function: ease-in-out;
-}
-.friend.crab svg {
-  animation: scuttle 0.65s steps(2) infinite alternate;
-}
 @keyframes scuttle {
   to {
     transform: translateY(-7%) rotate(5deg);
   }
 }
-:is(.friend.jelly, .friend.azure),
-.friend.horse {
-  animation: bob 8s ease-in-out infinite alternate;
-  animation-delay: var(--delay);
-}
-.friend.horse {
-  animation-duration: 11s;
-}
-:is(.friend.jelly, .friend.azure) svg {
-  animation: pulse 1.7s ease-in-out infinite alternate;
-}
 @keyframes pulse {
   to {
     transform: scale(0.88, 1.12);
   }
-}
-@keyframes bob {
-  from {
-    transform: translate(-12vw, -8vh);
-  }
-  to {
-    transform: translate(6vw, 13vh);
-  }
-}
-.friend.shrimp svg {
-  animation-duration: 0.72s;
 }
 .locked {
   background: #e3eff1;
@@ -1157,12 +1104,6 @@ article {
 .feed,
 nav {
   z-index: 2;
-}
-:is(.friend.jelly, .friend.azure) {
-  left: 65% !important;
-}
-.friend.horse {
-  left: 19% !important;
 }
 @media (orientation: portrait) {
   .landmark {
@@ -1680,9 +1621,6 @@ nav {
 .pay {
   margin: 10px auto;
 }
-.friend.azure {
-  left: 38% !important;
-}
 @media (max-width: 620px) {
   header {
     gap: 5px;
@@ -1983,17 +1921,8 @@ article .sample svg {
 .backdrop.festival .landmark {
   animation: parade 12s ease-in-out infinite alternate;
 }
-.backdrop.dream .landmark,
-.friend.bird > svg {
+.backdrop.dream .landmark {
   animation: peek 2s ease-in-out infinite alternate;
-}
-.friend.frog > svg,
-.friend.bunny > svg {
-  animation: drifting 0.75s ease-out infinite alternate;
-}
-.friend.legend > svg,
-.friend.dragon > svg {
-  animation: drifting 1.4s ease-in-out infinite alternate;
 }
 @media (max-width: 740px) {
   .panel .shops button {
@@ -2368,4 +2297,137 @@ nav svg {
 }
 .home .pet .sparks svg {
   pointer-events: none;
+}
+
+.home .friend[data-piece] {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  animation: lanes var(--speed) var(--delay) ease-in-out infinite;
+}
+.home .friend[data-piece] > svg {
+  width: var(--art);
+  height: var(--art);
+  animation: finFloat 2.8s ease-in-out infinite alternate;
+}
+.home .friend[data-piece].delighted {
+  animation-play-state: paused;
+}
+.home .friend[data-piece].delighted > svg {
+  animation: peek 0.35s 3 alternate;
+}
+.home .friend[data-piece].crab > svg {
+  animation: scuttle 0.65s steps(2) infinite alternate;
+}
+.home .friend[data-piece]:is(.jelly, .azure) > svg {
+  animation: pulse 1.7s ease-in-out infinite alternate;
+}
+@keyframes lanes {
+  0%,
+  100% {
+    transform: translate(0, 0) scaleX(-1);
+  }
+  24% {
+    transform: translate(calc(var(--dx) * 0.5), var(--dy)) scaleX(-1);
+  }
+  46% {
+    transform: translate(var(--dx), 0) scaleX(-1);
+  }
+  50% {
+    transform: translate(var(--dx), 0);
+  }
+  76% {
+    transform: translate(calc(var(--dx) * 0.5), var(--dy));
+  }
+  96% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes finFloat {
+  to {
+    transform: translateY(-4%) rotate(4deg);
+  }
+}
+.capacity {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px auto;
+  max-width: 600px;
+}
+.capacity label {
+  background: #fff;
+  border-radius: 16px;
+  padding: 7px 10px;
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(14px, 2vw, 18px);
+  color: #15516a;
+}
+.capacity progress {
+  display: block;
+  width: 100%;
+  height: 16px;
+  accent-color: #138891;
+  margin-top: 4px;
+}
+.capacity label:nth-child(2) progress {
+  accent-color: #ad65bc;
+}
+.sizeTag {
+  display: block;
+  font-size: 15px;
+  background: #def6ef;
+  color: #125754;
+  border-radius: 12px;
+  padding: 4px 8px;
+  margin: 4px auto;
+}
+.compare {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 6%;
+  background: linear-gradient(#cff6ff, #82deeb);
+  border-radius: 20px;
+  margin: auto;
+  width: min(68vw, 320px);
+  padding: 6px;
+}
+.compare > svg {
+  width: 48%;
+}
+.compare span svg {
+  width: 100%;
+}
+.showcase:has(.compare) .sample {
+  width: min(24vw, 16vh);
+  margin: 5px auto;
+}
+.showcase {
+  max-height: 90vh;
+  overflow: auto;
+  text-align: center;
+}
+.roomUp {
+  display: block;
+  background: #fff1ac;
+  color: #70470d;
+  border-radius: 20px;
+  padding: 6px;
+  animation: peek 0.55s 4 alternate;
+}
+.home .decor svg {
+  display: block;
+  width: 100%;
+}
+.home .pet {
+  z-index: 1;
+}
+.home .friend[data-piece]:is(.bird, .bunny, .frog) > svg {
+  animation-duration: 0.86s;
+}
+.home .friend[data-piece]:is(.legend, .dragon) > svg {
+  animation-duration: 3.4s;
 }

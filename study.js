@@ -331,7 +331,7 @@ function results() {
     const scene = scenes.shift();
     const text =
       scene === "bond"
-        ? address("bond", lines.close[state.bond - 1], true)
+        ? address("bond", bondMessage(state.bond), true)
         : address(scene, studyLine(scene));
     $("#praise").textContent = text;
     speak(text, praise);

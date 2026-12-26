@@ -43,8 +43,8 @@ for (const [i, theme] of themes.entries()) {
     "",
     `### ${theme}　${themeTitles[i]}（${items.length}点）`,
     "",
-    "|商品|分類|必要コイン（枚）|なかよし|ハート|商品ID|",
-    "|---|---|---|---:|---:|---|",
+    "|商品|分類|必要コイン（枚）|なかよし|ハート|商品ID|サイズ・配置ポイント|",
+    "|---|---|---|---:|---:|---|---|",
   );
   for (const t of items) {
     const cost =
@@ -59,7 +59,7 @@ for (const [i, theme] of themes.entries()) {
                 .filter(Boolean)
                 .join(" ／ ");
     out.push(
-      `| ${t.name} | ${categories[t.cat]} | ${cost} | Lv.${t.level} | ${milestones[t.level - 1]}個 | ${t.id} |`,
+      `| ${t.name} | ${categories[t.cat]} | ${cost} | Lv.${t.level} | ${milestones[t.level - 1]}個 | ${t.id} | ${t.size ? t.size + " ・ " + t.cost : "対象外"} |`,
     );
   }
 }

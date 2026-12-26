@@ -46,6 +46,9 @@ function fresh() {
 }
 const natural = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e10;
 function decode(raw) {
+  return trimTank(readGame(raw));
+}
+function readGame(raw) {
   const data = JSON.parse(raw);
 
   if (![1, 2, 3, 4, 5, 6, 7].includes(data?.version)) throw Error();

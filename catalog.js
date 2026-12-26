@@ -174,3 +174,84 @@ const emptyStock = () =>
       .slice(1)
       .map((id) => [id, 0]),
   );
+
+// The second value adjusts the visible silhouette within each size class.
+const tankUnits = { S: [1, 1], M: [2, 1.4], L: [4, 2], XL: [6, 2.6] };
+const tankSizes = {
+  S: {
+    tiny: 0.86,
+    gold: 1.1,
+    guppy: 1,
+    shrimp: 0.96,
+    clown: 1.06,
+    bird: 0.97,
+    shell: 1,
+    gem: 0.96,
+    rock: 1.15,
+    pearl: 1.05,
+    plant: 1.12,
+  },
+  M: {
+    horse: 1.09,
+    jelly: 0.95,
+    azure: 1,
+    crab: 1.06,
+    tropic: 1,
+    cosmic: 1.04,
+    bunny: 0.96,
+    frog: 0.92,
+    alien: 1,
+    chameleon: 1.08,
+    rainbow: 1.12,
+    coral: 1.08,
+    chest: 1.05,
+    anchor: 0.96,
+    bouquet: 0.98,
+    moon: 0.95,
+    ufo: 1.08,
+    planet: 1,
+    egg: 0.94,
+  },
+  L: {
+    dolphin: 1.13,
+    penguin: 0.92,
+    baby: 1,
+    dragon: 1.06,
+    unicorn: 1.04,
+    castle: 1.05,
+    ice: 1.1,
+    wreck: 1.15,
+    tree: 1.04,
+    falls: 1,
+  },
+  XL: { legend: 1.08, prism: 1.05, shrine: 1, ruins: 1.07 },
+};
+for (const [size, entries] of Object.entries(tankSizes)) {
+  const [cost, scale] = tankUnits[size];
+  for (const [id, adjust] of Object.entries(entries))
+    Object.assign(lookup(id), { size, cost, scale: scale * adjust });
+}
+const tankLimit = (l) => 12 + 2 * Math.min(4, Math.floor(l / 5));
+function tankUsed(s, cat) {
+  return s.tank.reduce((n, id) => n + (lookup(id).cat === cat ? lookup(id).cost : 0), 0);
+}
+function fitsTank(s, item) {
+  return !item.cost || tankUsed(s, item.cat) + item.cost <= tankLimit(s.bond);
+}
+// Preserve placement order within each budget. Never modify ownership.
+function trimTank(s) {
+  const left = { 2: tankLimit(s.bond), 3: tankLimit(s.bond) };
+  const removed = [];
+  s.tank = s.tank.filter((id) => {
+    const { cat, cost } = lookup(id);
+    if (!cost) return true;
+    if (left[cat] < cost) {
+      removed.push(id);
+      return false;
+    }
+    left[cat] -= cost;
+    return true;
+  });
+  if (removed.length) Object.defineProperty(s, "returnedItems", { value: removed, configurable: true });
+  return s;
+}

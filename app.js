@@ -56,6 +56,28 @@ function home(message = "", mood = "", food = "") {
   meters();
   clearTimeout(timer);
   startPool(message, mood, food);
+  if (state.returnedItems) {
+    const count = state.returnedItems.length;
+    const firstCategory = lookup(state.returnedItems[0]).cat;
+    delete state.returnedItems;
+    const note = document.createElement("dialog");
+    note.className = "showcase";
+    note.innerHTML = `<h2>すいそうを せいりしたよ</h2><p>はいりきらなかった ${count}こを<br>もちものに もどしたよ。</p><button>もちものを みる</button> <button>とじる</button>`;
+    document.body.append(note);
+    note.onclick = (e) => {
+      if (e.target.tagName === "BUTTON") {
+        const bag = e.target === note.querySelector("button");
+        note.remove();
+        if (bag) {
+          cat = firstCategory;
+          store(true);
+        }
+      }
+    };
+    if (note.showModal) note.showModal();
+    else note.open = true;
+    save();
+  }
 }
 function panel(id, title, body, mood = "") {
   depart();

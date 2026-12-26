@@ -196,6 +196,7 @@ function store(bag = false, message = "") {
             .join("") +
           "</div>"
         : "") +
+      (bag && ![2, 3].includes(cat) ? "" : tankGauges()) +
       (cat === 0 ? "<div>おなか " + Math.ceil(full(state)) + " / 100</div>" : "") +
       '<p class="bubble" role="status">' +
       message +
@@ -237,7 +238,7 @@ function store(bag = false, message = "") {
             if (limited[id] !== undefined || costs.some((n, i) => n > state[routes[i].wallet]))
               body += links;
           }
-          return `<article><button class="sample kind${lookup(id).cat} ${id}" data-do="preview:${id}" aria-label="${name}を みる">${svg(itemArt(id))}</button>${name}${body}</article>`;
+          return `<article><button class="sample kind${lookup(id).cat} ${id}" data-do="preview:${id}" aria-label="${name}を みる">${svg(itemArt(id))}</button>${name}${sizeTag(lookup(id))}${body}</article>`;
         })
         .join("") +
       "</div></div>" +
@@ -274,6 +275,13 @@ function use(id) {
   }
   if (!state.items.includes(id)) return;
   if (item.cat === 5) return wearShell(state.friendship.shell === id ? "plain" : id);
+  if (!state.tank.includes(id) && !fitsTank(state, item)) {
+    const need = tankUsed(state, item.cat) + item.cost - tankLimit(state.bond);
+    cat = item.cat;
+    store(true, `${categories[cat]}を あと ${need}ポイントぶん はずしてみよう！`);
+    $(".shelf .bubble").scrollIntoView({ block: "center" });
+    return;
+  }
   if (item.cat === 1 && state.wear !== id) memory(state, "dress");
   const off = state.tank.includes(id) || state.wear === id;
   if (item.cat === 1) state.wear = off ? "" : id;
@@ -303,7 +311,7 @@ function previewItem(id) {
       : prices(item, pay)
           .map((n, i) => (n ? token(i) + n : ""))
           .join(" ");
-  dialog.innerHTML = `<h2>${item.name}</h2><div class="sample kind${item.cat} ${id}">${pic}</div><p class="cost">${label}</p><button>とじる</button>`;
+  dialog.innerHTML = `<h2>${item.name}</h2><div class="sample kind${item.cat} ${id}">${pic}</div>${item.cost ? `${sizeTag(item)}<div class="compare">${turtle("happy", state.wear)}<span style="width:${item.scale * 11}%">${pic}</span></div>${tankGauges(item.cat)}` : ""}<p class="cost">${label}</p><button>とじる</button>`;
   document.body.append(dialog);
   if (item.cat === 3) dialog.querySelector(".sample").onclick = (e) => greetFriend(e.currentTarget);
   dialog.addEventListener("close", () => dialog.remove());
@@ -321,4 +329,20 @@ function greetFriend(el) {
   effect("yes");
   clearTimeout(el.hideHeart);
   el.hideHeart = setTimeout(() => el.classList.remove("delighted"), 1100);
+}
+function sizeTag(item) {
+  return item.cost ? `<span class="sizeTag">${item.size} ・ ${item.cost}ポイント</span>` : "";
+}
+function tankGauges(only) {
+  const max = tankLimit(state.bond);
+  return (
+    '<div class="capacity">' +
+    (only ? [only] : [3, 2])
+      .map((c) => {
+        const n = tankUsed(state, c);
+        return `<label>${categories[c]} <b>${n} / ${max}</b><progress value="${n}" max="${max}"></progress></label>`;
+      })
+      .join("") +
+    "</div>"
+  );
 }

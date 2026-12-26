@@ -1,0 +1,72 @@
+const fs = require("node:fs");
+const vm = require("node:vm");
+const assert = require("node:assert/strict");
+const context = vm.createContext({ assert, console });
+for (const src of [
+  "art",
+  "math",
+  "catalog",
+  "rules",
+  "growth",
+  "save",
+  "shop",
+  "collection",
+  "aquarium",
+  "voice",
+  "play",
+])
+  vm.runInContext(fs.readFileSync(src + ".js", "utf8"), context);
+vm.runInContext(
+  `
+assert.equal(ids(2).length,21)
+assert.equal(ids(3).length,23)
+for(const i of catalog.values()){
+ if([2,3].includes(i.cat)){
+  assert.equal(i.cost,({S:1,M:2,L:4,XL:6})[i.size])
+  assert(i.scale>0 && i.scale<3)
+ }else assert.equal(i.cost,undefined)
+}
+for(let l=1;l<=30;l++){
+ const s=fresh()
+ s.feeds=milestones[l-1]
+ initGrowth(s)
+ s.coins=s.total=500
+ const cap=l<5?12:l<10?14:l<15?16:l<20?18:20
+ assert.equal(tankLimit(l),cap)
+ assert.equal(unlockMessage(l).includes("roomUp"),[5,10,15,20].includes(l))
+ assert.equal(bondMessage(l)===lines.room[0],[5,10,15,20].includes(l))
+ s.items=[...new Set([...s.items,...ids(2),...ids(3),"sky","ribbon","loveShell"])]
+ s.wear="ribbon"
+ s.friendship.shell="loveShell"
+ s.tank=["sky",...ids(2),...ids(3)]
+ const old=JSON.stringify(s)
+ const next=decode(old)
+ assert(next.returnedItems.length>0)
+ assert.equal(JSON.stringify({...next,tank:s.tank}),old)
+ assert(next.tank.includes("sky"))
+ for(const c of [2,3]){
+  assert(tankUsed(next,c)<=cap)
+  for(const id of ids(c).filter(id=>!next.tank.includes(id)))assert(!fitsTank(next,lookup(id)))
+  const exact={bond:l,tank:ids(c).sort((a,b)=>lookup(b).cost-lookup(a).cost)}
+  trimTank(exact)
+  assert.equal(tankUsed(exact,c),cap)
+  assert(!fitsTank(exact,lookup(ids(c)[0])))
+ }
+ const again=decode(JSON.stringify(next))
+ assert.deepEqual(again,next)
+ assert(!again.returnedItems)
+}
+const shopUser=fresh()
+shopUser.items.push("legend","dolphin","jelly")
+shopUser.tank=["legend","dolphin","jelly"]
+shopUser.total=shopUser.coins=500
+assert(!fitsTank(shopUser,lookup("gold")))
+assert(purchase(shopUser,"gold"))
+assert(shopUser.items.includes("gold"))
+assert(fitsTank(shopUser,lookup("castle")))
+shopUser.tank.pop()
+assert(fitsTank(shopUser,lookup("gold")))
+console.log("OK: 44 sizes, 30 levels, 4 upgrades, separate caps, purchases, over-budget migration")
+`,
+  context,
+);

@@ -9,6 +9,7 @@ function fitPool() {
   const w = p.home.clientWidth,
     h = p.home.clientHeight,
     portrait = h > w;
+  fitTank(p,w,h,feed);
   const top =
     Math.max($("header").getBoundingClientRect().bottom, $(".meters").getBoundingClientRect().bottom) +
     Math.max(h < 480 ? 8 : 18, p.say.offsetHeight - 6);
