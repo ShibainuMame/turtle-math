@@ -308,6 +308,9 @@ document.onclick = (e) => {
     preview: () => previewItem(v),
     friend: () => greetFriend(e.target.closest("button")),
     buy: () => buy(v),
+    pickSide: () => showSides(v),
+    leftSlot: () => setSide(0, v),
+    rightSlot: () => setSide(1, v),
     use: () => use(v),
     learn: choose,
     level: () => {

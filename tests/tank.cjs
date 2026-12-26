@@ -70,3 +70,44 @@ console.log("OK: 44 sizes, 30 levels, 4 upgrades, separate caps, purchases, over
 `,
   context,
 );
+vm.runInContext(
+  `
+const sideTest=fresh()
+const large=ids(2).filter(largeDecor)
+assert.equal(large.length,8)
+sideTest.items.push(...large,"temple","shell","gold")
+sideTest.tank=["castle","gold","wreck","tree","temple","shell"]
+const migrated=decode(JSON.stringify(sideTest))
+assert.deepEqual(migrated.returnedItems,["tree"])
+assert.deepEqual(migrated.items,sideTest.items)
+assert.deepEqual(tankSides(migrated),["castle","wreck"])
+assert.equal(tankUsed(migrated,2),9)
+assert(placeSide(migrated,1,"castle"))
+assert.deepEqual(tankSides(migrated),["wreck","castle"])
+assert.equal(tankUsed(migrated,2),9)
+assert(placeSide(migrated,0,"prism"))
+assert.equal(tankUsed(migrated,2),11)
+const snapshot=JSON.stringify(migrated)
+assert(!placeSide(migrated,1,"temple"))
+assert.equal(JSON.stringify(migrated),snapshot)
+assert(placeSide(migrated,0,""))
+assert(placeSide(migrated,1,"temple"))
+assert.equal(tankUsed(migrated,2),7)
+assert(migrated.tank.includes("temple"))
+assert.deepEqual(decode(JSON.stringify(migrated)),migrated)
+assert(placeSide(migrated,1,"reef"))
+assert.equal(tankUsed(migrated,2),1)
+assert(!placeSide(fresh(),1,"castle"))
+assert(!placeSide(migrated,0,"shell"))
+for(const id of [...large,"temple"]){
+ assert(placeSide(migrated,0,id))
+ assert(placeSide(migrated,1,id))
+ assert.equal(tankSides(migrated).filter(k=>k===id).length,1)
+ assert(placeSide(migrated,1,""))
+}
+migrated.friendship.sides=["temple","temple"]
+assert.throws(()=>decode(JSON.stringify(migrated)))
+console.log("OK: side swaps, move, restore, background, limits, older saves")
+`,
+  context,
+);

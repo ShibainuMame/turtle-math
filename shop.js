@@ -170,7 +170,7 @@ let cat = 0,
   pay = 0;
 function store(bag = false, message = "") {
   const list = bag
-    ? goods[cat].filter(({ id }) => state.items.includes(id) || state.stock[id] > 0)
+    ? goods[cat].filter(({ id }) => !largeDecor(id) && (state.items.includes(id) || state.stock[id] > 0))
     : [...catalog.values()]
         .filter((i) => shelf(i.id) === cat)
         .sort((a, b) => a.level - b.level || a.price - b.price);
@@ -200,7 +200,9 @@ function store(bag = false, message = "") {
       (cat === 0 ? "<div>おなか " + Math.ceil(full(state)) + " / 100</div>" : "") +
       '<p class="bubble" role="status">' +
       message +
-      '</p><div class="cards">' +
+      "</p>" +
+      (bag && cat === 2 ? sideShelf() : "") +
+      '<div class="cards">' +
       list
         .map((item) => {
           const { id, name, level, price, restore } = item;
@@ -231,7 +233,7 @@ function store(bag = false, message = "") {
               "<small>" +
               (on ? "つかってる" : "もってる") +
               "</small>" +
-              btn("use:" + id, verb, on ? "" : "primary");
+              btn("use:" + id, largeDecor(id) ? "おく ばしょ" : verb, on ? "" : "primary");
           if (!own && !bag && price) {
             if (!locked)
               body += '<small class="cost">' + tag + "</small>" + btn("buy:" + id, "かう", "primary");
@@ -242,7 +244,7 @@ function store(bag = false, message = "") {
         })
         .join("") +
       "</div></div>" +
-      (!list.length ? btn("shop", "ショップを みる") : "") +
+      (!list.length && !(bag && cat === 2) ? btn("shop", "ショップを みる") : "") +
       "<small>ゲームの なかの すいそうだよ。かめの ごはんは ずっと むりょうだよ。</small>",
   );
 }
@@ -274,6 +276,11 @@ function use(id) {
     return home("ごはんだ！", "", id);
   }
   if (!state.items.includes(id)) return;
+  if (largeDecor(id)) {
+    cat = 2;
+    store(true);
+    return showSides(id);
+  }
   if (item.cat === 5) return wearShell(state.friendship.shell === id ? "plain" : id);
   if (!state.tank.includes(id) && !fitsTank(state, item)) {
     const need = tankUsed(state, item.cat) + item.cost - tankLimit(state.bond);
@@ -345,4 +352,75 @@ function tankGauges(only) {
       .join("") +
     "</div>"
   );
+}
+
+function sideName(id) {
+  return id === "reef" ? "みずくさ と サンゴ" : id ? lookup(id).name : "なし";
+}
+function sidePicture(id) {
+  return id === "reef" ? reef() : id ? svg(id === "temple" ? motif(id) : itemArt(id)) : "";
+}
+function sideShelf() {
+  const sides = tankSides(state);
+  const slots = sides
+    .map(
+      (id, i) => `<div><b>${i ? "みぎ" : "ひだり"}</b><span>${sidePicture(id)}</span>${sideName(id)}
+ ${id ? btn((i ? "rightSlot" : "leftSlot") + ":empty", "はずす") : ""}</div>`,
+    )
+    .join("");
+  const choices = ["reef", ...state.items.filter((id) => largeDecor(id) || id === "temple")]
+    .map((id) => {
+      const info =
+        id === "reef"
+          ? "むりょう"
+          : (sideCost(id) === 6 ? "XL" : "L") + " ・ " + sideCost(id) + "ポイント";
+      return btn(
+        "pickSide:" + id,
+        `<span>${sidePicture(id)}</span>${sideName(id)}<small>${info}</small>`,
+        "sideChoice",
+      );
+    })
+    .join("");
+  return `<section class="sideShelf"><h3>おおきな かざり</h3><div class="sidePair">${slots}</div>
+ <p>かざりを えらんでね</p><div class="sideChoices">${choices}</div></section><h3>ちいさな かざり</h3>`;
+}
+function showSides(id) {
+  if (id !== "reef" && (!(largeDecor(id) || id === "temple") || !state.items.includes(id))) return;
+  const sides = tankSides(state);
+  const dialog = document.createElement("dialog");
+  dialog.className = "showcase sidePicker";
+  const actions = sides
+    .map((current, i) => {
+      const side = i ? "みぎ" : "ひだり";
+      const off = current === id;
+      return btn(
+        (i ? "rightSlot" : "leftSlot") + ":" + (off ? "empty" : id),
+        side + (off ? "から はずす" : "に おく"),
+        off ? "" : "primary",
+      );
+    })
+    .join("");
+  dialog.innerHTML = `<h2>${sideName(id)}</h2><span>${sidePicture(id)}</span><b>${sideCost(id)}ポイント</b>${tankGauges(2)}
+ <div class="sideActions">${actions}</div><form method="dialog"><button>とじる</button></form>`;
+  document.body.append(dialog);
+  dialog.onclose = () => dialog.remove();
+  if (dialog.showModal) dialog.showModal();
+  else {
+    dialog.open = true;
+    dialog.querySelector("form").onsubmit = (e) => {
+      e.preventDefault();
+      dialog.remove();
+    };
+  }
+}
+function setSide(index, id) {
+  $(".sidePicker")?.remove();
+  cat = 2;
+  if (!placeSide(state, index, id === "empty" ? "" : id)) {
+    store(true, "ポイントが たりないよ。ほかの かざりを はずしてみよう！");
+    $(".shelf .bubble").scrollIntoView({ block: "center" });
+    return;
+  }
+  save();
+  home(lines.dress[id === "empty" ? 0 : 1], "happy");
 }

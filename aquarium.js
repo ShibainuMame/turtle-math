@@ -251,10 +251,19 @@ function scenery() {
   sea.style.background = bg ? "linear-gradient(" + seaColors[bg].join(",") + ")" : "";
   sea.querySelector(".backdrop")?.remove();
   sea.querySelector(".reef").insertAdjacentHTML("beforebegin", backdrop(bg));
+  const sides = tankSides(state);
+  sea.querySelectorAll(".reef").forEach((el, i) => {
+    const id = sides[i];
+    el.hidden = !id;
+    el.classList.toggle("purchased", !!sideCost(id));
+    el.classList.toggle("grand", sideCost(id) === 6);
+    el.dataset.side = id;
+    el.innerHTML = sidePicture(id);
+  });
   return state.tank
     .map((id) => {
       const item = lookup(id);
-      if (item.cat === 4) return "";
+      if (item.cat === 4 || largeDecor(id)) return "";
       const art = svg(itemArt(id));
       if (item.cat === 2) return `<div class="decor" data-piece="${id}">${art}</div>`;
       return `<button data-piece="${id}" data-do="friend" aria-label="${item.name}" class="friend ${id}">${art}<i>${svg(heart)}</i></button>`;
@@ -267,6 +276,7 @@ function fitTank(p, w, h, feed) {
   if (p.tankWidth === w && p.tankHeight === h) return;
   p.tankWidth = w;
   p.tankHeight = h;
+  $("#sea").style.setProperty("--feed-clearance", h - feed.top + 2 + "px");
   const floor = $("nav").getBoundingClientRect().top - 6;
   const meters = $(".meters").getBoundingClientRect();
   const headerEdge = $("header").getBoundingClientRect().bottom + 5;

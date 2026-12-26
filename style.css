@@ -2431,3 +2431,116 @@ nav svg {
 .home .friend[data-piece]:is(.legend, .dragon) > svg {
   animation-duration: 3.4s;
 }
+
+/* Large pieces sit in the existing background layer, behind all swimmers. */
+#sea .reef.purchased {
+  width: min(29vw, 38vh);
+  bottom: 25%;
+  left: 1%;
+  transform: none;
+  pointer-events: none;
+}
+#sea .reef.purchased.grand {
+  width: min(33vw, 43vh);
+}
+#sea .reef.purchased.right {
+  left: auto;
+  right: 3%;
+  bottom: max(29%, var(--feed-clearance, 0px));
+}
+#sea .reef.purchased svg {
+  display: block;
+  width: 100%;
+}
+@media (orientation: portrait) {
+  #sea .reef.purchased {
+    width: 36vw;
+    bottom: 23%;
+  }
+  #sea .reef.purchased.grand {
+    width: 40vw;
+  }
+  #sea .reef.purchased.right {
+    right: 2%;
+    bottom: max(30%, var(--feed-clearance, 0px));
+  }
+}
+.sideShelf {
+  max-width: 960px;
+  margin: auto;
+}
+.sidePair,
+.sideChoices,
+.sideActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sidePair {
+  max-width: 520px;
+  margin: auto;
+}
+.sidePair > div {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  background: linear-gradient(#dbfaff, #a6e7ed);
+  border: 3px solid white;
+  border-radius: 24px;
+  padding: 8px;
+  font-size: 16px;
+}
+.sidePair b {
+  font-size: 20px;
+  width: auto;
+  padding: 0 14px;
+  border-radius: 16px;
+}
+.sidePicker b, .sideShelf b, .capacity b {
+  background: none;
+  width: auto;
+}
+.sideChoices {
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 45%), 1fr));
+}
+.sideChoice small {
+  display: block;
+  color: #146558;
+}
+.sideShelf span,
+.sidePicker > span {
+  display: block;
+  margin: auto;
+  width: 80px;
+  height: 80px;
+}
+.sideShelf span svg,
+.sidePicker > span svg {
+  width: 100%;
+  height: 100%;
+}
+.sidePicker > span {
+  width: min(28vw, 140px);
+  height: min(28vw, 140px);
+}
+.sidePicker {
+  width: min(95vw, 480px);
+  padding: 14px;
+}
+.sidePicker button,
+.sideShelf button {
+  font-size: 16px;
+  padding: 9px 4px;
+  min-height: 44px;
+}
+.sidePicker form {
+  margin-top: 16px;
+}
+.sidePicker form button {
+  padding-inline: 24px;
+}
+.sidePicker .primary {
+  background: #89e6c1;
+  color: #16496a;
+}

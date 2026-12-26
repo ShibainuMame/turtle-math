@@ -2440,6 +2440,119 @@ nav svg {
 .home .friend[data-piece]:is(.legend, .dragon) > svg {
   animation-duration: 3.4s;
 }
+
+/* Large pieces sit in the existing background layer, behind all swimmers. */
+#sea .reef.purchased {
+  width: min(29vw, 38vh);
+  bottom: 25%;
+  left: 1%;
+  transform: none;
+  pointer-events: none;
+}
+#sea .reef.purchased.grand {
+  width: min(33vw, 43vh);
+}
+#sea .reef.purchased.right {
+  left: auto;
+  right: 3%;
+  bottom: max(29%, var(--feed-clearance, 0px));
+}
+#sea .reef.purchased svg {
+  display: block;
+  width: 100%;
+}
+@media (orientation: portrait) {
+  #sea .reef.purchased {
+    width: 36vw;
+    bottom: 23%;
+  }
+  #sea .reef.purchased.grand {
+    width: 40vw;
+  }
+  #sea .reef.purchased.right {
+    right: 2%;
+    bottom: max(30%, var(--feed-clearance, 0px));
+  }
+}
+.sideShelf {
+  max-width: 960px;
+  margin: auto;
+}
+.sidePair,
+.sideChoices,
+.sideActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sidePair {
+  max-width: 520px;
+  margin: auto;
+}
+.sidePair > div {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  background: linear-gradient(#dbfaff, #a6e7ed);
+  border: 3px solid white;
+  border-radius: 24px;
+  padding: 8px;
+  font-size: 16px;
+}
+.sidePair b {
+  font-size: 20px;
+  width: auto;
+  padding: 0 14px;
+  border-radius: 16px;
+}
+.sidePicker b, .sideShelf b, .capacity b {
+  background: none;
+  width: auto;
+}
+.sideChoices {
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 45%), 1fr));
+}
+.sideChoice small {
+  display: block;
+  color: #146558;
+}
+.sideShelf span,
+.sidePicker > span {
+  display: block;
+  margin: auto;
+  width: 80px;
+  height: 80px;
+}
+.sideShelf span svg,
+.sidePicker > span svg {
+  width: 100%;
+  height: 100%;
+}
+.sidePicker > span {
+  width: min(28vw, 140px);
+  height: min(28vw, 140px);
+}
+.sidePicker {
+  width: min(95vw, 480px);
+  padding: 14px;
+}
+.sidePicker button,
+.sideShelf button {
+  font-size: 16px;
+  padding: 9px 4px;
+  min-height: 44px;
+}
+.sidePicker form {
+  margin-top: 16px;
+}
+.sidePicker form button {
+  padding-inline: 24px;
+}
+.sidePicker .primary {
+  background: #89e6c1;
+  color: #16496a;
+}
 </style>
   <body>
     <div id="sea"></div>
@@ -3075,7 +3188,8 @@ for (const [size, entries] of Object.entries(tankSizes)) {
 }
 const tankLimit = (l) => 12 + 2 * Math.min(4, Math.floor(l / 5));
 function tankUsed(s, cat) {
-  return s.tank.reduce((n, id) => n + (lookup(id).cat === cat ? lookup(id).cost : 0), 0);
+  const temple = cat === 2 && s.friendship?.sides?.includes("temple") ? 6 : 0;
+  return s.tank.reduce((n, id) => n + (lookup(id).cat === cat ? lookup(id).cost : 0), temple);
 }
 function fitsTank(s, item) {
   return !item.cost || tankUsed(s, item.cat) + item.cost <= tankLimit(s.bond);
@@ -3083,19 +3197,67 @@ function fitsTank(s, item) {
 // Preserve placement order within each budget. Never modify ownership.
 function trimTank(s) {
   const left = { 2: tankLimit(s.bond), 3: tankLimit(s.bond) };
+  validateSides(s);
+  if (s.friendship?.sides?.includes("temple")) left[2] -= 6;
+  let slots = 2;
   const removed = [];
   s.tank = s.tank.filter((id) => {
     const { cat, cost } = lookup(id);
     if (!cost) return true;
-    if (left[cat] < cost) {
+    if (left[cat] < cost || (largeDecor(id) && !slots)) {
       removed.push(id);
       return false;
     }
+    if (largeDecor(id)) slots--;
     left[cat] -= cost;
     return true;
   });
+  if (s.friendship?.sides)
+    s.friendship.sides = s.friendship.sides.map((id) => (removed.includes(id) ? "" : id));
   if (removed.length) Object.defineProperty(s, "returnedItems", { value: removed, configurable: true });
   return s;
+}
+
+// Large purchases are still recorded once in tank. Sides only track position.
+// The temple background additionally unlocks a freestanding temple.
+const largeDecor = (id) => lookup(id)?.cat === 2 && lookup(id).cost >= 4;
+const sideCost = (id) => (id === "temple" ? 6 : lookup(id)?.cost || 0);
+function tankSides(s) {
+  const placed = s.tank.filter(largeDecor);
+  return s.friendship?.sides?.slice() || [placed[0] || "reef", placed[1] || "reef"];
+}
+function validateSides(s) {
+  const sides = s.friendship?.sides;
+  if (sides === undefined) return;
+  if (
+    !Array.isArray(sides) ||
+    sides.length !== 2 ||
+    sides.some(
+      (id) =>
+        id !== "" &&
+        id !== "reef" &&
+        !(id === "temple" ? s.items.includes(id) : largeDecor(id) && s.tank.includes(id)),
+    ) ||
+    (sideCost(sides[0]) && sides[0] === sides[1]) ||
+    s.tank.some((id) => largeDecor(id) && !sides.includes(id))
+  )
+    throw Error("Invalid side decorations");
+}
+function placeSide(s, index, id) {
+  if (
+    ![0, 1].includes(index) ||
+    !(id === "" || id === "reef" || ((largeDecor(id) || id === "temple") && s.items.includes(id)))
+  )
+    return false;
+  const sides = tankSides(s);
+  if (sideCost(id) && sides[1 - index] === id) sides[1 - index] = sides[index];
+  sides[index] = id;
+  const tank = s.tank.filter((k) => !largeDecor(k)).concat(sides.filter(largeDecor));
+  const candidate = { ...s, tank, friendship: { ...s.friendship, sides } };
+  if (tankUsed(candidate, 2) > tankLimit(s.bond)) return false;
+  s.tank = tank;
+  s.friendship.sides = sides;
+  return true;
 }
 </script>
     <script>// Ordinary rewards for ten distinct questions. Pay only whole coins.
@@ -3967,7 +4129,7 @@ let cat = 0,
   pay = 0;
 function store(bag = false, message = "") {
   const list = bag
-    ? goods[cat].filter(({ id }) => state.items.includes(id) || state.stock[id] > 0)
+    ? goods[cat].filter(({ id }) => !largeDecor(id) && (state.items.includes(id) || state.stock[id] > 0))
     : [...catalog.values()]
         .filter((i) => shelf(i.id) === cat)
         .sort((a, b) => a.level - b.level || a.price - b.price);
@@ -3997,7 +4159,9 @@ function store(bag = false, message = "") {
       (cat === 0 ? "<div>おなか " + Math.ceil(full(state)) + " / 100</div>" : "") +
       '<p class="bubble" role="status">' +
       message +
-      '</p><div class="cards">' +
+      "</p>" +
+      (bag && cat === 2 ? sideShelf() : "") +
+      '<div class="cards">' +
       list
         .map((item) => {
           const { id, name, level, price, restore } = item;
@@ -4028,7 +4192,7 @@ function store(bag = false, message = "") {
               "<small>" +
               (on ? "つかってる" : "もってる") +
               "</small>" +
-              btn("use:" + id, verb, on ? "" : "primary");
+              btn("use:" + id, largeDecor(id) ? "おく ばしょ" : verb, on ? "" : "primary");
           if (!own && !bag && price) {
             if (!locked)
               body += '<small class="cost">' + tag + "</small>" + btn("buy:" + id, "かう", "primary");
@@ -4039,7 +4203,7 @@ function store(bag = false, message = "") {
         })
         .join("") +
       "</div></div>" +
-      (!list.length ? btn("shop", "ショップを みる") : "") +
+      (!list.length && !(bag && cat === 2) ? btn("shop", "ショップを みる") : "") +
       "<small>ゲームの なかの すいそうだよ。かめの ごはんは ずっと むりょうだよ。</small>",
   );
 }
@@ -4071,6 +4235,11 @@ function use(id) {
     return home("ごはんだ！", "", id);
   }
   if (!state.items.includes(id)) return;
+  if (largeDecor(id)) {
+    cat = 2;
+    store(true);
+    return showSides(id);
+  }
   if (item.cat === 5) return wearShell(state.friendship.shell === id ? "plain" : id);
   if (!state.tank.includes(id) && !fitsTank(state, item)) {
     const need = tankUsed(state, item.cat) + item.cost - tankLimit(state.bond);
@@ -4142,6 +4311,77 @@ function tankGauges(only) {
       .join("") +
     "</div>"
   );
+}
+
+function sideName(id) {
+  return id === "reef" ? "みずくさ と サンゴ" : id ? lookup(id).name : "なし";
+}
+function sidePicture(id) {
+  return id === "reef" ? reef() : id ? svg(id === "temple" ? motif(id) : itemArt(id)) : "";
+}
+function sideShelf() {
+  const sides = tankSides(state);
+  const slots = sides
+    .map(
+      (id, i) => `<div><b>${i ? "みぎ" : "ひだり"}</b><span>${sidePicture(id)}</span>${sideName(id)}
+ ${id ? btn((i ? "rightSlot" : "leftSlot") + ":empty", "はずす") : ""}</div>`,
+    )
+    .join("");
+  const choices = ["reef", ...state.items.filter((id) => largeDecor(id) || id === "temple")]
+    .map((id) => {
+      const info =
+        id === "reef"
+          ? "むりょう"
+          : (sideCost(id) === 6 ? "XL" : "L") + " ・ " + sideCost(id) + "ポイント";
+      return btn(
+        "pickSide:" + id,
+        `<span>${sidePicture(id)}</span>${sideName(id)}<small>${info}</small>`,
+        "sideChoice",
+      );
+    })
+    .join("");
+  return `<section class="sideShelf"><h3>おおきな かざり</h3><div class="sidePair">${slots}</div>
+ <p>かざりを えらんでね</p><div class="sideChoices">${choices}</div></section><h3>ちいさな かざり</h3>`;
+}
+function showSides(id) {
+  if (id !== "reef" && (!(largeDecor(id) || id === "temple") || !state.items.includes(id))) return;
+  const sides = tankSides(state);
+  const dialog = document.createElement("dialog");
+  dialog.className = "showcase sidePicker";
+  const actions = sides
+    .map((current, i) => {
+      const side = i ? "みぎ" : "ひだり";
+      const off = current === id;
+      return btn(
+        (i ? "rightSlot" : "leftSlot") + ":" + (off ? "empty" : id),
+        side + (off ? "から はずす" : "に おく"),
+        off ? "" : "primary",
+      );
+    })
+    .join("");
+  dialog.innerHTML = `<h2>${sideName(id)}</h2><span>${sidePicture(id)}</span><b>${sideCost(id)}ポイント</b>${tankGauges(2)}
+ <div class="sideActions">${actions}</div><form method="dialog"><button>とじる</button></form>`;
+  document.body.append(dialog);
+  dialog.onclose = () => dialog.remove();
+  if (dialog.showModal) dialog.showModal();
+  else {
+    dialog.open = true;
+    dialog.querySelector("form").onsubmit = (e) => {
+      e.preventDefault();
+      dialog.remove();
+    };
+  }
+}
+function setSide(index, id) {
+  $(".sidePicker")?.remove();
+  cat = 2;
+  if (!placeSide(state, index, id === "empty" ? "" : id)) {
+    store(true, "ポイントが たりないよ。ほかの かざりを はずしてみよう！");
+    $(".shelf .bubble").scrollIntoView({ block: "center" });
+    return;
+  }
+  save();
+  home(lines.dress[id === "empty" ? 0 : 1], "happy");
 }
 </script>
     <script>// Growth is independent of the wallet. One feed always counts as one heart.
@@ -5461,10 +5701,19 @@ function scenery() {
   sea.style.background = bg ? "linear-gradient(" + seaColors[bg].join(",") + ")" : "";
   sea.querySelector(".backdrop")?.remove();
   sea.querySelector(".reef").insertAdjacentHTML("beforebegin", backdrop(bg));
+  const sides = tankSides(state);
+  sea.querySelectorAll(".reef").forEach((el, i) => {
+    const id = sides[i];
+    el.hidden = !id;
+    el.classList.toggle("purchased", !!sideCost(id));
+    el.classList.toggle("grand", sideCost(id) === 6);
+    el.dataset.side = id;
+    el.innerHTML = sidePicture(id);
+  });
   return state.tank
     .map((id) => {
       const item = lookup(id);
-      if (item.cat === 4) return "";
+      if (item.cat === 4 || largeDecor(id)) return "";
       const art = svg(itemArt(id));
       if (item.cat === 2) return `<div class="decor" data-piece="${id}">${art}</div>`;
       return `<button data-piece="${id}" data-do="friend" aria-label="${item.name}" class="friend ${id}">${art}<i>${svg(heart)}</i></button>`;
@@ -5477,6 +5726,7 @@ function fitTank(p, w, h, feed) {
   if (p.tankWidth === w && p.tankHeight === h) return;
   p.tankWidth = w;
   p.tankHeight = h;
+  $("#sea").style.setProperty("--feed-clearance", h - feed.top + 2 + "px");
   const floor = $("nav").getBoundingClientRect().top - 6;
   const meters = $(".meters").getBoundingClientRect();
   const headerEdge = $("header").getBoundingClientRect().bottom + 5;
@@ -6485,6 +6735,9 @@ document.onclick = (e) => {
     preview: () => previewItem(v),
     friend: () => greetFriend(e.target.closest("button")),
     buy: () => buy(v),
+    pickSide: () => showSides(v),
+    leftSlot: () => setSide(0, v),
+    rightSlot: () => setSide(1, v),
     use: () => use(v),
     learn: choose,
     level: () => {

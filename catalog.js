@@ -233,7 +233,8 @@ for (const [size, entries] of Object.entries(tankSizes)) {
 }
 const tankLimit = (l) => 12 + 2 * Math.min(4, Math.floor(l / 5));
 function tankUsed(s, cat) {
-  return s.tank.reduce((n, id) => n + (lookup(id).cat === cat ? lookup(id).cost : 0), 0);
+  const temple = cat === 2 && s.friendship?.sides?.includes("temple") ? 6 : 0;
+  return s.tank.reduce((n, id) => n + (lookup(id).cat === cat ? lookup(id).cost : 0), temple);
 }
 function fitsTank(s, item) {
   return !item.cost || tankUsed(s, item.cat) + item.cost <= tankLimit(s.bond);
@@ -241,17 +242,65 @@ function fitsTank(s, item) {
 // Preserve placement order within each budget. Never modify ownership.
 function trimTank(s) {
   const left = { 2: tankLimit(s.bond), 3: tankLimit(s.bond) };
+  validateSides(s);
+  if (s.friendship?.sides?.includes("temple")) left[2] -= 6;
+  let slots = 2;
   const removed = [];
   s.tank = s.tank.filter((id) => {
     const { cat, cost } = lookup(id);
     if (!cost) return true;
-    if (left[cat] < cost) {
+    if (left[cat] < cost || (largeDecor(id) && !slots)) {
       removed.push(id);
       return false;
     }
+    if (largeDecor(id)) slots--;
     left[cat] -= cost;
     return true;
   });
+  if (s.friendship?.sides)
+    s.friendship.sides = s.friendship.sides.map((id) => (removed.includes(id) ? "" : id));
   if (removed.length) Object.defineProperty(s, "returnedItems", { value: removed, configurable: true });
   return s;
+}
+
+// Large purchases are still recorded once in tank. Sides only track position.
+// The temple background additionally unlocks a freestanding temple.
+const largeDecor = (id) => lookup(id)?.cat === 2 && lookup(id).cost >= 4;
+const sideCost = (id) => (id === "temple" ? 6 : lookup(id)?.cost || 0);
+function tankSides(s) {
+  const placed = s.tank.filter(largeDecor);
+  return s.friendship?.sides?.slice() || [placed[0] || "reef", placed[1] || "reef"];
+}
+function validateSides(s) {
+  const sides = s.friendship?.sides;
+  if (sides === undefined) return;
+  if (
+    !Array.isArray(sides) ||
+    sides.length !== 2 ||
+    sides.some(
+      (id) =>
+        id !== "" &&
+        id !== "reef" &&
+        !(id === "temple" ? s.items.includes(id) : largeDecor(id) && s.tank.includes(id)),
+    ) ||
+    (sideCost(sides[0]) && sides[0] === sides[1]) ||
+    s.tank.some((id) => largeDecor(id) && !sides.includes(id))
+  )
+    throw Error("Invalid side decorations");
+}
+function placeSide(s, index, id) {
+  if (
+    ![0, 1].includes(index) ||
+    !(id === "" || id === "reef" || ((largeDecor(id) || id === "temple") && s.items.includes(id)))
+  )
+    return false;
+  const sides = tankSides(s);
+  if (sideCost(id) && sides[1 - index] === id) sides[1 - index] = sides[index];
+  sides[index] = id;
+  const tank = s.tank.filter((k) => !largeDecor(k)).concat(sides.filter(largeDecor));
+  const candidate = { ...s, tank, friendship: { ...s.friendship, sides } };
+  if (tankUsed(candidate, 2) > tankLimit(s.bond)) return false;
+  s.tank = tank;
+  s.friendship.sides = sides;
+  return true;
 }
