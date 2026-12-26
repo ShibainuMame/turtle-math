@@ -1,0 +1,12 @@
+# Local game backups, standalone exports, credentials and tool caches
+/turtle-math*.html
+turtle-math*.json
+*backup*.json
+*.zip
+.env
+.env.*
+*.pem
+*.key
+__pycache__/
+node_modules/
+.DS_Store

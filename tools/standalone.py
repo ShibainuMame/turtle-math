@@ -1,0 +1,57 @@
+"""Bundle the game and all available voice clips into a portable HTML file."""
+import argparse
+import csv
+import base64
+import json
+from pathlib import Path
+import re
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--pages", action="store_true", help="Build docs/index.html for GitHub Pages")
+parser.add_argument("--check", action="store_true", help="Verify output without writing")
+args = parser.parse_args()
+
+root = Path(__file__).resolve().parents[1]
+html = (root / "index.html").read_text(encoding="utf-8")
+icon = base64.b64encode((root / "assets/icon.png").read_bytes()).decode()
+html = html.replace('href="assets/icon.png"', 'href="data:image/png;base64,' + icon + '"')
+voice_dir = root / "assets/audio/voice"
+with (voice_dir / "lines.csv").open(encoding="utf-8-sig") as f:
+    names = [row["ファイル"] for row in csv.DictReader(f)]
+if len(set(names)) != len(names) or not all(re.fullmatch(r"[a-z]+_[0-9]+\.mp3", n) for n in names):
+    raise ValueError("Invalid voice catalog")
+css = (root / "style.css").read_text(encoding="utf-8")
+html = html.replace('<link rel="stylesheet" href="style.css" />', f"<style>{css}</style>")
+
+
+def include(match):
+    script = (root / match[1]).read_text(encoding="utf-8")
+    if match[1] == "voice.js":
+        clips = {
+            name: "data:audio/mpeg;base64," + base64.b64encode((voice_dir / name).read_bytes()).decode()
+            for name in names
+        }
+        marker = "const embeddedVoices = {};"
+        if marker not in script:
+            raise ValueError("Missing embeddedVoices declaration")
+        script = script.replace(marker, "const embeddedVoices = " + json.dumps(clips) + ";")
+    return "<script>" + script + "</script>"
+
+
+html = re.sub('<script src="(.*?)"></script>', include, html)
+if re.search(r'<(?:script|img|link)\b[^>]*(?:href|src)="(?!data:)', html):
+    raise ValueError("Unbundled HTML resource")
+output = root / ("docs/index.html" if args.pages else "turtle-math.html")
+if args.pages:
+    extras = {p.name for p in output.parent.glob("*")} - {"index.html", ".nojekyll"}
+    if extras:
+        raise ValueError(f"Unexpected Pages files: {extras}")
+if args.check:
+    if output.read_bytes() != html.encode() or (args.pages and (output.parent / ".nojekyll").read_bytes()):
+        raise ValueError("Stale release. Rebuild before publishing.")
+else:
+    output.parent.mkdir(exist_ok=True)
+    if args.pages:
+        (output.parent / ".nojekyll").write_bytes(b"")
+    output.write_text(html, encoding="utf-8")
+print(f"{output.name}: {len(names)} clips, {len(html.encode())} bytes")

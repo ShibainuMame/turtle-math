@@ -1,0 +1,77 @@
+// id is both the persistent save key and the SVG illustration key.
+const categories = ["ごはん", "おしゃれ", "かざり", "おともだち", "はいけい"];
+function product(id, name, price, level = 1, options = {}) {
+  return { id, name, price, level, ...options };
+}
+function meal(id, name, price, level, restore, reaction, mood) {
+  return product(id, name, price, level, { restore, reaction, mood });
+}
+const goods = [
+  [
+    meal("food", "かめの ごはん", 0, 1, 10, "もぐもぐ！", "happy"),
+    meal("leaf", "レタス", 5, 1, 18, "しゃきしゃき！", "wink"),
+    meal("carrot", "にんじん", 8, 1, 25, "ぽりぽり！", "bounce"),
+    meal("fruit", "フルーツ", 12, 1, 35, "あまいね！", "sway"),
+    meal("cake", "とくべつ おやつ", 20, 1, 50, "しあわせ〜！", "dance"),
+    meal("prawn", "えびせんべい", 9, 2, 27, "ぽりぽり！", "wave"),
+    meal("salad", "やさいサラダ", 14, 3, 40, "しゃきしゃき！", "skip"),
+    meal("feast", "うみの ごちそう", 25, 4, 65, "もぐもぐ！", "play"),
+    meal("birthday", "おいわいケーキ", 36, 6, 95, "しあわせ〜！", "party"),
+  ],
+  [
+    product("ribbon", "リボン", 120),
+    product("hat", "ぼうし", 180),
+    product("crown", "おうかん", 300),
+    product("flower", "おはな", 100),
+    product("bow", "ちょうネクタイ", 150),
+    product("straw", "むぎわらぼうし", 80, 2),
+    product("shades", "サングラス", 140, 3),
+    product("magic", "まほうの ぼうし", 280, 4),
+    product("winter", "ゆきの ニット", 240, 5),
+    product("star", "ほしの かざり", null, 7),
+    product("suit", "うちゅうふく", 680, 8),
+    product("royal", "にじの ティアラ", null, 10),
+  ],
+  [
+    product("plant", "みずくさ", 100),
+    product("rock", "にじいろ いし", 130),
+    product("shell", "かいがら", 180),
+    product("coral", "サンゴ", 250),
+    product("castle", "おしろ", 800),
+    product("chest", "たからばこ", 500),
+    product("pearl", "しんじゅ", 60, 2),
+    product("anchor", "いかり", 220, 3),
+    product("wreck", "ちんぼつせん", 720, 6),
+  ],
+  [
+    product("gold", "きんぎょ", 260),
+    product("guppy", "グッピー", 320),
+    product("tiny", "メダカ", 200),
+    product("rainbow", "にじうお", 500),
+    product("shrimp", "こえび", 240),
+    product("clown", "クマノミ", 180, 2),
+    product("tropic", "ねったいぎょ", 270, 3),
+    product("crab", "かに", 290, 4),
+    product("jelly", "くらげ", 360, 5),
+    product("horse", "タツノオトシゴ", 520, 7),
+  ],
+  [
+    product("sky", "ゆうやけ", 1000),
+    product("lagoon", "なんごくの うみ", 340, 3),
+    product("night", "よるの うみ", 480, 4),
+    product("sakura", "さくら", 580, 5),
+    product("space", "うちゅう", 820, 7),
+    product("aurora", "オーロラ", 980, 9),
+    product("temple", "かいてい しんでん", 1200, 10),
+  ],
+];
+const catalog = new Map(goods.flatMap((list, cat) => list.map((item) => [item.id, { ...item, cat }])));
+const ids = (cat) => goods[cat].map((g) => g.id);
+const lookup = (id) => catalog.get(id);
+const gifts = Object.fromEntries(goods[1].filter((g) => g.price === null).map((g) => [g.level, g.id]));
+const emptyStock = () =>
+  Object.fromEntries(
+    ids(0)
+      .slice(1)
+      .map((id) => [id, 0]),
+  );
