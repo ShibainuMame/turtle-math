@@ -11,7 +11,7 @@ function fitPool() {
     portrait = h > w;
   const top =
     Math.max($("header").getBoundingClientRect().bottom, $(".meters").getBoundingClientRect().bottom) +
-    (h < 480 ? 8 : 18);
+    Math.max(h < 480 ? 8 : 18, p.say.offsetHeight - 6);
   const bottom = Math.min(
     h * 0.765,
     $("nav").getBoundingClientRect().top - 8,
@@ -28,6 +28,7 @@ function fitPool() {
   p.screen = w;
   p.bubbleWidth = p.say.offsetWidth;
   drawSwimmer(p);
+  if (p.ball) positionBall(p);
 }
 function drawSwimmer(p) {
   const x = p.left + pose.x * p.width,
@@ -97,6 +98,7 @@ function swimTick(now) {
     drawSwimmer(p);
     if (t >= 1) {
       p.elapsed = 0;
+      if (p.chasing) return catchBall(p);
       if (p.food) {
         p.mode = "chew";
         p.pet.classList.add("chewing");
@@ -117,14 +119,14 @@ function swimTick(now) {
   else if (p.mode === "react") {
     const approach = Math.sin(Math.PI * Math.min(p.elapsed / 2, 1));
     p.zoom = 1 + 0.105 * approach;
-    if (p.greeting) {
+    if (p.greeting || p.pet.classList.contains("near")) {
       const ease = (1 - Math.cos(Math.PI * Math.min(1, p.elapsed / 1.25))) / 2;
       pose.x = p.fromX + (0.5 - p.fromX) * 0.54 * ease;
       pose.y = p.fromY + (0.52 - p.fromY) * 0.42 * ease;
     }
     p.turn = pose.face * (1 - 0.85 * approach);
     drawSwimmer(p);
-    if (p.elapsed >= 3.8) resetPose(p);
+    if (p.elapsed >= 3.8 && !currentVoice) resetPose(p);
   } else if (p.mode === "rest" && p.elapsed >= p.duration) {
     if (p.pet.classList.contains("yawn")) {
       setFace("");
@@ -137,12 +139,19 @@ function swimTick(now) {
 function resetPose(p) {
   if (p !== pool) return;
   p.pet.className = "pet";
-  p.mode = "rest";
+  p.zoom = 1;
+  p.turn = null;
+  p.mode = p.activity ? "waiting" : "rest";
   p.elapsed = 0;
   p.duration = 0.9;
   setFace("");
   $(".award")?.remove();
-  p.say.textContent = pick(lines.home);
+  p.say.textContent =
+    p.activity === "ball"
+      ? "ボールを おしてね"
+      : p.activity === "stroke"
+        ? "やさしく なでてね"
+        : p.say.textContent;
   fitPool();
 }
 function respond(text, mood) {
@@ -159,6 +168,7 @@ function respond(text, mood) {
   p.pet.className = "pet " + mood;
   p.say.textContent = text;
   setFace(mood);
+  if (["rainbow", "hearts", "party", "starlight"].includes(mood)) spark(mood);
   speak(text);
   fitPool();
   clearTimeout(timer);
@@ -177,19 +187,9 @@ function finishMeal(p) {
   save();
   header();
   meters();
-  if (old !== state.bond) {
-    const names = [...catalog.values()]
-      .filter((i) => i.level === state.bond && i.price !== null)
-      .map((i) => i.name);
-    const gift = gifts[state.bond];
-    const news = gift ? "プレゼント　" + lookup(gift).name : "あたらしい わざ！";
-    p.home.insertAdjacentHTML(
-      "beforeend",
-      `<div class="award">なかよし Lv.${state.bond}！ ${news}<small>おみせに とうじょう　${names.join("・")}</small></div>`,
-    );
-    effect("bond");
-    respond(address("bond", pick(lines.bond)), "party");
-  } else {
+  lastAction = "meal";
+  if (old !== state.bond) cheerLevel();
+  else {
     respond(address("meal", pick([item.reaction, item.reaction + " おいしい！"])), item.mood);
   }
 }
@@ -206,6 +206,7 @@ function startPool(message, mood, food) {
     duration: 1.7,
     last: performance.now(),
   });
+  bindStrokes(p);
   if (food) {
     p.mode = "notice";
     const x = pose.x > 0.5 ? 0.01 : 0.99;

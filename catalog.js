@@ -157,6 +157,13 @@ function prices(item, pay = 0) {
     combinations[item.id] ?? [0, 1, 2, 3].map((i) => (i === (limited[item.id] ?? pay) ? item.price : 0))
   );
 }
+categories.push("こうら");
+goods.push([
+  product("loveShell", "ハートの こうら", 65),
+  product("bloomShell", "さくらの こうら", 110, 2),
+  product("starShell", "ほしぞらの こうら", 120, 3),
+]);
+Object.assign(limited, { loveShell: 1, bloomShell: 0, starShell: 2 });
 const catalog = new Map(goods.flatMap((list, cat) => list.map((item) => [item.id, { ...item, cat }])));
 const ids = (cat) => goods[cat].map((g) => g.id);
 const lookup = (id) => catalog.get(id);

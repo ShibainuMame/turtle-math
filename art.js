@@ -12,7 +12,35 @@ const ink = "#275e58",
   white = "#fff",
   pink = "#ffabb6";
 const heart = path("M40 70Q-10 37 12 16Q26 5 40 22Q54 5 68 16Q90 37 40 70", "#ff7290", "#dc536f", 4);
-function turtle(mood = "", wear = "") {
+let hexSerial = 0;
+function shellTile(id, x = 0) {
+  const [, , base, edge] = shellStyles[id];
+  const c = id === "rainbowShell" ? ["#f47d85", "#e9ad46", "#41bfa2", "#799afe"][x] : base;
+  const tile = path("M0 -29L26 -15V15L0 29L-26 15V-15Z", c, edge, 5);
+  switch (id) {
+    case "plain":
+      return tile;
+    case "loveShell":
+      return tile + group("translate(-14 -13) scale(.35)", heart);
+    case "petal":
+    case "bloomShell":
+      return (
+        tile +
+        repeat(5, (i) =>
+          group("rotate(" + 72 * i + ")", oval(0, -8, 5, 7, id === "petal" ? cream : pink)),
+        ) +
+        oval(0, 0, 5, 5, "#ffbf40")
+      );
+    case "jewel":
+      return tile + path("M0 -22L15 0L0 22L-15 0Z", "#81efff") + path("M0 -22L15 0H0Z", white);
+    default:
+      return tile + shine(0, 0, 1.28);
+  }
+}
+function shellIcon(id) {
+  return svg(group("translate(40 40) scale(1.25)", shellTile(id)));
+}
+function turtle(mood = "", wear = "", shell = state.friendship.shell) {
   const happy = ["happy", "play", "eat"].includes(mood);
   const skin = (d) => path(d, mint, ink, 4.5);
   const eye = (x) =>
@@ -27,14 +55,17 @@ function turtle(mood = "", wear = "") {
             oval(-4, -7, 5.8, 6, white) +
             oval(5, 5, 3, 3, white),
     );
-  const hex = path("M0 -29L26 -15V15L0 29L-26 15V-15Z", "#4b8b65", "#92d485", 5);
+  const hexId = "hex" + ++hexSerial;
+  const tile = repeat(4, (i) =>
+    group("translate(" + 26 * i + " " + (i % 2 ? 0 : 44) + ")", shellTile(shell, i)),
+  );
   return svg(
     `
- <defs><pattern id="hex" width="52" height="88" patternUnits="userSpaceOnUse">${[0, 52].map((x) => [0, 88].map((y) => group("translate(" + x + " " + y + ")", hex)).join("")).join("") + group("translate(26 44)", hex)}</pattern></defs>
- <g class="carapace">${skin("M245 170Q319 144 301 182Q282 201 250 198")}
+ <defs><pattern id="${hexId}" width="104" height="88" patternUnits="userSpaceOnUse">${tile + group("translate(104 44)", shellTile(shell, 0)) + group("translate(26 88)", shellTile(shell, 1)) + group("translate(78 88)", shellTile(shell, 3))}</pattern></defs>
+ <g class="carapace ${shell}">${skin("M245 170Q319 144 301 182Q282 201 250 198")}
  <g class="hind">${skin("M220 188Q294 197 270 228Q246 248 208 209")}
  ${skin("M118 169Q25 187 45 212Q66 236 128 203")}</g>
- ${path("M105 166C119 45 270 41 284 157Q296 179 263 188L120 196Z", "url(#hex)", ink, 5)}
+ ${path("M105 166C119 45 270 41 284 157Q296 179 263 188L120 196Z", "url(#" + hexId + ")", ink, 5)}
  ${path("M102 161Q202 190 279 157Q298 156 288 174Q265 216 183 216Q117 214 102 161", cream, ink, 5)}
  ${path("M196 193L194 210M235 189L240 205M264 180L270 191", "none", "#e4bc7b", 4)}
  ${path("M156 158Q228 180 280 151Q297 148 292 164Q265 188 160 180", "#8ccf85", ink, 4)}

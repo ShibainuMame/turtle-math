@@ -33,7 +33,7 @@ out.push(
   "",
   "## 商品と解放条件",
   "",
-  "共通店では金・青・紫・緑のうち好きな1色を選びます。スペシャル店の複数色は、表示された金額がすべて必要です。解放条件はなかよしレベルと累計の餌やり回数です。プレゼントは到達時に自動で受け取れます。旧版で入手した商品は再購入不要です。",
+  "共通店では金・青・紫・緑のうち好きな1色を選びます。スペシャル店の複数色は、表示された金額がすべて必要です。解放条件はなかよしレベルと累計ハート数です。プレゼントは到達時に自動で受け取れます。旧版で入手した商品は再購入不要です。",
 );
 for (const [i, theme] of themes.entries()) {
   const items = [...catalog.values()]
@@ -43,7 +43,7 @@ for (const [i, theme] of themes.entries()) {
     "",
     `### ${theme}　${themeTitles[i]}（${items.length}点）`,
     "",
-    "|商品|分類|必要コイン（枚）|なかよし|餌やり|商品ID|",
+    "|商品|分類|必要コイン（枚）|なかよし|ハート|商品ID|",
     "|---|---|---|---:|---:|---|",
   );
   for (const t of items) {
@@ -59,7 +59,7 @@ for (const [i, theme] of themes.entries()) {
                 .filter(Boolean)
                 .join(" ／ ");
     out.push(
-      `| ${t.name} | ${categories[t.cat]} | ${cost} | Lv.${t.level} | ${milestones[t.level - 1]}回 | ${t.id} |`,
+      `| ${t.name} | ${categories[t.cat]} | ${cost} | Lv.${t.level} | ${milestones[t.level - 1]}個 | ${t.id} |`,
     );
   }
 }

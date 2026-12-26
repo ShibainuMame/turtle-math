@@ -279,6 +279,10 @@ function enter(k) {
   record.count++;
   record.first += Number(!g.miss);
   if (g.index === 9) {
+    memory(state, "route" + route);
+    if (g.perfect) memory(state, "perfect");
+    lastAction = "lesson";
+    g.bondUp = grow(state, "lesson");
     const before = trackData().badges[level].stars;
     g.record = trackData().badges[level].rounds > 0 && g.first > personalBest(trackData(), level);
     g.unlocked = finishRound(trackData(), level, g.first);
@@ -296,6 +300,7 @@ function results() {
   const g = game;
   const total = g.base + g.combo + g.perfect;
   const scenes = [g.perfect ? "perfect" : "finish"];
+  if (g.bondUp) scenes.push("bond");
   if (g.won) scenes.push("starwin");
   if (g.unlocked) scenes.push("unlock");
   if (g.record) scenes.push("best");
@@ -310,6 +315,7 @@ function results() {
     g.perfect ? "パーフェクト！" : "よく できたね！",
     `${particles(g.perfect ? 32 : g.unlocked ? 20 : 0)}
  <div class="summary ${g.perfect ? "flawless" : ""}">
+ ${g.bondUp ? unlockMessage(state.bond) : ""}
  ${progress(level, g.won)}
  <div class="bubble" role="status" id="praise"></div>
  ${g.unlocked ? `<div class="new-level">レベル ${trackData().open} ・ ${routes[route].stages[trackData().open][0]}</div>` : ""}
@@ -323,12 +329,15 @@ function results() {
   function praise() {
     if (page !== "result" || game !== g || !scenes.length) return;
     const scene = scenes.shift();
-    const text = address(scene, studyLine(scene));
+    const text =
+      scene === "bond"
+        ? address("bond", lines.close[state.bond - 1], true)
+        : address(scene, studyLine(scene));
     $("#praise").textContent = text;
     speak(text, praise);
   }
   praise();
-  effect(g.perfect ? "perfect" : g.unlocked ? "unlock" : g.won ? "buy" : "yes");
+  effect(g.bondUp ? "bond" : g.perfect ? "perfect" : g.unlocked ? "unlock" : g.won ? "buy" : "yes");
   if (g.unlocked) {
     level = trackData().open;
     table = 0;

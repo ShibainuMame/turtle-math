@@ -20,6 +20,7 @@ function cape() {
   );
 }
 function itemArt(id) {
+  if (lookup(id)?.cat === 5) return group("translate(40 40) scale(1.25)", shellTile(id));
   const red = "#ff7693",
     gold = "#ffd356";
   switch (id) {
@@ -203,7 +204,7 @@ function store(bag = false, message = "") {
         .map((item) => {
           const { id, name, level, price, restore } = item;
           const own = state.items.includes(id),
-            on = state.wear === id || state.tank.includes(id);
+            on = state.friendship.shell === id || state.wear === id || state.tank.includes(id);
           const costs = prices(item, pay);
           const tag = costs.map((n, i) => (n ? "<span>" + token(i) + n + "</span>" : "")).join("");
           const links = costs
@@ -212,7 +213,7 @@ function store(bag = false, message = "") {
           const locked = !own && !state.stock[id] && (state.bond < level || price === null);
           const verb = on
             ? "はずす"
-            : { 1: "つける", 2: "かざる", 3: "よぶ", 4: "かえる" }[lookup(id).cat];
+            : { 1: "つける", 2: "かざる", 3: "よぶ", 4: "かえる", 5: "つける" }[lookup(id).cat];
           let body = "";
           if (locked)
             body = "<small>" + (price === null ? "プレゼント" : tag) + "</small>なかよし Lv." + level;
@@ -272,6 +273,8 @@ function use(id) {
     return home("ごはんだ！", "", id);
   }
   if (!state.items.includes(id)) return;
+  if (item.cat === 5) return wearShell(state.friendship.shell === id ? "plain" : id);
+  if (item.cat === 1 && state.wear !== id) memory(state, "dress");
   const off = state.tank.includes(id) || state.wear === id;
   if (item.cat === 1) state.wear = off ? "" : id;
   else {
@@ -287,7 +290,12 @@ function previewItem(id) {
   const item = lookup(id);
   const dialog = document.createElement("dialog");
   dialog.className = "showcase";
-  const pic = item.cat === 1 ? turtle("happy", id) : svg(itemArt(id));
+  const pic =
+    item.cat === 5
+      ? turtle("happy", state.wear, id)
+      : item.cat === 1
+        ? turtle("happy", id)
+        : svg(itemArt(id));
   const label = state.items.includes(id)
     ? "もってる"
     : item.price === null

@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const context = vm.createContext({ assert, console });
-for (const file of ["math", "catalog", "rules", "shop", "save", "aquarium"])
+for (const file of ["math", "catalog", "rules", "shop", "growth", "save", "aquarium"])
   vm.runInContext(fs.readFileSync(file + ".js", "utf8"), context);
 vm.runInContext(
   `
@@ -150,7 +150,7 @@ for(const item of catalog.values()){
   assert.equal(user.stock[item.id],remaining-1)
  }else{
   assert(!purchase(user,item.id))
-  if(item.cat===1)user.wear=item.id
+  if(item.cat===5)user.friendship.shell=item.id;else if(item.cat===1)user.wear=item.id
   else user.tank.push(item.id)
  }
  assert.deepEqual(decode(JSON.stringify(user)),user)
@@ -258,7 +258,7 @@ vm.runInContext(
   `
 {
  const v5=fresh()
- v5.version=5
+ v5.version=5;delete v5.friendship
  v5.routes.pop()
  delete v5.green
  delete v5.blankRate
@@ -329,7 +329,7 @@ vm.runInContext(
     }
    }
  })
- console.log("OK:",tested,"questions, missing operands, four wallets, v5 to v6")
+ console.log("OK:",tested,"questions, missing operands, four wallets, v5 to v7")
 }
 `,
   context,

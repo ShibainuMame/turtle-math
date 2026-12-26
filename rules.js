@@ -58,7 +58,19 @@ function finishRound(s, l, first) {
   }
   return false;
 }
-const milestones = [0, 5, 15, 30, 50, 80, 120, 180, 250, 350];
+const milestones = [
+  0,
+  5,
+  15,
+  30,
+  50,
+  80,
+  120,
+  180,
+  250,
+  350,
+  ...Array.from({ length: 20 }, (_, i) => 390 + i * 40),
+];
 const moves = [
   ["happy", "だいすき！"],
   ["sleep", "すやすや…"],
@@ -87,9 +99,7 @@ function feedPet(s, id, now = Date.now()) {
   s.updated = now;
   s.feeds++;
   s.love++;
-  s.bond = bond(s.feeds);
-  const gift = gifts[s.bond];
-  if (gift && !s.items.includes(gift)) s.items.push(gift);
+  grow(s, "feed", now);
   return true;
 }
 function purchase(s, id, pay = 0) {
@@ -101,5 +111,9 @@ function purchase(s, id, pay = 0) {
   routes.forEach(({ wallet }, i) => (s[wallet] -= amounts[i]));
   if (lookup(id)?.restore) s.stock[id]++;
   else s.items.push(id);
+  if (!Object.hasOwn(s.friendship.log, "purchase")) {
+    memory(s, "purchase");
+    s.friendship.firstItem = id;
+  }
   return true;
 }

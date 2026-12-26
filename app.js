@@ -44,7 +44,7 @@ function home(message = "", mood = "", food = "") {
   document.body.classList.remove("away");
   page = "home";
   syncMusic();
-  if (!message) message = pick(hungryNow() ? lines.hungry : lines.home);
+  if (!message) message = talkAtHome();
 
   header();
   main.innerHTML = `<section class="home">${scenery()}
@@ -52,7 +52,7 @@ function home(message = "", mood = "", food = "") {
  <div class="pet"><div class="say">${message}</div>
  ${btn("pet", turtle(mood, state.wear) + '<span class="sr">なでる</span>', "turtle")}</div>
  ${btn("feed", icon("food") + "ごはん", "feed")}
- <nav>${["さんすう", "ショップ", "もちもの", "きろく"].map((l, i) => btn(["learn", "shop", "bag", "log"][i], icon(["learn", "shop", "bag", "log"][i]) + l)).join("")}</nav></section>`;
+ <nav>${["さんすう", "あそぶ", "ショップ", "もちもの", "きろく"].map((l, i) => btn(["learn", "fun", "shop", "bag", "log"][i], (i === 1 ? ballPic : icon(["learn", "fun", "shop", "bag", "log"][i])) + l)).join("")}</nav></section>`;
   meters();
   clearTimeout(timer);
   startPool(message, mood, food);
@@ -140,27 +140,16 @@ function log() {
 function meters() {
   if (page !== "home") return;
   if (full(state) > 20) hungerMentioned = false;
-  const n = Math.ceil(full(state)),
-    next = milestones[state.bond];
+  const n = Math.ceil(full(state));
   $(".meters").innerHTML =
-    `<div>おなか <progress value="${n}" max="100"></progress> ${n}%</div><div>${svg(heart)} ${next ? "あと " + (next - state.feeds) + "かいで Lv." + (state.bond + 1) : "なかよし MAX"}</div>`;
-}
-function react(tapped = false) {
-  if (tapped && player) {
-    const choices = [...lines.cuddle, ...lines.home, ...moves.slice(2, state.bond + 2).map((m) => m[1])];
-    const text = pick(choices.filter((t) => !pool.say.textContent.endsWith(t)));
-    const mood = moves.find((m) => m[1] === text)?.[0] || "happy";
-    return respond(address("pet", text, true), mood);
-  }
-  const [mood, text] = pick(moves.slice(0, state.bond + 2));
-  respond(mood === "happy" ? pick(lines.cuddle) : text, mood);
+    `<div>おなか <progress value="${n}" max="100"></progress> ${n}%</div><div>${svg(heart)} ${titleAt(state.bond)} ${nextBenefit()}</div>`;
 }
 setInterval(() => {
   if (document.hidden || page !== "home") return;
   meters();
-  if (pool.food || pool.mode === "react") return;
-  if (!pool.food && hungryNow()) {
-    const text = pick(lines.hungry);
+  if (pool.activity || currentVoice || pool.food || pool.mode === "react") return;
+  if (!pool.food && !pool.activity && hungryNow()) {
+    const text = talkAtHome();
     $(".say").textContent = text;
     speak(text);
   } else if (Math.random() < 0.45) react();
@@ -170,8 +159,8 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden || page !== "home") return;
   meters();
   if (away && !pool.food) return respond(address("welcome", pick(welcomes), true), "happy");
-  if (!pool.food && hungryNow()) {
-    const text = pick(lines.hungry);
+  if (!pool.food && !pool.activity && hungryNow()) {
+    const text = talkAtHome();
     $(".say").textContent = text;
     speak(text);
   }
@@ -192,7 +181,7 @@ document.onclick = (e) => {
   const action = e.target.closest("button")?.dataset.do;
   if (!action) return;
   const [a, v] = action.split(":");
-  if (page !== "quiz" || !["key", "next"].includes(a)) effect("tap");
+  if (a !== "pet" && (page !== "quiz" || !["key", "next"].includes(a))) effect("tap");
   const actions = {
     listen: () => {
       const text = state.volume.voice ? pick(lines[v]) : "こえの おんりょうを あげてね";
@@ -201,10 +190,22 @@ document.onclick = (e) => {
     },
     home: () => home(),
     pet: () => {
-      if (pool.food) return;
-      state.love++;
-      save();
+      if (pool.food || pool.ignoreTap > performance.now()) return;
+      if (pool.activity === "stroke" && earnedPlay("stroke")) return;
       react(true);
+    },
+    fun: playMenu,
+    activity: () => activity(v),
+    toss,
+    trick: () => doTrick(v),
+    album,
+    mail: () => letter(+v),
+    read: () => readLetter(+v),
+    shells: wardrobe,
+    shell: () => wearShell(v),
+    shopShell: () => {
+      cat = shelf(v);
+      store();
     },
     unlock: () => {
       if (confirm("保護者の方へ。全レベルを解放しますか？ 元には戻せません。")) {
@@ -240,6 +241,11 @@ document.onclick = (e) => {
         setPlayer("");
         try {
           localStorage.removeItem(visitKey);
+          localStorage.removeItem(chatKey);
+          deck = [];
+          lastTalk = "";
+          sinceName = 4;
+          lastAction = "";
         } catch {}
         replaceData(fresh());
       }
@@ -359,3 +365,4 @@ $("#sea").innerHTML =
       "</div>",
   );
 home(greeting());
+if (!locked) save();

@@ -42,13 +42,13 @@ function addBadges(s) {
   return s;
 }
 function fresh() {
-  return addRoutes(addBadges(upgrade(legacy())));
+  return initGrowth(addRoutes(addBadges(upgrade(legacy()))), true);
 }
 const natural = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e10;
 function decode(raw) {
   const data = JSON.parse(raw);
 
-  if (![1, 2, 3, 4, 5, 6].includes(data?.version)) throw Error();
+  if (![1, 2, 3, 4, 5, 6, 7].includes(data?.version)) throw Error();
   const model =
     data.version === 1
       ? legacy()
@@ -57,6 +57,7 @@ function decode(raw) {
         : data.version === 4
           ? addBadges(upgrade(legacy()))
           : upgrade(legacy());
+  if (data.version < 7) delete model.friendship;
   if (data.version === 5) {
     delete model.green;
     delete model.blankRate;
@@ -93,7 +94,7 @@ function decode(raw) {
         q.a <= 999 &&
         q.b <= 999 &&
         (["+", "-", "×"].includes(q.op) ||
-          (s.version === 6 &&
+          (s.version >= 6 &&
             q.op === "÷" &&
             q.b >= 1 &&
             q.b <= 9 &&
@@ -106,7 +107,7 @@ function decode(raw) {
     )
   )
     throw Error();
-  if (s.version === 1) return addRoutes(addBadges(upgrade(s)));
+  if (s.version === 1) return initGrowth(addRoutes(addBadges(upgrade(s))));
   const validMap = (obj, keys, max) =>
     obj &&
     Object.keys(obj).length === keys.length &&
@@ -133,10 +134,10 @@ function decode(raw) {
     !Number.isSafeInteger(s.updated) ||
     s.updated < 0 ||
     !natural(s.feeds) ||
-    s.bond !== bond(s.feeds)
+    (s.version < 7 && s.bond !== Math.min(10, bond(s.feeds)))
   )
     throw Error();
-  if (s.version === 3) return addRoutes(addBadges(s));
+  if (s.version === 3) return initGrowth(addRoutes(addBadges(s)));
   if (
     !Array.isArray(s.badges) ||
     s.badges.length !== levels.length ||
@@ -157,7 +158,9 @@ function decode(raw) {
     s.blankRate = -1;
     s.routes.push(model.routes[3]);
   }
-  return s.version === 6 ? validateRoutes(s) : addRoutes(s);
+  if (s.version === 4) return initGrowth(addRoutes(s));
+  validateRoutes(s);
+  return s.version === 7 ? validateGrowth(s) : initGrowth(s);
 }
 let locked = false;
 function warning(msg) {
