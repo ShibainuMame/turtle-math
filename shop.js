@@ -162,36 +162,27 @@ function itemArt(id) {
         path("M15 28L4 14M15 28L4 23M45 21L41 39", "none", ink)
       );
     default:
-      return extraArt(id);
+      return collectionArt(id) || extraArt(id);
   }
 }
 let cat = 0,
   pay = 0;
 function store(bag = false, message = "") {
-  const specials = cat === 5;
-  const list = specials
-    ? [
-        "azure",
-        "dolphin",
-        "wizard",
-        "gem",
-        "ice",
-        "crown",
-        "gold",
-        "chest",
-        "magic",
-        "suit",
-        "space",
-        "aurora",
-      ].map(lookup)
-    : goods[cat].filter(({ id }) => !bag || state.items.includes(id) || state.stock[id] > 0);
-  const tabs = categories.map((l, i) => btn("cat:" + i, l, i === cat ? "selected" : "")).join("");
+  const list = bag
+    ? goods[cat].filter(({ id }) => state.items.includes(id) || state.stock[id] > 0)
+    : [...catalog.values()]
+        .filter((i) => shelf(i.id) === cat)
+        .sort((a, b) => a.level - b.level || a.price - b.price);
+  const tabs = (bag ? categories : themes)
+    .map((l, i) =>
+      btn("cat:" + i, (!bag && i > 0 && i < 5 ? token(i - 1) : "") + l, i === cat ? "selected" : ""),
+    )
+    .join("");
   panel(
     bag ? "bag" : "shop",
     bag ? "もちもの" : "ショップ",
-    (bag ? "" : btn("cat:5", "げんてい", specials ? "selected" : "")) +
-      tabs +
-      (!bag && !specials
+    `<div class="shelf theme${bag ? 0 : cat}"><div class="shops">${tabs}</div>${bag ? "" : "<h3>" + themeTitles[cat] + "</h3>"}` +
+      (!bag && cat === 0
         ? '<div class="pay">つかう コイン ' +
           routes
             .map(({ name }, r) =>
@@ -245,16 +236,16 @@ function store(bag = false, message = "") {
             if (limited[id] !== undefined || costs.some((n, i) => n > state[routes[i].wallet]))
               body += links;
           }
-          return `<article>${svg(itemArt(id))}${name}${body}</article>`;
+          return `<article><button class="sample kind${lookup(id).cat} ${id}" data-do="preview:${id}" aria-label="${name}を みる">${svg(itemArt(id))}</button>${name}${body}</article>`;
         })
         .join("") +
-      "</div>" +
+      "</div></div>" +
       (!list.length ? btn("shop", "ショップを みる") : "") +
       "<small>ゲームの なかの すいそうだよ。かめの ごはんは ずっと むりょうだよ。</small>",
   );
 }
 function buy(id) {
-  if (state.items.includes(id)) return;
+  if (state.items.includes(id) || shelf(id) !== cat) return;
   if (!purchase(state, id, pay)) {
     const missing = prices(lookup(id), pay)
       .map((n, i) =>
@@ -290,4 +281,36 @@ function use(id) {
   }
   save();
   home(off ? lines.dress[0] : pick(lines.dress.slice(1)), "happy");
+}
+
+function previewItem(id) {
+  const item = lookup(id);
+  const dialog = document.createElement("dialog");
+  dialog.className = "showcase";
+  const pic = item.cat === 1 ? turtle("happy", id) : svg(itemArt(id));
+  const label = state.items.includes(id)
+    ? "もってる"
+    : item.price === null
+      ? "プレゼント"
+      : prices(item, pay)
+          .map((n, i) => (n ? token(i) + n : ""))
+          .join(" ");
+  dialog.innerHTML = `<h2>${item.name}</h2><div class="sample kind${item.cat} ${id}">${pic}</div><p class="cost">${label}</p><button>とじる</button>`;
+  document.body.append(dialog);
+  if (item.cat === 3) dialog.querySelector(".sample").onclick = (e) => greetFriend(e.currentTarget);
+  dialog.addEventListener("close", () => dialog.remove());
+  dialog.querySelector("button").onclick = () => {
+    if (dialog.open) dialog.close();
+    else dialog.remove();
+  };
+  if (dialog.showModal) dialog.showModal();
+  else dialog.setAttribute("open", "");
+}
+function greetFriend(el) {
+  el.classList.remove("delighted");
+  void el.offsetWidth;
+  el.classList.add("delighted");
+  effect("yes");
+  clearTimeout(el.hideHeart);
+  el.hideHeart = setTimeout(() => el.classList.remove("delighted"), 1100);
 }

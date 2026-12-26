@@ -1,3 +1,4 @@
+let training = false;
 let level = 1,
   route = 0,
   table = 0,
@@ -83,25 +84,31 @@ function choose() {
    .join("")}</div>
  ${tables ? [0, ...tables].map((n) => btn("table:" + n, n ? n + "の だん" : "ぜんぶ", n === table ? "selected" : "")).join("") : ""}
  ${route === 1 && level === 2 ? btn("picture", svg(fish("gold")) + (pictures ? "えを かくす" : "えを みる"), "picture") : ""}
- ${source >= 3 && route !== 2 ? btn("steps", (route ? "くりさがり" : "くりあがり") + "も " + (steps ? "かく" : "かかない"), steps ? "selected" : "") : ""}
+ ${source >= 3 && route < 2 ? btn("steps", (route ? "くりさがり" : "くりあがり") + "も " + (steps ? "かく" : "かかない"), steps ? "selected" : "") : ""}
+ <div class="modes">${btn("mode:0", "いつもの", training ? "" : "selected")}${btn("mode:1", "？ あなうめ とっくん", training ? "selected" : "")}</div>
  ${reviewEmpty ? "<p>まずは すきな レベルで あそぼう！</p>" : btn("start", route === 1 && level === 1 ? svg(fish("gold")) + "おさかなと スタート！" : "10もん スタート！", "primary wide")}`,
   );
 }
 function begin() {
   if (level > trackData().open) return;
-  game = { list: routeRound(route, level, table, state.history), index: 0, ...newScore(), results: [] };
+  game = {
+    list: practiceRound(route, level, table, state.history, training ? 10 : state.blankRate),
+    index: 0,
+    ...newScore(),
+    results: [],
+  };
   if (game.list.length) question();
 }
 let pictures = false;
 function fishHint() {
   const { q, miss, help, done } = game;
-  if (route !== 1 || q.a > 10 || !(level === 1 || pictures || miss || help)) return "";
+  if (q.hole || route !== 1 || q.a > 10 || !(level === 1 || pictures || miss || help)) return "";
   const n = answer(q);
   return `<div class="pond"><div>${q.a}ひきの うち ${q.b}ひき おでかけ</div><div class="shoal">${repeat(q.a, (i) => `<span class="${i >= n ? "gone" : ""}">${svg(fish("gold"))}${i < n && (miss || help || done) ? "<b>" + (i + 1) + "</b>" : ""}</span>`)}</div>${done ? n + "ひき だね！" : miss || help ? (n === 0 ? "みんな おでかけ。のこりは 0ひき！" : "いろの ついた おさかなを かぞえよう") : "のこりは なんびき？"}</div>`;
 }
 function question() {
   const q = game.list[game.index];
-  const vertical = q.op !== "×" && Math.max(q.a, q.b, answer(q)) >= 10;
+  const vertical = !q.hole && route < 2 && Math.max(q.a, q.b, answer(q)) >= 10;
   const cols = vertical ? columns(q) : [];
   const fields = [];
   cols.forEach((c, i) => {
@@ -109,6 +116,7 @@ function question() {
     if (steps && routes[route].stages[level][1] >= 3 && c.out)
       fields.push({ i: i + 1, carry: true, expected: 1 });
   });
+  if (!q.hole && remainder(q)) fields.push({ expected: answer(q) }, { expected: remainder(q) });
   Object.assign(game, { q, cols, fields, active: 0, input: "", help: false, miss: false, done: false });
   stopVoice();
   const scene = { 0: "begin", 5: "half", 7: "three", 8: "two", 9: "last" }[game.index];
@@ -155,20 +163,28 @@ function trail() {
 function renderQuestion(message, bonus = 0) {
   const { q, cols, done, index, input, fields, active } = game;
   const mood = done ? "happy" : "cheer";
-  const prompt = fields[active]?.carry ? (q.op === "+" ? "くりあげる" : "かりる") + " かずは？" : "";
+  const prompt =
+    remainder(q) && !q.hole
+      ? active === 0
+        ? "こたえを かこう"
+        : "あまりを かこう"
+      : fields[active]?.carry
+        ? (q.op === "+" ? "くりあげる" : "かりる") + " かずは？"
+        : "";
   panel(
     "quiz",
     trail(),
     `${particles([0, 5, 13, 24][bonus])}<div class="quiz burst-${bonus}"><div>
  <div class="coach">${turtle(mood, state.wear)}<div role="status">${message}</div></div>
  ${bonus ? `<div class="combo-win">コンボ！ ${token(route)} +${bonus}</div>` : ""}
- ${fishHint()}${cols.length ? verticalSum() : `<div class="flat">${q.a} ${q.op} ${q.b} = <strong>${input || "?"}</strong></div>`}
+ ${fishHint()}${learningAid(game)}${cols.length ? verticalSum() : flatEquation(game)}
  ${done ? "" : (prompt || (cols.length && fields.every((f) => f.value == null) ? "みぎから かこう" : "")) + btn("hint", "ヒント")}
  </div><div class="pad">${done ? btn("next", index === 9 ? "けっかを みる" : "つぎへ", "primary wide") : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "消", "0", "OK"].map((k) => btn("key:" + k, k === "消" ? "けす" : k === "OK" ? "けってい" : k, k === "OK" ? "primary" : "")).join("")}</div></div>`,
   );
 }
 function hint() {
   const { q, cols, active, fields } = game;
+  if (q.hole || q.op === "÷") return "いっしょに みてみよう！";
   if (!cols.length) {
     if (q.op === "×") return Array(q.b).fill(q.a).join(" + ");
     return svg(
@@ -231,10 +247,11 @@ function enter(k) {
     return renderQuestion("すうじを いれてね");
   }
   const bad = fs.findIndex((f) => f.value !== f.expected);
-  if (fs.length ? bad >= 0 : Number(g.input) !== answer(g.q)) {
+  if (fs.length ? bad >= 0 : Number(g.input) !== expectedNumber(g.q)) {
     g.miss = true;
     g.streak = 0;
     g.active = Math.max(0, bad);
+    if (remainder(g.q)) for (const f of fs) if (f.value !== f.expected) delete f.value;
     g.input = "";
     effect("retry");
     const text = address("retry", studyLine("retry"));
@@ -245,11 +262,18 @@ function enter(k) {
   const earned = scoreAnswer(g, routes[route].stages[level][2]);
   if (!earned) return;
   const { base, bonus, amount } = earned;
-  g.results.push(key(g.q) + " = " + answer(g.q) + (g.miss ? "　やりなおしで せいかい" : ""));
+  g.results.push(
+    key(g.q) +
+      " = " +
+      answer(g.q) +
+      (remainder(g.q) ? " あまり " + remainder(g.q) : "") +
+      (g.miss ? "　やりなおしで せいかい" : ""),
+  );
   state[routes[route].wallet] += amount;
   state.total += amount;
   state.love++;
-  if (!state.history.some((p) => key(p) === key(g.q))) state.history.push(g.q);
+  if (!state.history.some((p) => key(p) === key(g.q)))
+    state.history.push({ a: g.q.a, b: g.q.b, op: g.q.op });
   if (state.history.length > 2000) state.history.shift();
   const record = trackData().stats[level];
   record.count++;
@@ -318,3 +342,28 @@ document.addEventListener("keydown", (e) => {
     enter(k);
   }
 });
+
+function flatEquation({ q, input, fields, active, done }) {
+  const box = '<strong class="unknown">' + (input || "？") + "</strong>";
+  const part = (i) =>
+    done
+      ? fields[i].expected
+      : btn("field:" + i, fields[i].value ?? "？", active === i ? "selected unknown" : "");
+  const rem = remainder(q);
+  const result = q.hole ? answer(q) : rem ? part(0) : box;
+  return `<div class="flat ${q.hole || rem ? "puzzle" : ""}">${q.hole === "a" ? box : q.a} ${q.op} ${q.hole === "b" ? box : q.b} = ${result}${rem ? '<div class="leftover">あまり ' + (q.hole ? rem : part(1)) + "</div>" : ""}</div>`;
+}
+function learningAid({ q, help, miss, done }) {
+  if (done) return "";
+  const show = help || miss;
+  if (q.hole) return show ? '<div class="pond">？ は ' + inverse(q) + " で わかるよ</div>" : "";
+  if (q.op !== "÷" || (!show && level !== 1)) return "";
+  const d = answer(q),
+    rem = remainder(q);
+  const fruits = (n) => repeat(n, () => svg(itemArt("fruit")));
+  const portions = repeat(
+    q.b,
+    () => "<span>" + (q.a <= 20 ? fruits(d) : fruits(1) + " × " + d) + "</span>",
+  );
+  return `<div class="pond share">${q.a}こを ${q.b}にんで わけよう<div>${portions}</div>${rem ? "あまり " + fruits(rem) : ""}${show ? "<div>" + q.b + " × " + d + (rem ? " ＋ " + rem : "") + " = " + q.a + "</div>" : "ひとり なんこ？"}</div>`;
+}

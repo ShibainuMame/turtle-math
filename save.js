@@ -48,15 +48,19 @@ const natural = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e10;
 function decode(raw) {
   const data = JSON.parse(raw);
 
-  if (![1, 2, 3, 4, 5].includes(data?.version)) throw Error();
+  if (![1, 2, 3, 4, 5, 6].includes(data?.version)) throw Error();
   const model =
     data.version === 1
       ? legacy()
-      : data.version === 5
+      : data.version >= 5
         ? fresh()
         : data.version === 4
           ? addBadges(upgrade(legacy()))
           : upgrade(legacy());
+  if (data.version === 5) {
+    delete model.green;
+    delete model.blankRate;
+  }
   const s = { ...model, ...data };
   const all = [...catalog.keys()];
   const validList = (a, values) =>
@@ -88,7 +92,14 @@ function decode(raw) {
         natural(q.b) &&
         q.a <= 999 &&
         q.b <= 999 &&
-        ["+", "-", "×"].includes(q.op) &&
+        (["+", "-", "×"].includes(q.op) ||
+          (s.version === 6 &&
+            q.op === "÷" &&
+            q.b >= 1 &&
+            q.b <= 9 &&
+            q.a >= q.b &&
+            q.a <= 99 &&
+            (q.a % q.b === 0 || answer(q) <= 9))) &&
         answer(q) >= 0 &&
         answer(q) <= 999 &&
         (q.op !== "×" || (q.a * q.b > 0 && Math.max(q.a, q.b) <= 9)),
@@ -139,7 +150,14 @@ function decode(raw) {
     )
   )
     throw Error();
-  return s.version === 5 ? validateRoutes(s) : addRoutes(s);
+  if (s.version === 5) {
+    if (!Array.isArray(s.routes) || s.routes.length !== 3) throw Error();
+    s.version = 6;
+    s.green = 0;
+    s.blankRate = -1;
+    s.routes.push(model.routes[3]);
+  }
+  return s.version === 6 ? validateRoutes(s) : addRoutes(s);
 }
 let locked = false;
 function warning(msg) {
@@ -184,6 +202,8 @@ async function restore(file) {
 function replaceData(next) {
   state = next;
   level = 1;
+  training = false;
+  table = 0;
   locked = false;
   save();
   home();
@@ -191,7 +211,9 @@ function replaceData(next) {
 
 // Keep aggregate legacy records intact. Only transfer access and earned stars.
 function addRoutes(s) {
-  s.version = 5;
+  s.version = 6;
+  s.green = 0;
+  s.blankRate = -1;
   s.blue = s.purple = 0;
   s.routes = routes.map(({ stages }, r) => {
     let open = 1;
@@ -214,9 +236,11 @@ function validateRoutes(s) {
   if (
     !natural(s.blue) ||
     !natural(s.purple) ||
-    s.coins + s.blue + s.purple > s.total ||
+    !natural(s.green) ||
+    ![-1, 0, 2, 4, 5, 10].includes(s.blankRate) ||
+    s.coins + s.blue + s.purple + s.green > s.total ||
     !Array.isArray(s.routes) ||
-    s.routes.length !== 3
+    s.routes.length !== routes.length
   )
     throw Error();
   s.routes.forEach((p, r) => {

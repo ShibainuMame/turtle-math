@@ -93,8 +93,9 @@ function settings() {
  }
  <div id="sample" role="status"></div></section>
  ${btn("motion", "うごき " + (state.motion ? "ON" : "OFF"))}
- <small class="release">かめさんの さんすうランド　Ver.0.2</small>
+ <small class="release">かめさんの さんすうランド　Ver.0.3</small>
  <hr><p>おうちの ひとと いっしょに</p>
+ <details class="parent"><summary>保護者用・穴埋めの割合</summary>通常の10問に含める割合です。特訓は常に全問です。<br>${[-1, 0, 2, 4, 5, 10].map((n) => btn("rate:" + n, n < 0 ? "おまかせ" : n * 10 + "%", state.blankRate === n ? "selected" : "")).join("")}</details>
  ${state.routes.every((p) => p.open === p.stats.length - 1) ? "すべての レベルが あいています" : btn("unlock", "全レベルを解放")}<br>
  ${btn("backup", "バックアップ")}${btn("restore", "ふくげん")}
  <input type="file" hidden accept=".json" id="file">
@@ -255,7 +256,7 @@ document.onclick = (e) => {
       settings();
     },
     shop: () => {
-      cat = 5;
+      cat = 0;
       pay = state[routes[route].wallet] ? route : routes.findIndex((r) => state[r.wallet] > 0);
       if (pay < 0) pay = 0;
       store();
@@ -276,6 +277,8 @@ document.onclick = (e) => {
       pay = +v;
       store();
     },
+    preview: () => previewItem(v),
+    friend: () => greetFriend(e.target.closest("button")),
     buy: () => buy(v),
     use: () => use(v),
     learn: choose,
@@ -288,13 +291,26 @@ document.onclick = (e) => {
       table = +v;
       choose();
     },
-    route: () => selectRoute(+v),
+    route: () => {
+      if (page === "shop") training = false;
+      selectRoute(+v);
+    },
     picture: () => {
       pictures = !pictures;
       choose();
     },
     steps: () => {
       steps = !steps;
+      choose();
+    },
+    rate: () => {
+      state.blankRate = +v;
+      save();
+      settings();
+      document.querySelector(".parent").open = true;
+    },
+    mode: () => {
+      training = +v === 1;
       choose();
     },
     start: begin,

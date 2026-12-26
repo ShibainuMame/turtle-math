@@ -10,7 +10,8 @@ const levels = [
   "ふくしゅう",
 ];
 const rand = (n) => Math.floor(Math.random() * n);
-const answer = ({ a, b, op }) => (op === "+" ? a + b : op === "-" ? a - b : a * b);
+const answer = ({ a, b, op }) =>
+  op === "+" ? a + b : op === "-" ? a - b : op === "÷" ? Math.floor(a / b) : a * b;
 const key = (q) => q.a + q.op + q.b;
 function draw(level, type, table) {
   const op = level === 1 ? "+" : level === 2 ? "-" : level === 7 ? "×" : type || ["+", "-"][rand(2)];
@@ -95,10 +96,29 @@ const routes = [
       reviewStage,
     ],
   },
+  {
+    name: "わりざん",
+    wallet: "green",
+    op: "÷",
+    stages: [
+      null,
+      ...[
+        "えで わけよう",
+        "ふたりで",
+        "10まで",
+        "やさしい 九九",
+        "九九 ぜんぶ",
+        "2けた",
+        "あまりあり",
+      ].map((label, i) => [label, 9, i + 1, 0]),
+      reviewStage,
+    ],
+  },
 ];
 function routeRound(r, l, table, history) {
   const { op, stages } = routes[r];
   const [, source, , , tables] = stages[l];
+  if (r === 3 && source !== 8) return divisionRound(l);
   if (r === 1 && l === 1) {
     const pool = [];
     for (let a = 2; a <= 9; a++) for (let b = 1; b <= a; b++) pool.push({ a, b, op });
@@ -116,4 +136,52 @@ function routeRound(r, l, table, history) {
     0,
     history.filter((q) => q.op === op),
   );
+}
+
+// Small finite pools make it possible to sample ten different, valid equations.
+function divisionRound(l) {
+  const pool = [];
+  for (let b = 1; b <= 9; b++)
+    for (let a = b; a <= 99; a++) {
+      const d = Math.floor(a / b),
+        rem = a % b;
+      if (l === 7 ? rem === 0 || d > 9 || a < 10 : rem !== 0) continue;
+      if (
+        [
+          false,
+          b >= 2 && b <= 4 && d <= 4 && a <= 12,
+          b === 2 && a <= 20,
+          a <= 10,
+          [2, 3, 5].includes(b) && d <= 9,
+          d <= 9,
+          a >= 10 && b >= 2 && d >= 10,
+          true,
+        ][l]
+      )
+        pool.push({ a, b, op: "÷" });
+    }
+  return round(8, "÷", 0, pool);
+}
+const remainder = (q) => (q.op === "÷" ? q.a % q.b : 0);
+const expectedNumber = (q) => (q.hole ? q[q.hole] : answer(q));
+function practiceRound(r, l, table, history, rate) {
+  const list = routeRound(r, l, table, history).map(({ a, b, op }) => ({ a, b, op }));
+  const tier = routes[r].stages[l][2];
+  const count = rate === -1 ? (l === 1 ? 0 : tier <= 3 ? 2 : tier <= 5 ? 4 : 5) : rate;
+  const positions = list.map((_, i) => i);
+  for (let i = 0; i < count && positions.length; i++) {
+    const q = list[positions.splice(rand(positions.length), 1)[0]];
+    q.hole = rand(2) ? "a" : "b";
+  }
+  return list;
+}
+function inverse(q) {
+  const { a, b, op, hole } = q,
+    d = answer(q),
+    r = remainder(q);
+  const left = hole === "a";
+  if (op === "+") return d + " − " + (left ? b : a);
+  if (op === "-") return left ? d + " ＋ " + b : a + " − " + d;
+  if (op === "×") return d + " ÷ " + (left ? b : a);
+  return left ? b + " × " + d + (r ? " ＋ " + r : "") : (r ? "(" + a + " − " + r + ")" : a) + " ÷ " + d;
 }

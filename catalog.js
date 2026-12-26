@@ -70,24 +70,92 @@ const goods = [
     product("temple", "かいてい しんでん", 1200, 10),
   ],
 ];
-// Unmarked items can be paid for with any one coin colour.
-const limited = {
-  crown: 0,
-  gold: 0,
-  chest: 0,
-  azure: 1,
-  dolphin: 1,
-  ice: 1,
-  aurora: 1,
-  wizard: 2,
-  magic: 2,
-  suit: 2,
-  space: 2,
-  gem: "mix",
-};
+const themes = ["きょうつう", "たしざん", "ひきざん", "かけざん", "わりざん", "スペシャル"];
+const themeTitles = [
+  "ごはんと くらし",
+  "おとぎの くに",
+  "うみの ぼうけん",
+  "うちゅうと まほう",
+  "しぜんと きょうりゅう",
+  "にじの たからもの",
+];
+const limited = {};
+function stockTheme(r, ids, items) {
+  for (const id of ids.split(" ")) limited[id] = r;
+  for (const [cat, id, name, price, level] of items) {
+    goods[cat].push(product(id, name, price, level));
+    limited[id] = r;
+  }
+}
+stockTheme(0, "ribbon hat crown flower bow castle chest gold guppy tiny sky sakura", [
+  [1, "princess", "おひめさまドレス", 280, 3],
+  [4, "garden", "おはなばたけ", 380, 4],
+  [2, "bouquet", "はなたば", 20],
+  [3, "bunny", "うさぎ", 85, 2],
+]);
+stockTheme(1, "pearl anchor ice wreck clown jelly azure dolphin horse lagoon aurora", [
+  [1, "marine", "マリンぼうし", 65],
+  [1, "mermaid", "にんぎょ", 240, 3],
+  [1, "snow", "ゆきの ドレス", 320, 5],
+  [3, "penguin", "ペンギン", 45],
+  [4, "deep", "しんかい", 450, 5],
+]);
+stockTheme(2, "wizard magic suit space night temple", [
+  [3, "cosmic", "うちゅうぎょ", 25],
+  [3, "alien", "うちゅうじん", 65],
+  [3, "dragon", "ちびドラゴン", 155, 2],
+  [2, "moon", "みかづき", 55],
+  [2, "ufo", "そらとぶ UFO", 125, 2],
+  [2, "planet", "わくせい", 240, 3],
+  [2, "shrine", "まほうの しんでん", 550, 6],
+  [4, "stars", "ほしぞら", 360, 3],
+  [4, "enchanted", "まほうの もり", 820, 7],
+  [1, "comet", "ながれぼし", 90],
+]);
+stockTheme(3, "plant straw", [
+  [1, "explorer", "たんけんぼうし", 45],
+  [1, "rex", "きょうりゅうふく", 185, 2],
+  [1, "foliage", "はっぱの マント", 70],
+  [3, "baby", "あかちゃんきょうりゅう", 20],
+  [3, "frog", "かえる", 40],
+  [3, "chameleon", "カメレオン", 130, 2],
+  [3, "bird", "ことり", 95],
+  [2, "tree", "おおきな き", 180, 3],
+  [2, "falls", "たき", 320, 4],
+  [2, "egg", "きょうりゅうの たまご", 35],
+  [2, "ruins", "こだい いせき", 560, 5],
+  [4, "jungle", "ジャングル", 440, 4],
+  [4, "prairie", "そうげん", 250, 2],
+  [4, "jurassic", "きょうりゅうの くに", 900, 8],
+]);
+const combinations = { gem: [30, 30, 30, 0], rainbow: [35, 35, 0, 0] };
+for (const [cat, id, name, level, cost] of [
+  [2, "prism", "にじの おしろ", 2, [0, 55, 0, 55]],
+  [3, "unicorn", "ユニコーン", 3, [80, 0, 80, 0]],
+  [1, "tiara", "ひかる ティアラ", 4, [90, 90, 90, 0]],
+  [4, "dream", "ゆめの すいそう", 5, [0, 130, 130, 130]],
+  [3, "legend", "でんせつの ドラゴン", 7, [160, 160, 160, 160]],
+  [4, "festival", "ほしの パレード", 9, [250, 250, 250, 250]],
+]) {
+  combinations[id] = cost;
+  goods[cat].push(
+    product(
+      id,
+      name,
+      cost.reduce((a, b) => a + b),
+      level,
+    ),
+  );
+}
+goods[3].find((i) => i.id === "rainbow").price = 70;
+for (const id of [...Object.keys(combinations), "star", "royal"]) limited[id] = "mix";
+function shelf(id) {
+  return limited[id] === "mix" ? 5 : (limited[id] ?? -1) + 1;
+}
 function prices(item, pay = 0) {
-  const r = limited[item.id] ?? pay;
-  return r === "mix" ? [30, 30, 30] : [0, 1, 2].map((i) => (i === r ? item.price : 0));
+  return (
+    combinations[item.id] ?? [0, 1, 2, 3].map((i) => (i === (limited[item.id] ?? pay) ? item.price : 0))
+  );
 }
 const catalog = new Map(goods.flatMap((list, cat) => list.map((item) => [item.id, { ...item, cat }])));
 const ids = (cat) => goods[cat].map((g) => g.id);

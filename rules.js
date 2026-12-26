@@ -94,7 +94,7 @@ function feedPet(s, id, now = Date.now()) {
 }
 function purchase(s, id, pay = 0) {
   const cost = lookup(id)?.price;
-  if (!cost || s.bond < lookup(id).level || s.items.includes(id) || ![0, 1, 2].includes(pay))
+  if (!cost || s.bond < lookup(id).level || s.items.includes(id) || ![0, 1, 2, 3].includes(pay))
     return false;
   const amounts = prices(lookup(id), pay);
   if (routes.some(({ wallet }, i) => s[wallet] < amounts[i])) return false;

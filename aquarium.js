@@ -1,5 +1,14 @@
 // Art uses the same 80-unit viewBox as the original shop.
 const seaColors = {
+  garden: ["#fff2bc", "#e88baf"],
+  deep: ["#19264f", "#11668e"],
+  stars: ["#15235c", "#8a86db"],
+  enchanted: ["#34235d", "#609988"],
+  jungle: ["#98ebca", "#16705d"],
+  prairie: ["#a9eafb", "#94d26b"],
+  jurassic: ["#ffce8a", "#378979"],
+  dream: ["#ffc7ee", "#7174d9"],
+  festival: ["#312476", "#e091bf"],
   sky: ["#ffb9ac", "#a392dc"],
   lagoon: ["#74eddc", "#009eb3"],
   night: ["#20295e", "#376ca0"],
@@ -15,6 +24,8 @@ const shine = (x, y, r) =>
     path("M0 -12Q2 -2 10 0Q2 2 0 12Q-2 2 -10 0Q-2 -2 0 -12", cream),
   );
 function motif(id) {
+  const illustration = landscape(id);
+  if (illustration) return illustration;
   const sun = "#ffe28a";
   switch (id) {
     case "night":
@@ -201,7 +212,7 @@ function extraArt(id) {
 }
 function backdrop(id) {
   if (!id) return "";
-  const stars = ["night", "space", "aurora"].includes(id)
+  const stars = ["night", "space", "aurora", "stars", "dream", "festival", "enchanted"].includes(id)
     ? repeat(76, (i) => shine((i * 193) % 1200, (i * 71) % 534, 0.2 + (i % 5) * 0.19))
     : "";
   let scene = "";
@@ -226,7 +237,9 @@ function backdrop(id) {
       group("translate(96 225) scale(4.5)", motif(id)) + group("translate(790 318) scale(3)", motif(id));
   const hero = scene ? "" : '<div class="landmark">' + svg(motif(id)) + "</div>";
   return (
-    '<div class="backdrop">' +
+    '<div class="backdrop ' +
+    id +
+    '">' +
     svg(stars + scene, 1200, 800, 'preserveAspectRatio="none"') +
     hero +
     "</div>"
@@ -244,8 +257,8 @@ function scenery() {
       const n = ids(item.cat).indexOf(id);
       if (item.cat === 4) return "";
       if (item.cat === 2)
-        return `<div class="decor" style="left:${2 + n * 8}%;bottom:${20 + (n % 2) * 4}%">${svg(itemArt(id))}</div>`;
-      return `<div class="friend ${id}" style="--start:${5 + n * 7}vw;--speed:${17 + n * 2}s;--delay:-${n * 6 + 4}s;left:${5 + n * 7}%;top:${18 + ((n * 17) % 43)}%">${svg(itemArt(id))}</div>`;
+        return `<div class="decor" style="left:${2 + (n % 11) * 8}%;bottom:${20 + (n % 2) * 4 + Math.floor(n / 11) * 10}%">${svg(itemArt(id))}</div>`;
+      return `<button data-do="friend" aria-label="${item.name}" class="friend ${id}" style="--start:${5 + (n % 12) * 7}vw;--speed:${17 + n * 2}s;--delay:-${n * 6 + 4}s;left:${5 + (n % 12) * 7}%;top:${18 + ((n * 17) % 43)}%">${svg(itemArt(id))}<i>${svg(heart)}</i></button>`;
     })
     .join("");
 }

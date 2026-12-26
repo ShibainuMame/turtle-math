@@ -1779,6 +1779,314 @@ nav {
     font-size: 16px;
   }
 }
+/* 0.3 */
+.routes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.parent {
+  background: #ebf8fd;
+  border-radius: 20px;
+  padding: 10px;
+  margin: 14px 0;
+}
+.modes {
+  margin: 12px auto;
+}
+.panel .modes button {
+  font-size: 16px;
+}
+.share > div {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 4px auto;
+}
+.share span {
+  background: white;
+  border: 2px solid #89d5d0;
+  border-radius: 14px;
+  padding: 3px 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.share svg {
+  width: clamp(17px, 3vw, 28px);
+}
+.flat.puzzle {
+  font-size: clamp(25px, 6.6vw, 40px);
+}
+.puzzle strong.unknown,
+.flat .unknown {
+  background: #fff1ad;
+  color: #194e75;
+  border: 3px dashed #d77c0b;
+  border-radius: 14px;
+  padding: 4px 9px;
+}
+.leftover {
+  font-size: 22px;
+  margin-top: 5px;
+}
+.flat button {
+  font-size: 26px;
+  padding: 4px 12px;
+}
+.shops {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.panel .shops button {
+  font-size: 17px;
+  padding: 7px 0;
+  min-height: 48px;
+  margin: 0;
+}
+.shops svg {
+  width: 26px;
+}
+.shelf {
+  --wash: #ccefe1;
+  --accent: #398368;
+  border-radius: 20px;
+  padding: 10px;
+  background: linear-gradient(var(--wash), #ffffff80);
+}
+.theme1 {
+  --wash: #ffdfdf;
+  --accent: #a64060;
+}
+.theme2 {
+  --wash: #b3e7ff;
+  --accent: #186ca0;
+}
+.theme3 {
+  --wash: #d9c9ff;
+  --accent: #6248a1;
+}
+.theme4 {
+  --wash: #c6efb1;
+  --accent: #226d4e;
+}
+.theme5 {
+  --wash: #ffe69c;
+  --accent: #92561e;
+  background: linear-gradient(125deg, #ffe6ad, #ffcde6, #b6f0ff);
+}
+.shops .selected {
+  background: var(--accent);
+  color: white;
+  border-color: white;
+}
+.shelf h3 {
+  color: var(--accent);
+  margin: 14px auto;
+  font-size: 21px;
+}
+.shelf h3:before,
+.shelf h3:after {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  background: var(--accent);
+  border-radius: 5px 0;
+  transform: rotate(45deg);
+  margin: 0 14px 3px;
+}
+.shelf article {
+  background: #fffdf7;
+  border: 2px solid var(--wash);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  justify-content: flex-start;
+}
+.panel article button.sample,
+.showcase .sample {
+  position: relative;
+  display: block;
+  padding: 3px;
+  border: none;
+  box-shadow: none;
+  background: radial-gradient(ellipse, var(--wash, #def5f1), transparent 72%);
+  width: 100%;
+  margin: auto auto 4px;
+}
+.panel article button.sample {
+  margin: 0;
+}
+article .sample svg {
+  width: 84px;
+}
+.sample.kind3 svg,
+.sample.festival svg,
+.showcase .sample svg {
+  animation: drifting 2.6s ease-in-out infinite alternate;
+}
+.sample.kind3 svg {
+  animation: peek 1.9s ease-in-out infinite alternate;
+}
+.showcase {
+  color: #175471;
+  background: #f1fffb;
+  border: 5px solid white;
+  border-radius: 32px;
+  max-width: 90vw;
+  box-shadow: 0 12px 50px #19305644;
+}
+.showcase::backdrop {
+  background: #0b385799;
+}
+.showcase .sample {
+  width: min(56vw, 34vh, 245px);
+  margin: 24px auto;
+}
+.showcase button {
+  background: #ffdf74;
+}
+.friend {
+  pointer-events: auto;
+  background: none;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  border: none;
+  min-width: 42px;
+}
+.friend i {
+  display: none;
+  position: absolute;
+  top: -34%;
+  left: 40%;
+  width: 46%;
+}
+.friend.delighted {
+  animation-play-state: paused;
+}
+.friend.delighted i {
+  display: block;
+  animation: peek 0.35s 3 alternate;
+}
+.friend.delighted > svg {
+  animation: peek 0.35s 3 alternate;
+}
+@keyframes peek {
+  to {
+    transform: translateY(-7%) scale(1.08) rotate(-9deg);
+  }
+}
+@keyframes parade {
+  from {
+    transform: translateX(-23vw) rotate(-10deg);
+  }
+  to {
+    transform: translateX(22vw) rotate(12deg);
+  }
+}
+.backdrop.festival .landmark {
+  animation: parade 12s ease-in-out infinite alternate;
+}
+.backdrop.dream .landmark,
+.friend.bird > svg {
+  animation: peek 2s ease-in-out infinite alternate;
+}
+.friend.frog > svg,
+.friend.bunny > svg {
+  animation: drifting 0.75s ease-out infinite alternate;
+}
+.friend.legend > svg,
+.friend.dragon > svg {
+  animation: drifting 1.4s ease-in-out infinite alternate;
+}
+@media (max-width: 740px) {
+  .panel .shops button {
+    font-size: 14px;
+    padding: 4px 0;
+  }
+  .shops svg {
+    width: 21px;
+  }
+  .shelf {
+    padding: 7px;
+  }
+  .panel .routes button {
+    font-size: 14px;
+    padding: 5px 0;
+  }
+  .balance {
+    font-size: 14px;
+    gap: 3px;
+  }
+  .balance svg {
+    width: 20px;
+  }
+  .shelf .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shelf article {
+    font-size: 15px;
+    padding: 6px 2px;
+  }
+  .shelf article .earn {
+    font-size: 14px;
+    padding: 5px 1px;
+  }
+}
+@media (max-width: 450px) {
+  .balance {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-radius: 16px;
+    padding: 3px 9px;
+    column-gap: 8px;
+  }
+  .profile {
+    max-width: 36vw;
+    overflow-wrap: anywhere;
+  }
+}
+.showcase .sample.kind3 {
+  cursor: pointer;
+}
+.showcase .sample.delighted svg {
+  animation: peek 0.2s 5 alternate;
+}
+.showcase .sample.delighted:after {
+  content: "♪";
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 44px;
+  color: #b54670;
+}
+.backdrop.festival .landmark svg,
+.sample.festival svg,
+.sample.tiara svg {
+  animation: glimmer 3s ease-in-out infinite alternate;
+}
+@keyframes glimmer {
+  to {
+    filter: brightness(1.18) drop-shadow(0 0 5px #ffdf69);
+  }
+}
+@media (max-width: 380px) {
+  .panel .shops button {
+    font-size: 13px;
+  }
+  .panel .routes button {
+    font-size: 13px;
+  }
+  .shops svg {
+    display: block;
+    margin: auto;
+  }
+}
 </style>
   <body>
     <div id="sea"></div>
@@ -1825,7 +2133,7 @@ function turtle(mood = "", wear = "") {
  ${path("M102 161Q202 190 279 157Q298 156 288 174Q265 216 183 216Q117 214 102 161", cream, ink, 5)}
  ${path("M196 193L194 210M235 189L240 205M264 180L270 191", "none", "#e4bc7b", 4)}
  ${path("M156 158Q228 180 280 151Q297 148 292 164Q265 188 160 180", "#8ccf85", ink, 4)}
- ${wear === "wizard" ? group("translate(165 100) scale(1.65)", cape()) : ""}
+ ${dresses.includes(wear) ? stamp(wear, 145, 129, 1.26) : wear === "wizard" ? group("translate(165 100) scale(1.65)", cape()) : ""}
  <g class="fin">${skin("M156 176C135 196 128 253 174 234Q205 219 197 186")}${oval(162, 218, 6, 5, "#73ccb0") + oval(177, 211, 4, 4, "#73ccb0")}</g>
  </g><g class="head">${skin("M22 131C22 79 60 49 109 49C169 49 205 86 205 135C205 181 159 193 111 193C61 193 22 180 22 131Z")}
  ${path("M34 145Q55 181 118 181Q179 181 199 142Q192 191 110 190Q41 186 34 145", "#87d9b8")}
@@ -1833,7 +2141,7 @@ function turtle(mood = "", wear = "") {
  ${oval(104, 75, 8, 6, "#7ad3b1") + oval(121, 83, 5, 4, "#7ad3b1") + oval(102, 90, 4, 3, "#7ad3b1")}
  ${oval(49, 153, 16, 9, pink) + oval(172, 153, 16, 9, pink)}<g class="eyes">${eye(67) + eye(150)}</g>
  <g class="mouth">${mood === "eat" ? oval(108, 154, 8, 9, ink) : path(happy || mood === "cheer" ? "M94 148Q107 153 122 148Q110 178 94 148" : "M98 150Q108 162 119 150", happy || mood === "cheer" ? pink : "none", ink, 4)}</g>
- ${wear ? group(wear === "shades" ? "translate(28 46) scale(2.06)" : wear === "suit" ? "translate(3 10) scale(2.75)" : wear === "bow" ? "translate(96 159) scale(.86)" : "translate(74 0)", itemArt(wear === "wizard" ? "magic" : wear)) : ""}</g>
+ ${wear && (!dresses.includes(wear) || wear === "rex") ? group(wear === "shades" ? "translate(28 46) scale(2.06)" : wear === "suit" ? "translate(3 10) scale(2.75)" : wear === "bow" ? "translate(96 159) scale(.86)" : "translate(74 0)", itemArt(wear === "wizard" ? "magic" : wear)) : ""}</g>
  `,
     320,
     260,
@@ -1946,11 +2254,17 @@ function token(r) {
     ["#ffd65a", "#bf7920", "#814308"],
     ["#80dcff", "#1684c4", "#07457d"],
     ["#d3afff", "#8853cc", "#532689"],
+    ["#93eeaa", "#249361", "#0b5630"],
   ][r];
   return svg(
     oval(40, 40, 36, 36, base, 'stroke="' + rim + '" stroke-width="5"') +
       oval(40, 40, 28, 28, "none", 'stroke="#ffffff99" stroke-width="4"') +
-      path(["M22 40H58M40 22V58", "M21 40H59", "M27 27L53 53M53 27L27 53"][r], "none", mark, 9),
+      path(
+        ["M22 40H58M40 22V58", "M21 40H59", "M27 27L53 53M53 27L27 53", "M22 40H58M40 24v1M40 55v1"][r],
+        "none",
+        mark,
+        9,
+      ),
   );
 }
 </script>
@@ -1966,7 +2280,8 @@ function token(r) {
   "ふくしゅう",
 ];
 const rand = (n) => Math.floor(Math.random() * n);
-const answer = ({ a, b, op }) => (op === "+" ? a + b : op === "-" ? a - b : a * b);
+const answer = ({ a, b, op }) =>
+  op === "+" ? a + b : op === "-" ? a - b : op === "÷" ? Math.floor(a / b) : a * b;
 const key = (q) => q.a + q.op + q.b;
 function draw(level, type, table) {
   const op = level === 1 ? "+" : level === 2 ? "-" : level === 7 ? "×" : type || ["+", "-"][rand(2)];
@@ -2051,10 +2366,29 @@ const routes = [
       reviewStage,
     ],
   },
+  {
+    name: "わりざん",
+    wallet: "green",
+    op: "÷",
+    stages: [
+      null,
+      ...[
+        "えで わけよう",
+        "ふたりで",
+        "10まで",
+        "やさしい 九九",
+        "九九 ぜんぶ",
+        "2けた",
+        "あまりあり",
+      ].map((label, i) => [label, 9, i + 1, 0]),
+      reviewStage,
+    ],
+  },
 ];
 function routeRound(r, l, table, history) {
   const { op, stages } = routes[r];
   const [, source, , , tables] = stages[l];
+  if (r === 3 && source !== 8) return divisionRound(l);
   if (r === 1 && l === 1) {
     const pool = [];
     for (let a = 2; a <= 9; a++) for (let b = 1; b <= a; b++) pool.push({ a, b, op });
@@ -2072,6 +2406,54 @@ function routeRound(r, l, table, history) {
     0,
     history.filter((q) => q.op === op),
   );
+}
+
+// Small finite pools make it possible to sample ten different, valid equations.
+function divisionRound(l) {
+  const pool = [];
+  for (let b = 1; b <= 9; b++)
+    for (let a = b; a <= 99; a++) {
+      const d = Math.floor(a / b),
+        rem = a % b;
+      if (l === 7 ? rem === 0 || d > 9 || a < 10 : rem !== 0) continue;
+      if (
+        [
+          false,
+          b >= 2 && b <= 4 && d <= 4 && a <= 12,
+          b === 2 && a <= 20,
+          a <= 10,
+          [2, 3, 5].includes(b) && d <= 9,
+          d <= 9,
+          a >= 10 && b >= 2 && d >= 10,
+          true,
+        ][l]
+      )
+        pool.push({ a, b, op: "÷" });
+    }
+  return round(8, "÷", 0, pool);
+}
+const remainder = (q) => (q.op === "÷" ? q.a % q.b : 0);
+const expectedNumber = (q) => (q.hole ? q[q.hole] : answer(q));
+function practiceRound(r, l, table, history, rate) {
+  const list = routeRound(r, l, table, history).map(({ a, b, op }) => ({ a, b, op }));
+  const tier = routes[r].stages[l][2];
+  const count = rate === -1 ? (l === 1 ? 0 : tier <= 3 ? 2 : tier <= 5 ? 4 : 5) : rate;
+  const positions = list.map((_, i) => i);
+  for (let i = 0; i < count && positions.length; i++) {
+    const q = list[positions.splice(rand(positions.length), 1)[0]];
+    q.hole = rand(2) ? "a" : "b";
+  }
+  return list;
+}
+function inverse(q) {
+  const { a, b, op, hole } = q,
+    d = answer(q),
+    r = remainder(q);
+  const left = hole === "a";
+  if (op === "+") return d + " − " + (left ? b : a);
+  if (op === "-") return left ? d + " ＋ " + b : a + " − " + d;
+  if (op === "×") return d + " ÷ " + (left ? b : a);
+  return left ? b + " × " + d + (r ? " ＋ " + r : "") : (r ? "(" + a + " − " + r + ")" : a) + " ÷ " + d;
 }
 </script>
     <script>// id is both the persistent save key and the SVG illustration key.
@@ -2146,24 +2528,92 @@ const goods = [
     product("temple", "かいてい しんでん", 1200, 10),
   ],
 ];
-// Unmarked items can be paid for with any one coin colour.
-const limited = {
-  crown: 0,
-  gold: 0,
-  chest: 0,
-  azure: 1,
-  dolphin: 1,
-  ice: 1,
-  aurora: 1,
-  wizard: 2,
-  magic: 2,
-  suit: 2,
-  space: 2,
-  gem: "mix",
-};
+const themes = ["きょうつう", "たしざん", "ひきざん", "かけざん", "わりざん", "スペシャル"];
+const themeTitles = [
+  "ごはんと くらし",
+  "おとぎの くに",
+  "うみの ぼうけん",
+  "うちゅうと まほう",
+  "しぜんと きょうりゅう",
+  "にじの たからもの",
+];
+const limited = {};
+function stockTheme(r, ids, items) {
+  for (const id of ids.split(" ")) limited[id] = r;
+  for (const [cat, id, name, price, level] of items) {
+    goods[cat].push(product(id, name, price, level));
+    limited[id] = r;
+  }
+}
+stockTheme(0, "ribbon hat crown flower bow castle chest gold guppy tiny sky sakura", [
+  [1, "princess", "おひめさまドレス", 280, 3],
+  [4, "garden", "おはなばたけ", 380, 4],
+  [2, "bouquet", "はなたば", 20],
+  [3, "bunny", "うさぎ", 85, 2],
+]);
+stockTheme(1, "pearl anchor ice wreck clown jelly azure dolphin horse lagoon aurora", [
+  [1, "marine", "マリンぼうし", 65],
+  [1, "mermaid", "にんぎょ", 240, 3],
+  [1, "snow", "ゆきの ドレス", 320, 5],
+  [3, "penguin", "ペンギン", 45],
+  [4, "deep", "しんかい", 450, 5],
+]);
+stockTheme(2, "wizard magic suit space night temple", [
+  [3, "cosmic", "うちゅうぎょ", 25],
+  [3, "alien", "うちゅうじん", 65],
+  [3, "dragon", "ちびドラゴン", 155, 2],
+  [2, "moon", "みかづき", 55],
+  [2, "ufo", "そらとぶ UFO", 125, 2],
+  [2, "planet", "わくせい", 240, 3],
+  [2, "shrine", "まほうの しんでん", 550, 6],
+  [4, "stars", "ほしぞら", 360, 3],
+  [4, "enchanted", "まほうの もり", 820, 7],
+  [1, "comet", "ながれぼし", 90],
+]);
+stockTheme(3, "plant straw", [
+  [1, "explorer", "たんけんぼうし", 45],
+  [1, "rex", "きょうりゅうふく", 185, 2],
+  [1, "foliage", "はっぱの マント", 70],
+  [3, "baby", "あかちゃんきょうりゅう", 20],
+  [3, "frog", "かえる", 40],
+  [3, "chameleon", "カメレオン", 130, 2],
+  [3, "bird", "ことり", 95],
+  [2, "tree", "おおきな き", 180, 3],
+  [2, "falls", "たき", 320, 4],
+  [2, "egg", "きょうりゅうの たまご", 35],
+  [2, "ruins", "こだい いせき", 560, 5],
+  [4, "jungle", "ジャングル", 440, 4],
+  [4, "prairie", "そうげん", 250, 2],
+  [4, "jurassic", "きょうりゅうの くに", 900, 8],
+]);
+const combinations = { gem: [30, 30, 30, 0], rainbow: [35, 35, 0, 0] };
+for (const [cat, id, name, level, cost] of [
+  [2, "prism", "にじの おしろ", 2, [0, 55, 0, 55]],
+  [3, "unicorn", "ユニコーン", 3, [80, 0, 80, 0]],
+  [1, "tiara", "ひかる ティアラ", 4, [90, 90, 90, 0]],
+  [4, "dream", "ゆめの すいそう", 5, [0, 130, 130, 130]],
+  [3, "legend", "でんせつの ドラゴン", 7, [160, 160, 160, 160]],
+  [4, "festival", "ほしの パレード", 9, [250, 250, 250, 250]],
+]) {
+  combinations[id] = cost;
+  goods[cat].push(
+    product(
+      id,
+      name,
+      cost.reduce((a, b) => a + b),
+      level,
+    ),
+  );
+}
+goods[3].find((i) => i.id === "rainbow").price = 70;
+for (const id of [...Object.keys(combinations), "star", "royal"]) limited[id] = "mix";
+function shelf(id) {
+  return limited[id] === "mix" ? 5 : (limited[id] ?? -1) + 1;
+}
 function prices(item, pay = 0) {
-  const r = limited[item.id] ?? pay;
-  return r === "mix" ? [30, 30, 30] : [0, 1, 2].map((i) => (i === r ? item.price : 0));
+  return (
+    combinations[item.id] ?? [0, 1, 2, 3].map((i) => (i === (limited[item.id] ?? pay) ? item.price : 0))
+  );
 }
 const catalog = new Map(goods.flatMap((list, cat) => list.map((item) => [item.id, { ...item, cat }])));
 const ids = (cat) => goods[cat].map((g) => g.id);
@@ -2272,7 +2722,7 @@ function feedPet(s, id, now = Date.now()) {
 }
 function purchase(s, id, pay = 0) {
   const cost = lookup(id)?.price;
-  if (!cost || s.bond < lookup(id).level || s.items.includes(id) || ![0, 1, 2].includes(pay))
+  if (!cost || s.bond < lookup(id).level || s.items.includes(id) || ![0, 1, 2, 3].includes(pay))
     return false;
   const amounts = prices(lookup(id), pay);
   if (routes.some(({ wallet }, i) => s[wallet] < amounts[i])) return false;
@@ -2861,36 +3311,27 @@ function itemArt(id) {
         path("M15 28L4 14M15 28L4 23M45 21L41 39", "none", ink)
       );
     default:
-      return extraArt(id);
+      return collectionArt(id) || extraArt(id);
   }
 }
 let cat = 0,
   pay = 0;
 function store(bag = false, message = "") {
-  const specials = cat === 5;
-  const list = specials
-    ? [
-        "azure",
-        "dolphin",
-        "wizard",
-        "gem",
-        "ice",
-        "crown",
-        "gold",
-        "chest",
-        "magic",
-        "suit",
-        "space",
-        "aurora",
-      ].map(lookup)
-    : goods[cat].filter(({ id }) => !bag || state.items.includes(id) || state.stock[id] > 0);
-  const tabs = categories.map((l, i) => btn("cat:" + i, l, i === cat ? "selected" : "")).join("");
+  const list = bag
+    ? goods[cat].filter(({ id }) => state.items.includes(id) || state.stock[id] > 0)
+    : [...catalog.values()]
+        .filter((i) => shelf(i.id) === cat)
+        .sort((a, b) => a.level - b.level || a.price - b.price);
+  const tabs = (bag ? categories : themes)
+    .map((l, i) =>
+      btn("cat:" + i, (!bag && i > 0 && i < 5 ? token(i - 1) : "") + l, i === cat ? "selected" : ""),
+    )
+    .join("");
   panel(
     bag ? "bag" : "shop",
     bag ? "もちもの" : "ショップ",
-    (bag ? "" : btn("cat:5", "げんてい", specials ? "selected" : "")) +
-      tabs +
-      (!bag && !specials
+    `<div class="shelf theme${bag ? 0 : cat}"><div class="shops">${tabs}</div>${bag ? "" : "<h3>" + themeTitles[cat] + "</h3>"}` +
+      (!bag && cat === 0
         ? '<div class="pay">つかう コイン ' +
           routes
             .map(({ name }, r) =>
@@ -2944,16 +3385,16 @@ function store(bag = false, message = "") {
             if (limited[id] !== undefined || costs.some((n, i) => n > state[routes[i].wallet]))
               body += links;
           }
-          return `<article>${svg(itemArt(id))}${name}${body}</article>`;
+          return `<article><button class="sample kind${lookup(id).cat} ${id}" data-do="preview:${id}" aria-label="${name}を みる">${svg(itemArt(id))}</button>${name}${body}</article>`;
         })
         .join("") +
-      "</div>" +
+      "</div></div>" +
       (!list.length ? btn("shop", "ショップを みる") : "") +
       "<small>ゲームの なかの すいそうだよ。かめの ごはんは ずっと むりょうだよ。</small>",
   );
 }
 function buy(id) {
-  if (state.items.includes(id)) return;
+  if (state.items.includes(id) || shelf(id) !== cat) return;
   if (!purchase(state, id, pay)) {
     const missing = prices(lookup(id), pay)
       .map((n, i) =>
@@ -2989,6 +3430,38 @@ function use(id) {
   }
   save();
   home(off ? lines.dress[0] : pick(lines.dress.slice(1)), "happy");
+}
+
+function previewItem(id) {
+  const item = lookup(id);
+  const dialog = document.createElement("dialog");
+  dialog.className = "showcase";
+  const pic = item.cat === 1 ? turtle("happy", id) : svg(itemArt(id));
+  const label = state.items.includes(id)
+    ? "もってる"
+    : item.price === null
+      ? "プレゼント"
+      : prices(item, pay)
+          .map((n, i) => (n ? token(i) + n : ""))
+          .join(" ");
+  dialog.innerHTML = `<h2>${item.name}</h2><div class="sample kind${item.cat} ${id}">${pic}</div><p class="cost">${label}</p><button>とじる</button>`;
+  document.body.append(dialog);
+  if (item.cat === 3) dialog.querySelector(".sample").onclick = (e) => greetFriend(e.currentTarget);
+  dialog.addEventListener("close", () => dialog.remove());
+  dialog.querySelector("button").onclick = () => {
+    if (dialog.open) dialog.close();
+    else dialog.remove();
+  };
+  if (dialog.showModal) dialog.showModal();
+  else dialog.setAttribute("open", "");
+}
+function greetFriend(el) {
+  el.classList.remove("delighted");
+  void el.offsetWidth;
+  el.classList.add("delighted");
+  effect("yes");
+  clearTimeout(el.hideHeart);
+  el.hideHeart = setTimeout(() => el.classList.remove("delighted"), 1100);
 }
 </script>
     <script>const storageKey = "turtleMath";
@@ -3041,15 +3514,19 @@ const natural = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e10;
 function decode(raw) {
   const data = JSON.parse(raw);
 
-  if (![1, 2, 3, 4, 5].includes(data?.version)) throw Error();
+  if (![1, 2, 3, 4, 5, 6].includes(data?.version)) throw Error();
   const model =
     data.version === 1
       ? legacy()
-      : data.version === 5
+      : data.version >= 5
         ? fresh()
         : data.version === 4
           ? addBadges(upgrade(legacy()))
           : upgrade(legacy());
+  if (data.version === 5) {
+    delete model.green;
+    delete model.blankRate;
+  }
   const s = { ...model, ...data };
   const all = [...catalog.keys()];
   const validList = (a, values) =>
@@ -3081,7 +3558,14 @@ function decode(raw) {
         natural(q.b) &&
         q.a <= 999 &&
         q.b <= 999 &&
-        ["+", "-", "×"].includes(q.op) &&
+        (["+", "-", "×"].includes(q.op) ||
+          (s.version === 6 &&
+            q.op === "÷" &&
+            q.b >= 1 &&
+            q.b <= 9 &&
+            q.a >= q.b &&
+            q.a <= 99 &&
+            (q.a % q.b === 0 || answer(q) <= 9))) &&
         answer(q) >= 0 &&
         answer(q) <= 999 &&
         (q.op !== "×" || (q.a * q.b > 0 && Math.max(q.a, q.b) <= 9)),
@@ -3132,7 +3616,14 @@ function decode(raw) {
     )
   )
     throw Error();
-  return s.version === 5 ? validateRoutes(s) : addRoutes(s);
+  if (s.version === 5) {
+    if (!Array.isArray(s.routes) || s.routes.length !== 3) throw Error();
+    s.version = 6;
+    s.green = 0;
+    s.blankRate = -1;
+    s.routes.push(model.routes[3]);
+  }
+  return s.version === 6 ? validateRoutes(s) : addRoutes(s);
 }
 let locked = false;
 function warning(msg) {
@@ -3177,6 +3668,8 @@ async function restore(file) {
 function replaceData(next) {
   state = next;
   level = 1;
+  training = false;
+  table = 0;
   locked = false;
   save();
   home();
@@ -3184,7 +3677,9 @@ function replaceData(next) {
 
 // Keep aggregate legacy records intact. Only transfer access and earned stars.
 function addRoutes(s) {
-  s.version = 5;
+  s.version = 6;
+  s.green = 0;
+  s.blankRate = -1;
   s.blue = s.purple = 0;
   s.routes = routes.map(({ stages }, r) => {
     let open = 1;
@@ -3207,9 +3702,11 @@ function validateRoutes(s) {
   if (
     !natural(s.blue) ||
     !natural(s.purple) ||
-    s.coins + s.blue + s.purple > s.total ||
+    !natural(s.green) ||
+    ![-1, 0, 2, 4, 5, 10].includes(s.blankRate) ||
+    s.coins + s.blue + s.purple + s.green > s.total ||
     !Array.isArray(s.routes) ||
-    s.routes.length !== 3
+    s.routes.length !== routes.length
   )
     throw Error();
   s.routes.forEach((p, r) => {
@@ -3244,7 +3741,8 @@ function validateRoutes(s) {
   return s;
 }
 </script>
-    <script>let level = 1,
+    <script>let training = false;
+let level = 1,
   route = 0,
   table = 0,
   steps = false,
@@ -3329,25 +3827,31 @@ function choose() {
    .join("")}</div>
  ${tables ? [0, ...tables].map((n) => btn("table:" + n, n ? n + "の だん" : "ぜんぶ", n === table ? "selected" : "")).join("") : ""}
  ${route === 1 && level === 2 ? btn("picture", svg(fish("gold")) + (pictures ? "えを かくす" : "えを みる"), "picture") : ""}
- ${source >= 3 && route !== 2 ? btn("steps", (route ? "くりさがり" : "くりあがり") + "も " + (steps ? "かく" : "かかない"), steps ? "selected" : "") : ""}
+ ${source >= 3 && route < 2 ? btn("steps", (route ? "くりさがり" : "くりあがり") + "も " + (steps ? "かく" : "かかない"), steps ? "selected" : "") : ""}
+ <div class="modes">${btn("mode:0", "いつもの", training ? "" : "selected")}${btn("mode:1", "？ あなうめ とっくん", training ? "selected" : "")}</div>
  ${reviewEmpty ? "<p>まずは すきな レベルで あそぼう！</p>" : btn("start", route === 1 && level === 1 ? svg(fish("gold")) + "おさかなと スタート！" : "10もん スタート！", "primary wide")}`,
   );
 }
 function begin() {
   if (level > trackData().open) return;
-  game = { list: routeRound(route, level, table, state.history), index: 0, ...newScore(), results: [] };
+  game = {
+    list: practiceRound(route, level, table, state.history, training ? 10 : state.blankRate),
+    index: 0,
+    ...newScore(),
+    results: [],
+  };
   if (game.list.length) question();
 }
 let pictures = false;
 function fishHint() {
   const { q, miss, help, done } = game;
-  if (route !== 1 || q.a > 10 || !(level === 1 || pictures || miss || help)) return "";
+  if (q.hole || route !== 1 || q.a > 10 || !(level === 1 || pictures || miss || help)) return "";
   const n = answer(q);
   return `<div class="pond"><div>${q.a}ひきの うち ${q.b}ひき おでかけ</div><div class="shoal">${repeat(q.a, (i) => `<span class="${i >= n ? "gone" : ""}">${svg(fish("gold"))}${i < n && (miss || help || done) ? "<b>" + (i + 1) + "</b>" : ""}</span>`)}</div>${done ? n + "ひき だね！" : miss || help ? (n === 0 ? "みんな おでかけ。のこりは 0ひき！" : "いろの ついた おさかなを かぞえよう") : "のこりは なんびき？"}</div>`;
 }
 function question() {
   const q = game.list[game.index];
-  const vertical = q.op !== "×" && Math.max(q.a, q.b, answer(q)) >= 10;
+  const vertical = !q.hole && route < 2 && Math.max(q.a, q.b, answer(q)) >= 10;
   const cols = vertical ? columns(q) : [];
   const fields = [];
   cols.forEach((c, i) => {
@@ -3355,6 +3859,7 @@ function question() {
     if (steps && routes[route].stages[level][1] >= 3 && c.out)
       fields.push({ i: i + 1, carry: true, expected: 1 });
   });
+  if (!q.hole && remainder(q)) fields.push({ expected: answer(q) }, { expected: remainder(q) });
   Object.assign(game, { q, cols, fields, active: 0, input: "", help: false, miss: false, done: false });
   stopVoice();
   const scene = { 0: "begin", 5: "half", 7: "three", 8: "two", 9: "last" }[game.index];
@@ -3401,20 +3906,28 @@ function trail() {
 function renderQuestion(message, bonus = 0) {
   const { q, cols, done, index, input, fields, active } = game;
   const mood = done ? "happy" : "cheer";
-  const prompt = fields[active]?.carry ? (q.op === "+" ? "くりあげる" : "かりる") + " かずは？" : "";
+  const prompt =
+    remainder(q) && !q.hole
+      ? active === 0
+        ? "こたえを かこう"
+        : "あまりを かこう"
+      : fields[active]?.carry
+        ? (q.op === "+" ? "くりあげる" : "かりる") + " かずは？"
+        : "";
   panel(
     "quiz",
     trail(),
     `${particles([0, 5, 13, 24][bonus])}<div class="quiz burst-${bonus}"><div>
  <div class="coach">${turtle(mood, state.wear)}<div role="status">${message}</div></div>
  ${bonus ? `<div class="combo-win">コンボ！ ${token(route)} +${bonus}</div>` : ""}
- ${fishHint()}${cols.length ? verticalSum() : `<div class="flat">${q.a} ${q.op} ${q.b} = <strong>${input || "?"}</strong></div>`}
+ ${fishHint()}${learningAid(game)}${cols.length ? verticalSum() : flatEquation(game)}
  ${done ? "" : (prompt || (cols.length && fields.every((f) => f.value == null) ? "みぎから かこう" : "")) + btn("hint", "ヒント")}
  </div><div class="pad">${done ? btn("next", index === 9 ? "けっかを みる" : "つぎへ", "primary wide") : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "消", "0", "OK"].map((k) => btn("key:" + k, k === "消" ? "けす" : k === "OK" ? "けってい" : k, k === "OK" ? "primary" : "")).join("")}</div></div>`,
   );
 }
 function hint() {
   const { q, cols, active, fields } = game;
+  if (q.hole || q.op === "÷") return "いっしょに みてみよう！";
   if (!cols.length) {
     if (q.op === "×") return Array(q.b).fill(q.a).join(" + ");
     return svg(
@@ -3477,10 +3990,11 @@ function enter(k) {
     return renderQuestion("すうじを いれてね");
   }
   const bad = fs.findIndex((f) => f.value !== f.expected);
-  if (fs.length ? bad >= 0 : Number(g.input) !== answer(g.q)) {
+  if (fs.length ? bad >= 0 : Number(g.input) !== expectedNumber(g.q)) {
     g.miss = true;
     g.streak = 0;
     g.active = Math.max(0, bad);
+    if (remainder(g.q)) for (const f of fs) if (f.value !== f.expected) delete f.value;
     g.input = "";
     effect("retry");
     const text = address("retry", studyLine("retry"));
@@ -3491,11 +4005,18 @@ function enter(k) {
   const earned = scoreAnswer(g, routes[route].stages[level][2]);
   if (!earned) return;
   const { base, bonus, amount } = earned;
-  g.results.push(key(g.q) + " = " + answer(g.q) + (g.miss ? "　やりなおしで せいかい" : ""));
+  g.results.push(
+    key(g.q) +
+      " = " +
+      answer(g.q) +
+      (remainder(g.q) ? " あまり " + remainder(g.q) : "") +
+      (g.miss ? "　やりなおしで せいかい" : ""),
+  );
   state[routes[route].wallet] += amount;
   state.total += amount;
   state.love++;
-  if (!state.history.some((p) => key(p) === key(g.q))) state.history.push(g.q);
+  if (!state.history.some((p) => key(p) === key(g.q)))
+    state.history.push({ a: g.q.a, b: g.q.b, op: g.q.op });
   if (state.history.length > 2000) state.history.shift();
   const record = trackData().stats[level];
   record.count++;
@@ -3564,9 +4085,290 @@ document.addEventListener("keydown", (e) => {
     enter(k);
   }
 });
+
+function flatEquation({ q, input, fields, active, done }) {
+  const box = '<strong class="unknown">' + (input || "？") + "</strong>";
+  const part = (i) =>
+    done
+      ? fields[i].expected
+      : btn("field:" + i, fields[i].value ?? "？", active === i ? "selected unknown" : "");
+  const rem = remainder(q);
+  const result = q.hole ? answer(q) : rem ? part(0) : box;
+  return `<div class="flat ${q.hole || rem ? "puzzle" : ""}">${q.hole === "a" ? box : q.a} ${q.op} ${q.hole === "b" ? box : q.b} = ${result}${rem ? '<div class="leftover">あまり ' + (q.hole ? rem : part(1)) + "</div>" : ""}</div>`;
+}
+function learningAid({ q, help, miss, done }) {
+  if (done) return "";
+  const show = help || miss;
+  if (q.hole) return show ? '<div class="pond">？ は ' + inverse(q) + " で わかるよ</div>" : "";
+  if (q.op !== "÷" || (!show && level !== 1)) return "";
+  const d = answer(q),
+    rem = remainder(q);
+  const fruits = (n) => repeat(n, () => svg(itemArt("fruit")));
+  const portions = repeat(
+    q.b,
+    () => "<span>" + (q.a <= 20 ? fruits(d) : fruits(1) + " × " + d) + "</span>",
+  );
+  return `<div class="pond share">${q.a}こを ${q.b}にんで わけよう<div>${portions}</div>${rem ? "あまり " + fruits(rem) : ""}${show ? "<div>" + q.b + " × " + d + (rem ? " ＋ " + rem : "") + " = " + q.a + "</div>" : "ひとり なんこ？"}</div>`;
+}
+</script>
+    <script>// 80-unit SVG parts shared by the tank, shop and wardrobe.
+const dresses = ["princess", "snow", "mermaid", "foliage", "rex"];
+function stamp(id, x, y, k) {
+  return group("translate(" + x + " " + y + ") scale(" + k + ")", itemArt(id));
+}
+function arch() {
+  return ["#ff8d97", "#ffd76c", "#94e9aa", "#90c5ff", "#caa4fb"]
+    .map((c, i) =>
+      path(`M${5 + i * 5} 52a${35 - i * 5} ${35 - i * 5} 0 0 1 ${70 - i * 10} 0`, "none", c, 5),
+    )
+    .join("");
+}
+function collectionArt(id) {
+  const yellow = "#ffd65d",
+    aqua = "#79e2e6",
+    lime = "#95e28d",
+    lav = "#c69afa",
+    berry = "#fb869e";
+  const face =
+    oval(30, 41, 3, 4, ink) +
+    oval(50, 41, 3, 4, ink) +
+    oval(25, 47, 4, 2, pink) +
+    oval(55, 47, 4, 2, pink) +
+    path("M36 46Q40 51 44 46", "none", ink, 2);
+  const head = (c) => circle(40, 41, 24, c) + face;
+  const crest = paint("M18 31L13 10L32 20L40 3L48 20L67 10L62 31", yellow);
+  const wing = paint("M45 45Q49 11 77 14L69 29L76 37L59 41L58 53Z", lav);
+  const flower = (x, y) => stamp("flower", x, y, 0.36);
+  switch (id) {
+    case "bouquet":
+      return (
+        paint("M10 32L40 77L70 32Z", pink) +
+        flower(6, 13) +
+        flower(44, 13) +
+        flower(24, 0) +
+        stamp("ribbon", 21, 32, 0.48)
+      );
+    case "bunny":
+      return (
+        oval(27, 21, 9, 20, white, 'stroke="#275e58" stroke-width="3"') +
+        oval(54, 21, 9, 20, white, 'stroke="#275e58" stroke-width="3"') +
+        oval(27, 18, 4, 13, pink) +
+        oval(54, 18, 4, 13, pink) +
+        group("translate(0 8)", head(white)) +
+        flower(49, 13)
+      );
+    case "penguin":
+      return (
+        paint("M18 38Q0 40 5 59L29 52M62 38Q80 40 75 59L51 52", "#597db5") +
+        oval(40, 43, 26, 32, "#597db5") +
+        oval(40, 53, 20, 20, white) +
+        oval(29, 31, 4, 4, ink) +
+        oval(51, 31, 4, 4, ink) +
+        paint("M31 39L40 34L49 39L40 44Z", yellow)
+      );
+    case "frog":
+      return (
+        circle(23, 26, 14, lime) +
+        circle(57, 26, 14, lime) +
+        oval(40, 46, 32, 21, lime, 'stroke="#275e58" stroke-width="3"') +
+        oval(23, 24, 5, 6, ink) +
+        oval(57, 24, 5, 6, ink) +
+        path("M21 43Q40 59 59 43", "none", ink) +
+        oval(16, 42, 5, 3, pink) +
+        oval(64, 42, 5, 3, pink)
+      );
+    case "baby":
+    case "dragon":
+    case "legend": {
+      const color = id === "baby" ? lime : id === "dragon" ? lav : yellow;
+      return (
+        paint("M25 49L47 29L56 22L59 34L70 28L66 44L77 39Q74 72 26 68Z", color) +
+        (id === "baby" ? oval(55, 52, 6, 5, cream) : wing) +
+        (id === "legend" ? crest : paint("M12 25L21 8L30 22L43 7L50 26", berry)) +
+        group("translate(-5 6) scale(.86)", head(color)) +
+        oval(28, 55, 16, 7, cream) +
+        oval(23, 54, 2, 2, ink) +
+        oval(33, 54, 2, 2, ink) +
+        (id === "legend" ? shine(64, 10, 0.75) + path("M7 52L1 64L12 60", berry) : "")
+      );
+    }
+    case "bird":
+      return (
+        paint("M49 40L77 24L71 46L77 55L50 52", berry) +
+        head(yellow) +
+        paint("M18 38L4 47L19 50", "#ff9045") +
+        paint("M49 46Q70 36 64 55Q52 64 49 46", cream) +
+        path("M30 18Q26 5 42 10", "none", ink)
+      );
+    case "chameleon":
+      return (
+        path("M63 47q11 15-4 17q-14 0-13-16q0-24 21-15Q81 40 70 62Q55 78 30 60", "none", "#51c887", 8) +
+        paint("M9 44Q8 9 44 6L50 47Q43 72 9 54Z", lime) +
+        circle(24, 34, 12, cream) +
+        oval(22, 33, 6, 6, ink) +
+        path("M9 49Q18 56 31 48", "none", ink)
+      );
+    case "cosmic":
+      return (
+        fish("rainbow") +
+        shine(36, 23, 0.9) +
+        shine(63, 44, 0.6) +
+        path("M10 56Q36 75 62 35", "none", yellow, 3)
+      );
+    case "alien":
+      return (
+        path("M40 27V8", "none", ink) +
+        circle(40, 8, 6, yellow) +
+        circle(13, 42, 9, aqua) +
+        circle(67, 42, 9, aqua) +
+        head(mint) +
+        oval(40, 31, 5, 6, "#7861b8")
+      );
+    case "unicorn":
+      return (
+        paint("M10 32L9 10L32 23L40 2L50 24L72 13L65 41", pink) +
+        circle(59, 46, 17, lav) +
+        head(white) +
+        paint("M33 25L41 1L48 24Z", yellow) +
+        shine(13, 58, 0.6)
+      );
+    case "moon":
+      return motif("night") + stamp("star", 38, 18, 0.49);
+    case "planet":
+      return motif("space") + circle(11, 16, 7, yellow) + circle(65, 62, 6, pink);
+    case "ufo":
+      return (
+        paint("M11 45L24 70L55 70L69 45", "#ffe8a3") +
+        stamp("alien", 10, 0, 0.75) +
+        oval(40, 46, 36, 12, lav, 'stroke="#275e58" stroke-width="3"') +
+        repeat(4, (i) => oval(16 + i * 16, 46, 4, 4, cream))
+      );
+    case "shrine":
+      return motif("temple") + stamp("star", 19, -4, 0.52) + shine(10, 23, 0.6) + shine(69, 24, 0.6);
+    case "tree":
+      return (
+        paint("M32 34L20 73H59L48 35", "#ba8952") +
+        circle(24, 34, 18, lime) +
+        circle(55, 35, 19, lime) +
+        circle(40, 22, 20, "#55c586") +
+        oval(34, 31, 4, 5, berry) +
+        oval(56, 42, 4, 5, yellow)
+      );
+    case "falls":
+      return (
+        paint("M3 67L10 12L63 9L78 68Z", "#83ab8c") +
+        paint("M25 12L19 69H60L52 12Z", aqua) +
+        path("M31 21L28 53M44 14L49 60", "none", white, 5) +
+        repeat(5, (i) => circle(14 + i * 13, 66, 9, "#bbf5fc"))
+      );
+    case "egg":
+      return (
+        paint("M40 6C65 6 89 75 40 75C-9 75 15 6 40 6", cream) +
+        oval(34, 25, 8, 8, lime) +
+        oval(53, 47, 9, 8, lime) +
+        oval(27, 59, 6, 6, lime) +
+        path("M8 68L29 74L58 74L76 64", "none", "#4b996a", 7)
+      );
+    case "ruins":
+      return (
+        repeat(4, (i) => box(4 + i * 8, 59 - i * 14, 72 - i * 16, 15, "#d9b477")) +
+        box(33, 46, 14, 28, ink) +
+        stamp("plant", 45, 31, 0.6)
+      );
+    case "prism":
+      return arch() + stamp("castle", 11, 15, 0.74) + shine(67, 53, 0.8);
+    case "marine":
+      return (
+        paint("M15 51Q-8 5 40 15Q88 5 65 51Z", white) +
+        box(12, 43, 56, 15, "#538ddd") +
+        stamp("anchor", 24, 10, 0.4)
+      );
+    case "explorer":
+      return (
+        paint("M12 54Q15 9 40 11Q69 10 69 54Z", "#e9bc7e") +
+        box(12, 40, 56, 13, "#93643b") +
+        oval(40, 55, 39, 7, "#ffe6a8") +
+        stamp("leaf", 43, 13, 0.42)
+      );
+    case "tiara":
+      return (
+        crest +
+        path("M15 33Q40 59 65 33", "none", "#bd8dde", 8) +
+        circle(40, 31, 10, aqua) +
+        shine(40, 29, 0.8) +
+        shine(13, 12, 0.6)
+      );
+    case "comet":
+      return (
+        path("M5 59Q27 58 56 12", "none", berry, 10) +
+        path("M7 72Q51 64 65 13", "none", yellow, 7) +
+        stamp("star", 25, -5, 0.7)
+      );
+    case "rex":
+      return (
+        paint("M4 65Q0 8 40 12Q78 9 76 65L65 56L57 67L48 55L33 55L22 67L13 55Z", lime) +
+        oval(24, 35, 5, 6, ink) +
+        oval(56, 35, 5, 6, ink) +
+        oval(40, 45, 19, 6, cream)
+      );
+    case "mermaid":
+      return (
+        paint("M8 15Q37 5 46 43Q73 38 76 63Q62 74 44 59Q33 78 14 70Q13 52 32 44Z", aqua) +
+        stamp("shell", 8, 4, 0.48)
+      );
+    case "foliage":
+      return stamp("leaf", 0, 0, 0.87) + stamp("leaf", 29, 19, 0.65) + circle(40, 44, 6, yellow);
+    case "princess":
+    case "snow":
+      return (
+        paint("M24 9Q40 19 56 9L51 27L76 66Q40 81 4 66L29 27Z", id === "snow" ? "#99dafa" : pink) +
+        path("M12 57Q40 68 68 57", "none", white, 6) +
+        (id === "snow" ? shine(40, 39, 1.2) : stamp("ribbon", 19, 3, 0.52))
+      );
+  }
+}
+function landscape(id) {
+  switch (id) {
+    case "garden":
+      return (
+        repeat(3, (i) => stamp("flower", i * 21, 25 - (i % 2) * 18, 0.46)) + stamp("plant", 16, 30, 0.6)
+      );
+    case "deep":
+      return stamp("azure", 0, 0, 0.68) + stamp("coral", 28, 24, 0.68);
+    case "stars":
+      return itemArt("comet") + shine(17, 22, 0.9) + shine(62, 58, 0.65);
+    case "enchanted":
+      return stamp("tree", 0, 0, 0.93) + stamp("magic", 23, 19, 0.7) + shine(18, 24, 0.8);
+    case "jungle":
+      return stamp("tree", 4, 2, 0.85) + stamp("chameleon", 28, 24, 0.6);
+    case "prairie":
+      return (
+        oval(41, 57, 39, 15, "#78c671") + oval(21, 19, 12, 12, "#ffdc70") + stamp("bird", 14, 9, 0.72)
+      );
+    case "jurassic":
+      return (
+        paint("M2 65L29 5L68 66Z", "#93685c") +
+        paint("M18 28L29 5L45 32L28 22", "#ff9752") +
+        stamp("baby", 20, 17, 0.75)
+      );
+    case "dream":
+      return arch() + stamp("unicorn", 17, 18, 0.67);
+    case "festival":
+      return arch() + stamp("star", 8, 3, 0.74) + shine(66, 13, 0.9);
+  }
+}
 </script>
     <script>// Art uses the same 80-unit viewBox as the original shop.
 const seaColors = {
+  garden: ["#fff2bc", "#e88baf"],
+  deep: ["#19264f", "#11668e"],
+  stars: ["#15235c", "#8a86db"],
+  enchanted: ["#34235d", "#609988"],
+  jungle: ["#98ebca", "#16705d"],
+  prairie: ["#a9eafb", "#94d26b"],
+  jurassic: ["#ffce8a", "#378979"],
+  dream: ["#ffc7ee", "#7174d9"],
+  festival: ["#312476", "#e091bf"],
   sky: ["#ffb9ac", "#a392dc"],
   lagoon: ["#74eddc", "#009eb3"],
   night: ["#20295e", "#376ca0"],
@@ -3582,6 +4384,8 @@ const shine = (x, y, r) =>
     path("M0 -12Q2 -2 10 0Q2 2 0 12Q-2 2 -10 0Q-2 -2 0 -12", cream),
   );
 function motif(id) {
+  const illustration = landscape(id);
+  if (illustration) return illustration;
   const sun = "#ffe28a";
   switch (id) {
     case "night":
@@ -3768,7 +4572,7 @@ function extraArt(id) {
 }
 function backdrop(id) {
   if (!id) return "";
-  const stars = ["night", "space", "aurora"].includes(id)
+  const stars = ["night", "space", "aurora", "stars", "dream", "festival", "enchanted"].includes(id)
     ? repeat(76, (i) => shine((i * 193) % 1200, (i * 71) % 534, 0.2 + (i % 5) * 0.19))
     : "";
   let scene = "";
@@ -3793,7 +4597,9 @@ function backdrop(id) {
       group("translate(96 225) scale(4.5)", motif(id)) + group("translate(790 318) scale(3)", motif(id));
   const hero = scene ? "" : '<div class="landmark">' + svg(motif(id)) + "</div>";
   return (
-    '<div class="backdrop">' +
+    '<div class="backdrop ' +
+    id +
+    '">' +
     svg(stars + scene, 1200, 800, 'preserveAspectRatio="none"') +
     hero +
     "</div>"
@@ -3811,8 +4617,8 @@ function scenery() {
       const n = ids(item.cat).indexOf(id);
       if (item.cat === 4) return "";
       if (item.cat === 2)
-        return `<div class="decor" style="left:${2 + n * 8}%;bottom:${20 + (n % 2) * 4}%">${svg(itemArt(id))}</div>`;
-      return `<div class="friend ${id}" style="--start:${5 + n * 7}vw;--speed:${17 + n * 2}s;--delay:-${n * 6 + 4}s;left:${5 + n * 7}%;top:${18 + ((n * 17) % 43)}%">${svg(itemArt(id))}</div>`;
+        return `<div class="decor" style="left:${2 + (n % 11) * 8}%;bottom:${20 + (n % 2) * 4 + Math.floor(n / 11) * 10}%">${svg(itemArt(id))}</div>`;
+      return `<button data-do="friend" aria-label="${item.name}" class="friend ${id}" style="--start:${5 + (n % 12) * 7}vw;--speed:${17 + n * 2}s;--delay:-${n * 6 + 4}s;left:${5 + (n % 12) * 7}%;top:${18 + ((n * 17) % 43)}%">${svg(itemArt(id))}<i>${svg(heart)}</i></button>`;
     })
     .join("");
 }
@@ -4146,8 +4952,9 @@ function settings() {
  }
  <div id="sample" role="status"></div></section>
  ${btn("motion", "うごき " + (state.motion ? "ON" : "OFF"))}
- <small class="release">かめさんの さんすうランド　Ver.0.2</small>
+ <small class="release">かめさんの さんすうランド　Ver.0.3</small>
  <hr><p>おうちの ひとと いっしょに</p>
+ <details class="parent"><summary>保護者用・穴埋めの割合</summary>通常の10問に含める割合です。特訓は常に全問です。<br>${[-1, 0, 2, 4, 5, 10].map((n) => btn("rate:" + n, n < 0 ? "おまかせ" : n * 10 + "%", state.blankRate === n ? "selected" : "")).join("")}</details>
  ${state.routes.every((p) => p.open === p.stats.length - 1) ? "すべての レベルが あいています" : btn("unlock", "全レベルを解放")}<br>
  ${btn("backup", "バックアップ")}${btn("restore", "ふくげん")}
  <input type="file" hidden accept=".json" id="file">
@@ -4308,7 +5115,7 @@ document.onclick = (e) => {
       settings();
     },
     shop: () => {
-      cat = 5;
+      cat = 0;
       pay = state[routes[route].wallet] ? route : routes.findIndex((r) => state[r.wallet] > 0);
       if (pay < 0) pay = 0;
       store();
@@ -4329,6 +5136,8 @@ document.onclick = (e) => {
       pay = +v;
       store();
     },
+    preview: () => previewItem(v),
+    friend: () => greetFriend(e.target.closest("button")),
     buy: () => buy(v),
     use: () => use(v),
     learn: choose,
@@ -4341,13 +5150,26 @@ document.onclick = (e) => {
       table = +v;
       choose();
     },
-    route: () => selectRoute(+v),
+    route: () => {
+      if (page === "shop") training = false;
+      selectRoute(+v);
+    },
     picture: () => {
       pictures = !pictures;
       choose();
     },
     steps: () => {
       steps = !steps;
+      choose();
+    },
+    rate: () => {
+      state.blankRate = +v;
+      save();
+      settings();
+      document.querySelector(".parent").open = true;
+    },
+    mode: () => {
+      training = +v === 1;
       choose();
     },
     start: begin,
