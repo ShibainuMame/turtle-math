@@ -9,7 +9,7 @@ function fitPool() {
   const w = p.home.clientWidth,
     h = p.home.clientHeight,
     portrait = h > w;
-  fitTank(p,w,h,feed);
+  fitTank(p, w, h, feed);
   const top =
     Math.max($("header").getBoundingClientRect().bottom, $(".meters").getBoundingClientRect().bottom) +
     Math.max(h < 480 ? 8 : 18, p.say.offsetHeight - 6);
@@ -190,6 +190,7 @@ function finishMeal(p) {
   meters();
   lastAction = "meal";
   if (old !== state.bond) cheerLevel();
+  else if (recentStep.has(state)) cheerStep(recentStep.get(state));
   else {
     respond(address("meal", pick([item.reaction, item.reaction + " おいしい！"])), item.mood);
   }

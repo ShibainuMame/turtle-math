@@ -68,7 +68,7 @@ assert.equal(upgraded.friendship.firstItem,"starShell")
 upgraded.friendship.shell="starShell"
 upgraded.items.push("ribbon")
 upgraded.wear="ribbon"
-upgraded.friendship.extra=400
+upgraded.friendship.extra=milestones[19]-upgraded.feeds
 grow(upgraded,"lesson",now)
 assert.equal(upgraded.bond,20)
 assert.deepEqual(upgraded.friendship.photos.photo,{wear:"ribbon",shell:"starShell"})

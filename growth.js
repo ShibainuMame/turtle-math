@@ -69,9 +69,11 @@ function achieve(s, l, when) {
   }
 }
 function initGrowth(s, isNew = false) {
-  s.version = 7;
+  const legacyCurve = !isNew && s.version < 7;
+  s.version = 8;
   s.friendship = {
     extra: 0,
+    pace: { start: 0, earned: 0 },
     last: { stroke: 0, ball: 0, lesson: 0 },
     shell: "plain",
     log: {},
@@ -80,7 +82,8 @@ function initGrowth(s, isNew = false) {
   };
   const day = isNew ? Date.now() : null;
   memory(s, "met", day);
-  s.bond = bond(s.feeds);
+  s.bond = legacyCurve ? oldBond(s.feeds) : bond(s.feeds);
+  if (legacyCurve) migrateHearts(s);
   for (let i = 1; i <= s.bond; i++) achieve(s, i, day);
   if (!isNew) {
     if (s.feeds) memory(s, "feed", null);
@@ -97,17 +100,77 @@ function initGrowth(s, isNew = false) {
   }
   return s;
 }
-function grow(s, action, now = Date.now()) {
+// Convert the old interval once. Feeding history remains literal.
+function migrateHearts(s) {
   const f = s.friendship;
+  if (!f || !natural(f.extra) || oldBond(points(s)) !== s.bond) throw Error("old growth");
+  const i = s.bond - 1,
+    offset = points(s) - oldMilestones[i];
+  const width = milestones[i + 1] - milestones[i];
+  const progress =
+    i === 29
+      ? offset
+      : Math.min(width - 1, Math.round((offset * width) / (oldMilestones[i + 1] - oldMilestones[i])));
+  f.extra = milestones[i] + progress - s.feeds;
+  f.pace = { start: 0, earned: 0 };
+  s.version = 8;
+  return s;
+}
+
+const playWindow = 6 * 60 * 60 * 1000;
+const regularHearts = 36;
+const laterActivities = { stroke: [1, 60000], ball: [3, 90000], lesson: [5, 60000] };
+const halfwayGifts = ["leaf", "carrot", "fruit"];
+const recentStep = new WeakMap();
+function stepAt(l, n) {
+  if (l < 10 || l >= 30) return 0;
+  return Math.floor((4 * (n - milestones[l - 1])) / (milestones[l] - milestones[l - 1]));
+}
+function stepEvent(l, stage) {
+  const gift = stage === 2 ? halfwayGifts[(l - 10) % 3] : null;
+  return {
+    key: "step" + l + "_" + stage,
+    gift,
+    stage,
+    line: (l % 2) * 3 + stage - 1,
+    title: gift
+      ? lookup(gift).name + " を もらったよ！"
+      : stage === 1
+        ? "なかよしの つぼみ"
+        : "きらきら ハート",
+  };
+}
+function grow(s, action, now = Date.now()) {
+  recentStep.delete(s);
+  const f = s.friendship,
+    old = s.bond;
+  const before = points(s) - (action === "feed" ? 1 : 0);
+  const pace = f.pace;
+  if (!pace.start || now - pace.start >= playWindow || now < pace.start) {
+    pace.start = now;
+    pace.earned = 0;
+  }
   if (action !== "feed") {
-    const [gain, wait] = activities[action];
+    const [gain, wait] = (old < 5 ? activities : laterActivities)[action];
     if (f.last[action] && now - f.last[action] < wait) return false;
+    const variety = old >= 10 && f.last[action] < pace.start ? 6 : 0;
     f.last[action] = now;
-    f.extra += gain;
+    f.extra += Math.min(gain + variety, Math.max(1, regularHearts - pace.earned));
   } else memory(s, "feed", now);
-  const old = s.bond;
+  pace.earned = Math.min(regularHearts, pace.earned + points(s) - before);
   s.bond = bond(points(s));
   for (let i = old + 1; i <= s.bond; i++) achieve(s, i, now);
+  if (old === s.bond) {
+    const stage = stepAt(old, points(s));
+    if (stage > stepAt(old, before)) {
+      const event = stepEvent(old, stage);
+      if (!Object.hasOwn(f.log, event.key)) {
+        memory(s, event.key, now);
+        if (event.gift) s.stock[event.gift]++;
+        recentStep.set(s, event);
+      }
+    }
+  }
   return old < s.bond;
 }
 function shellOwned(s, k) {
@@ -122,6 +185,10 @@ function validateGrowth(s) {
   if (
     !record(f) ||
     !natural(f.extra) ||
+    !record(f.pace) ||
+    !stamp(f.pace.start) ||
+    !natural(f.pace.earned) ||
+    f.pace.earned > regularHearts ||
     s.bond !== bond(points(s)) ||
     !record(f.last) ||
     !Object.keys(activities).every((a) => stamp(f.last[a])) ||
@@ -135,6 +202,7 @@ function validateGrowth(s) {
     if (
       !(
         Object.hasOwn(events, k) ||
+        /^step[12]\d_[123]$/.test(k) ||
         /^route[0-3]$/.test(k) ||
         /^level([1-9]|[12][0-9]|30)$/.test(k) ||
         /^mail(10|20|30)$/.test(k)

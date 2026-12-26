@@ -51,7 +51,7 @@ function decode(raw) {
 function readGame(raw) {
   const data = JSON.parse(raw);
 
-  if (![1, 2, 3, 4, 5, 6, 7].includes(data?.version)) throw Error();
+  if (![1, 2, 3, 4, 5, 6, 7, 8].includes(data?.version)) throw Error();
   const model =
     data.version === 1
       ? legacy()
@@ -137,7 +137,7 @@ function readGame(raw) {
     !Number.isSafeInteger(s.updated) ||
     s.updated < 0 ||
     !natural(s.feeds) ||
-    (s.version < 7 && s.bond !== Math.min(10, bond(s.feeds)))
+    (s.version < 7 && s.bond !== Math.min(10, oldBond(s.feeds)))
   )
     throw Error();
   if (s.version === 3) return initGrowth(addRoutes(addBadges(s)));
@@ -163,7 +163,8 @@ function readGame(raw) {
   }
   if (s.version === 4) return initGrowth(addRoutes(s));
   validateRoutes(s);
-  return s.version === 7 ? validateGrowth(s) : initGrowth(s);
+  if (s.version === 7) return validateGrowth(migrateHearts(s));
+  return s.version === 8 ? validateGrowth(s) : initGrowth(s);
 }
 let locked = false;
 function warning(msg) {

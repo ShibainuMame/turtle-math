@@ -114,7 +114,7 @@ function react(tapped = false) {
         }
       }
       setFace(pick(["happy", "play", ...(state.bond >= 2 ? ["wink"] : [])]));
-      spark("hearts");
+      if (!recentStep.has(state)) spark("hearts");
     }
     return;
   }
@@ -149,6 +149,20 @@ function cheerLevel() {
   effect("bond");
   respond(address("bond", bondMessage(l), true), l === 30 ? "rainbow" : "party");
 }
+function stepAward(event) {
+  const picture = event.gift
+    ? svg(itemArt(event.gift))
+    : event.stage === 1
+      ? svg(heart)
+      : starIcon(true);
+  return `<div class="friend-level tinyPrize">${picture}${event.title}</div>`;
+}
+function cheerStep(event) {
+  $(".award")?.remove();
+  pool.home.insertAdjacentHTML("beforeend", '<div class="award">' + stepAward(event) + "</div>");
+  effect("yes");
+  respond(lines.step[event.line], ["", "hearts", "party", "starlight"][event.stage]);
+}
 function earnedPlay(action) {
   lastAction = action;
   const before = points(state);
@@ -158,6 +172,10 @@ function earnedPlay(action) {
     meters();
   }
   if (up) cheerLevel();
+  else if (recentStep.has(state)) {
+    cheerStep(recentStep.get(state));
+    return true;
+  }
   return up;
 }
 function playMenu() {
@@ -170,7 +188,7 @@ function playMenu() {
     "fun",
     "あそぶ",
     `
- <section class="buddy"><div>${svg(heart)} なかよし Lv.${l}　${titleAt(l)}</div>${nextBenefit()}</section>
+ <section class="buddy"><div>${svg(heart)} なかよし Lv.${l}　${titleAt(l)}</div>${nextBenefit(true)}</section>
  <div class="fun-grid">${btn("activity:stroke", svg(heart) + "なでなで")}
  ${l >= 5 ? btn("activity:ball", ballPic + "ボール") : "<button disabled>" + lockIcon() + "ボール Lv.5</button>"}
  ${btn("shells", shellIcon(state.friendship.shell) + "こうら")}
@@ -179,12 +197,25 @@ function playMenu() {
     "happy",
   );
 }
-function nextBenefit() {
+function nextBenefit(details = false) {
   const l = state.bond;
   if (l === 30) return "<small>なかよし まんてん！</small>";
   const start = milestones[l - 1],
     end = milestones[l];
-  return `<progress max="${end - start}" value="${points(state) - start}"></progress><small>あと ${end - points(state)}こで　${benefit(l + 1)}</small>`;
+  const n = points(state);
+  const progressBar = `<progress max="${end - start}" value="${n - start}"></progress>`;
+  const goal = `<small>あと ${end - n}こで　${benefit(l + 1)}</small>`;
+  if (!details || l < 10) return progressBar + goal;
+  const steps = [1, 2, 3]
+    .map((stage) => {
+      const event = stepEvent(l, stage);
+      const done = stepAt(l, n) >= stage;
+      const remaining = Math.ceil(((end - start) * stage) / 4) - (n - start);
+      const picture = event.gift ? svg(itemArt(event.gift)) : stage === 1 ? svg(heart) : starIcon(true);
+      return `<span class="${done ? "passed" : ""}">${picture}<small>${done ? "とおったよ" : "あと " + remaining + "こ"}</small></span>`;
+    })
+    .join("");
+  return `<div class="heartTrack">${progressBar}<div>${steps}</div></div>Lv.${l + 1}　${goal}`;
 }
 const ballPic = svg(
   circle(40, 40, 34, "#ffd366") +
@@ -317,6 +348,10 @@ function wearShell(id) {
   home(pick(lines.dress.slice(1)), "happy");
 }
 function eventTitle(k) {
+  if (k.startsWith("step")) {
+    const [lv, stage] = k.slice(4).split("_").map(Number);
+    return "Lv." + lv + "　" + stepEvent(lv, stage).title;
+  }
   if (k.startsWith("level")) return "なかよし Lv." + k.slice(5);
   if (k.startsWith("mail")) return "おてがみ Lv." + k.slice(4);
   if (k.startsWith("route")) return routes[+k.slice(5)].name + "　はじめての ゴール";

@@ -58,7 +58,7 @@ function finishRound(s, l, first) {
   }
   return false;
 }
-const milestones = [
+const oldMilestones = [
   0,
   5,
   15,
@@ -71,6 +71,11 @@ const milestones = [
   350,
   ...Array.from({ length: 20 }, (_, i) => 390 + i * 40),
 ];
+const milestones = [
+  0, 5, 15, 30, 60, 100, 150, 210, 280, 360, 450, 550, 660, 780, 910, 1050, 1200, 1360, 1530, 1710, 1910,
+  2130, 2370, 2630, 2910, 3210, 3540, 3900, 4300, 4750,
+];
+const oldBond = (n) => oldMilestones.filter((x) => x <= n).length;
 const moves = [
   ["happy", "だいすき！"],
   ["sleep", "すやすや…"],

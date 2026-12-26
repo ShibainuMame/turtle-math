@@ -110,14 +110,14 @@ assert(!feedPet(pet,'fruit',now+86400000))
 assert(purchase(pet,'ribbon'))
 assert(!purchase(pet,'ribbon'))
 assert.equal(pet.coins,0)
-for(let i=2;i<=350;i++){
+for(let i=2;i<=360;i++){
  assert(feedPet(pet,'food',now+i*86400000))
- assert.equal(pet.bond,1+[5,15,30,50,80,120,180,250,350].filter(x=>x<=i).length)
+ assert.equal(pet.bond,1+[5,15,30,60,100,150,210,280,360].filter(x=>x<=i).length)
 }
 assert(pet.items.includes('star')&&pet.items.includes('royal'))
 assert.deepEqual(decode(JSON.stringify(pet)),pet)
 for(const bad of [{open:9},{bond:9},{volume:{}},{fullness:-1},{feeds:0},{stock:{}},{recent:[]}])assert.throws(()=>decode(JSON.stringify({...pet,...bad})))
-console.log('OK: gates, migration, 24h decay, balance, inventory, 350 feeds, gifts')
+console.log('OK: gates, migration, 24h decay, balance, inventory, 360 feeds, gifts')
 `,
   context,
 );
@@ -329,7 +329,7 @@ vm.runInContext(
     }
    }
  })
- console.log("OK:",tested,"questions, missing operands, four wallets, v5 to v7")
+ console.log("OK:",tested,"questions, missing operands, four wallets, v5 to v8")
 }
 `,
   context,
