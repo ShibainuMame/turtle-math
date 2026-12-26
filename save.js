@@ -42,14 +42,21 @@ function addBadges(s) {
   return s;
 }
 function fresh() {
-  return addBadges(upgrade(legacy()));
+  return addRoutes(addBadges(upgrade(legacy())));
 }
 const natural = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e10;
 function decode(raw) {
   const data = JSON.parse(raw);
 
-  if (![1, 2, 3, 4].includes(data?.version)) throw Error();
-  const model = data.version === 1 ? legacy() : data.version === 4 ? fresh() : upgrade(legacy());
+  if (![1, 2, 3, 4, 5].includes(data?.version)) throw Error();
+  const model =
+    data.version === 1
+      ? legacy()
+      : data.version === 5
+        ? fresh()
+        : data.version === 4
+          ? addBadges(upgrade(legacy()))
+          : upgrade(legacy());
   const s = { ...model, ...data };
   const all = [...catalog.keys()];
   const validList = (a, values) =>
@@ -88,7 +95,7 @@ function decode(raw) {
     )
   )
     throw Error();
-  if (s.version === 1) return addBadges(upgrade(s));
+  if (s.version === 1) return addRoutes(addBadges(upgrade(s)));
   const validMap = (obj, keys, max) =>
     obj &&
     Object.keys(obj).length === keys.length &&
@@ -118,20 +125,21 @@ function decode(raw) {
     s.bond !== bond(s.feeds)
   )
     throw Error();
-  if (s.version === 3) return addBadges(s);
+  if (s.version === 3) return addRoutes(addBadges(s));
   if (
     !Array.isArray(s.badges) ||
     s.badges.length !== levels.length ||
     !s.badges.every(
       (b) =>
         natural(b?.rounds) &&
+        (b.best === undefined || (natural(b.best) && b.best <= 10)) &&
         natural(b.stars) &&
         b.stars <= Math.min(b.rounds, gate.stars) &&
         typeof b.incomplete === "boolean",
     )
   )
     throw Error();
-  return s;
+  return s.version === 5 ? validateRoutes(s) : addRoutes(s);
 }
 let locked = false;
 function warning(msg) {
@@ -179,4 +187,66 @@ function replaceData(next) {
   locked = false;
   save();
   home();
+}
+
+// Keep aggregate legacy records intact. Only transfer access and earned stars.
+function addRoutes(s) {
+  s.version = 5;
+  s.blue = s.purple = 0;
+  s.routes = routes.map(({ stages }, r) => {
+    let open = 1;
+    const badges = stages.map((stage, i) => {
+      const old = stage?.[3];
+      if (i && ((old && old <= s.open) || (r === 2 && s.open >= 7 && i <= 4))) open = i;
+      return { stars: old ? s.badges[old].stars : 0, rounds: 0, incomplete: false };
+    });
+    while (open < stages.length - 1 && badges[open].stars === gate.stars) open++;
+    return {
+      open,
+      badges,
+      stats: stages.map(() => ({ count: 0, first: 0 })),
+      recent: stages.map(() => []),
+    };
+  });
+  return s;
+}
+function validateRoutes(s) {
+  if (
+    !natural(s.blue) ||
+    !natural(s.purple) ||
+    s.coins + s.blue + s.purple > s.total ||
+    !Array.isArray(s.routes) ||
+    s.routes.length !== 3
+  )
+    throw Error();
+  s.routes.forEach((p, r) => {
+    const size = routes[r].stages.length;
+    if (
+      !natural(p.open) ||
+      p.open < 1 ||
+      p.open >= size ||
+      ![p.badges, p.stats, p.recent].every((a) => Array.isArray(a) && a.length === size)
+    )
+      throw Error();
+    p.badges.forEach((b, i) => {
+      const t = p.stats[i],
+        a = p.recent[i];
+      if (
+        !natural(b.stars) ||
+        b.stars > 3 ||
+        !natural(b.rounds) ||
+        !natural(b.best ?? 0) ||
+        (b.best ?? 0) > 10 ||
+        !natural(t.count) ||
+        !natural(t.first) ||
+        t.first > t.count ||
+        b.rounds * 10 > t.count ||
+        !Array.isArray(a) ||
+        a.length > 3 ||
+        !a.every((n) => natural(n) && n <= 10)
+      )
+        throw Error();
+    });
+  });
+  return s;
 }

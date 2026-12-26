@@ -42,7 +42,7 @@ function round(level, type = "", table = 0, history = []) {
     if (pool && !remaining.length) remaining = pool.slice();
     const q = pool ? remaining.splice(rand(remaining.length), 1)[0] : draw(level, type, table);
     if (!pool && list.some((p) => key(p) === key(q))) continue;
-    if (pool && pool.length > 1 && list.length && key(list.at(-1)) === key(q)) {
+    if (pool && remaining.some((p) => key(p) !== key(q)) && list.length && key(list.at(-1)) === key(q)) {
       remaining.push(q);
       continue;
     }
@@ -64,4 +64,56 @@ function columns(q) {
     incoming = out;
   }
   return result;
+}
+
+// [label, generator, reward tier, previous level, optional tables]
+const commonStages = [3, 4, 5, 6].map((n) => [levels[n], n, n, n]);
+const reviewStage = ["ふくしゅう", 8, 8, 8];
+const routes = [
+  {
+    name: "たしざん",
+    op: "+",
+    wallet: "coins",
+    stages: [null, ["10まで", 1, 1, 1], ...commonStages, reviewStage],
+  },
+  {
+    name: "ひきざん",
+    op: "-",
+    wallet: "blue",
+    stages: [null, ["おさかなと", 2, 1, 0], ["10まで", 2, 2, 2], ...commonStages, reviewStage],
+  },
+  {
+    name: "かけざん",
+    op: "×",
+    wallet: "purple",
+    stages: [
+      null,
+      ["1・2・5の だん", 7, 2, 0, [1, 2, 5]],
+      ["3・4の だん", 7, 4, 0, [3, 4]],
+      ["6・7・8・9の だん", 7, 6, 0, [6, 7, 8, 9]],
+      ["九九 ぜんぶ", 7, 7, 7, [1, 2, 3, 4, 5, 6, 7, 8, 9]],
+      reviewStage,
+    ],
+  },
+];
+function routeRound(r, l, table, history) {
+  const { op, stages } = routes[r];
+  const [, source, , , tables] = stages[l];
+  if (r === 1 && l === 1) {
+    const pool = [];
+    for (let a = 2; a <= 9; a++) for (let b = 1; b <= a; b++) pool.push({ a, b, op });
+    return round(8, op, 0, pool);
+  }
+  if (tables) {
+    const pool = (tables.includes(table) ? [table] : tables).flatMap((a) =>
+      Array.from({ length: 9 }, (_, i) => ({ a, b: i + 1, op })),
+    );
+    return round(8, op, 0, pool);
+  }
+  return round(
+    source,
+    op,
+    0,
+    history.filter((q) => q.op === op),
+  );
 }

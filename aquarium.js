@@ -244,8 +244,8 @@ function scenery() {
       const n = ids(item.cat).indexOf(id);
       if (item.cat === 4) return "";
       if (item.cat === 2)
-        return `<div class="decor" style="left:${2 + n * 8.9}%;bottom:${20 + (n % 2) * 4}%">${svg(itemArt(id))}</div>`;
-      return `<div class="friend ${id}" style="--start:${5 + n * 8}vw;--speed:${17 + n * 2}s;--delay:-${n * 6 + 4}s;left:${5 + n * 8}%;top:${18 + ((n * 17) % 43)}%">${svg(itemArt(id))}</div>`;
+        return `<div class="decor" style="left:${2 + n * 8}%;bottom:${20 + (n % 2) * 4}%">${svg(itemArt(id))}</div>`;
+      return `<div class="friend ${id}" style="--start:${5 + n * 7}vw;--speed:${17 + n * 2}s;--delay:-${n * 6 + 4}s;left:${5 + n * 7}%;top:${18 + ((n * 17) % 43)}%">${svg(itemArt(id))}</div>`;
     })
     .join("");
 }

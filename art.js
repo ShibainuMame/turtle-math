@@ -12,11 +12,6 @@ const ink = "#275e58",
   white = "#fff",
   pink = "#ffabb6";
 const heart = path("M40 70Q-10 37 12 16Q26 5 40 22Q54 5 68 16Q90 37 40 70", "#ff7290", "#dc536f", 4);
-const coin = svg(
-  oval(40, 42, 34, 34, "#f4c95d", 'stroke="#bd791f" stroke-width="5"') +
-    oval(40, 39, 27, 27, "#ffce42", 'stroke="#fff298" stroke-width="5"') +
-    path("M40 19L46 31L60 33L50 44L52 57L40 51L28 57L30 44L20 33L34 31Z", "#e99523", "#bf7721"),
-);
 function turtle(mood = "", wear = "") {
   const happy = ["happy", "play", "eat"].includes(mood);
   const skin = (d) => path(d, mint, ink, 4.5);
@@ -43,6 +38,7 @@ function turtle(mood = "", wear = "") {
  ${path("M102 161Q202 190 279 157Q298 156 288 174Q265 216 183 216Q117 214 102 161", cream, ink, 5)}
  ${path("M196 193L194 210M235 189L240 205M264 180L270 191", "none", "#e4bc7b", 4)}
  ${path("M156 158Q228 180 280 151Q297 148 292 164Q265 188 160 180", "#8ccf85", ink, 4)}
+ ${wear === "wizard" ? group("translate(165 100) scale(1.65)", cape()) : ""}
  <g class="fin">${skin("M156 176C135 196 128 253 174 234Q205 219 197 186")}${oval(162, 218, 6, 5, "#73ccb0") + oval(177, 211, 4, 4, "#73ccb0")}</g>
  </g><g class="head">${skin("M22 131C22 79 60 49 109 49C169 49 205 86 205 135C205 181 159 193 111 193C61 193 22 180 22 131Z")}
  ${path("M34 145Q55 181 118 181Q179 181 199 142Q192 191 110 190Q41 186 34 145", "#87d9b8")}
@@ -50,7 +46,7 @@ function turtle(mood = "", wear = "") {
  ${oval(104, 75, 8, 6, "#7ad3b1") + oval(121, 83, 5, 4, "#7ad3b1") + oval(102, 90, 4, 3, "#7ad3b1")}
  ${oval(49, 153, 16, 9, pink) + oval(172, 153, 16, 9, pink)}<g class="eyes">${eye(67) + eye(150)}</g>
  <g class="mouth">${mood === "eat" ? oval(108, 154, 8, 9, ink) : path(happy || mood === "cheer" ? "M94 148Q107 153 122 148Q110 178 94 148" : "M98 150Q108 162 119 150", happy || mood === "cheer" ? pink : "none", ink, 4)}</g>
- ${wear ? group(wear === "shades" ? "translate(28 46) scale(2.06)" : wear === "suit" ? "translate(3 10) scale(2.75)" : wear === "bow" ? "translate(96 159) scale(.86)" : "translate(74 0)", itemArt(wear)) : ""}</g>
+ ${wear ? group(wear === "shades" ? "translate(28 46) scale(2.06)" : wear === "suit" ? "translate(3 10) scale(2.75)" : wear === "bow" ? "translate(96 159) scale(.86)" : "translate(74 0)", itemArt(wear === "wizard" ? "magic" : wear)) : ""}</g>
  `,
     320,
     260,
@@ -157,3 +153,16 @@ const icons = {
     group("translate(24 33) scale(.4)", heart),
 };
 const icon = (k) => svg(icons[k]);
+
+function token(r) {
+  const [base, rim, mark] = [
+    ["#ffd65a", "#bf7920", "#814308"],
+    ["#80dcff", "#1684c4", "#07457d"],
+    ["#d3afff", "#8853cc", "#532689"],
+  ][r];
+  return svg(
+    oval(40, 40, 36, 36, base, 'stroke="' + rim + '" stroke-width="5"') +
+      oval(40, 40, 28, 28, "none", 'stroke="#ffffff99" stroke-width="4"') +
+      path(["M22 40H58M40 22V58", "M21 40H59", "M27 27L53 53M53 27L27 53"][r], "none", mark, 9),
+  );
+}

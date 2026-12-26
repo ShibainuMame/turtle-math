@@ -12,10 +12,47 @@ function fish(id) {
     (id === "rainbow" ? path("M50 31L55 38M38 29L42 34", "none", "#84fae2", 5) : "")
   );
 }
+function cape() {
+  return (
+    paint("M5 19Q38 33 72 8L79 62Q44 79 5 52Z", "#8e6cd8") +
+    group("translate(26 14) scale(.5)", itemArt("star")) +
+    path("M9 46Q45 69 75 56", "none", "#ffde75", 3)
+  );
+}
 function itemArt(id) {
   const red = "#ff7693",
     gold = "#ffd356";
   switch (id) {
+    case "wizard":
+      return (
+        group("translate(5 22) scale(.78)", cape()) +
+        group("translate(0 -3) scale(.67)", itemArt("magic"))
+      );
+    case "azure":
+      return itemArt("jelly").replaceAll("#b198f6", "#63ccff").replaceAll("#f3dcff", "#9deaff");
+    case "ice":
+      return (
+        itemArt("castle").replaceAll("#d8bafa", "#9aeaff").replaceAll("#ff7693", "#469bec") +
+        path("M40 28V42M33 35H47M35 30L45 40M35 40L45 30", "none", white)
+      );
+    case "gem":
+      return (
+        paint("M6 31L22 11H58L74 31L40 71Z", "#8de5ff") +
+        paint("M6 31H74L40 71Z", "#c399ff") +
+        paint("M22 31L40 11L58 31L40 71Z", gold) +
+        path("M15 10V22M9 16H21", "none", white, 4)
+      );
+    case "dolphin":
+      return (
+        paint(
+          "M7 43Q12 20 34 23Q38 11 50 12L47 26Q58 29 65 49Q73 41 78 48L70 55L71 65Q58 64 58 53Q51 44 43 46Q43 60 31 62L32 51Q9 58 3 49Q1 45 7 43Z",
+          "#75c7fa",
+        ) +
+        path("M6 48Q13 55 28 46", "none", white, 4) +
+        oval(19, 36, 4, 5, ink) +
+        oval(18, 34, 1.5, 1.5, white) +
+        oval(24, 43, 4, 2, pink)
+      );
     case "star":
       return group(
         "translate(23 24) scale(.65)",
@@ -128,41 +165,87 @@ function itemArt(id) {
       return extraArt(id);
   }
 }
-let cat = 0;
+let cat = 0,
+  pay = 0;
 function store(bag = false, message = "") {
-  const list = goods[cat].filter(({ id }) => !bag || state.items.includes(id) || state.stock[id] > 0);
+  const specials = cat === 5;
+  const list = specials
+    ? [
+        "azure",
+        "dolphin",
+        "wizard",
+        "gem",
+        "ice",
+        "crown",
+        "gold",
+        "chest",
+        "magic",
+        "suit",
+        "space",
+        "aurora",
+      ].map(lookup)
+    : goods[cat].filter(({ id }) => !bag || state.items.includes(id) || state.stock[id] > 0);
+  const tabs = categories.map((l, i) => btn("cat:" + i, l, i === cat ? "selected" : "")).join("");
   panel(
     bag ? "bag" : "shop",
     bag ? "もちもの" : "ショップ",
-    categories.map((l, i) => btn("cat:" + i, l, i === cat ? "selected" : "")).join("") +
+    (bag ? "" : btn("cat:5", "げんてい", specials ? "selected" : "")) +
+      tabs +
+      (!bag && !specials
+        ? '<div class="pay">つかう コイン ' +
+          routes
+            .map(({ name }, r) =>
+              btn(
+                "pay:" + r,
+                token(r) + '<span class="sr">' + name + "</span>",
+                r === pay ? "selected" : "",
+              ),
+            )
+            .join("") +
+          "</div>"
+        : "") +
       (cat === 0 ? "<div>おなか " + Math.ceil(full(state)) + " / 100</div>" : "") +
       '<p class="bubble" role="status">' +
       message +
       '</p><div class="cards">' +
       list
-        .map(({ id, name, price: cost, level, restore }) => {
+        .map((item) => {
+          const { id, name, level, price, restore } = item;
           const own = state.items.includes(id),
             on = state.wear === id || state.tank.includes(id);
-          if (!own && !state.stock[id] && (state.bond < level || cost === null))
-            return `<article class="locked">${svg(itemArt(id))}${name}<small>${cost === null ? "プレゼント" : coin + cost + " まい"}</small><div>なかよし Lv.${level}</div></article>`;
-          const verb =
-            cat === 0
-              ? "あげる"
-              : on
-                ? "はずす"
-                : cat === 1
-                  ? "つける"
-                  : cat === 3
-                    ? "よぶ"
-                    : cat === 4
-                      ? "かえる"
-                      : "かざる";
-          if (cat === 0)
-            return `<article>${svg(itemArt(id))}${name}<small>おなか +${restore} ・ ${own ? "∞" : state.stock[id] + "こ"}</small>
- ${own || state.stock[id] ? btn("use:" + id, "あげる", "primary") : ""}
- ${!bag && !own ? btn("buy:" + id, coin + cost + " かう") : ""}</article>`;
-          return `<article>${svg(itemArt(id))}${name}<small>${on ? "つかってる" : own ? "もってる" : coin + cost + " まい"}</small>
- ${btn((own ? "use:" : "buy:") + id, own ? verb : "かう", on ? "" : "primary")}</article>`;
+          const costs = prices(item, pay);
+          const tag = costs.map((n, i) => (n ? "<span>" + token(i) + n + "</span>" : "")).join("");
+          const links = costs
+            .map((n, i) => (n ? btn("route:" + i, token(i) + routes[i].name + "へ", "earn") : ""))
+            .join("");
+          const locked = !own && !state.stock[id] && (state.bond < level || price === null);
+          const verb = on
+            ? "はずす"
+            : { 1: "つける", 2: "かざる", 3: "よぶ", 4: "かえる" }[lookup(id).cat];
+          let body = "";
+          if (locked)
+            body = "<small>" + (price === null ? "プレゼント" : tag) + "</small>なかよし Lv." + level;
+          else if (restore)
+            body =
+              "<small>おなか +" +
+              restore +
+              " ・ " +
+              (own ? "∞" : state.stock[id] + "こ") +
+              "</small>" +
+              (own || state.stock[id] ? btn("use:" + id, "あげる", "primary") : "");
+          else if (own)
+            body =
+              "<small>" +
+              (on ? "つかってる" : "もってる") +
+              "</small>" +
+              btn("use:" + id, verb, on ? "" : "primary");
+          if (!own && !bag && price) {
+            if (!locked)
+              body += '<small class="cost">' + tag + "</small>" + btn("buy:" + id, "かう", "primary");
+            if (limited[id] !== undefined || costs.some((n, i) => n > state[routes[i].wallet]))
+              body += links;
+          }
+          return `<article>${svg(itemArt(id))}${name}${body}</article>`;
         })
         .join("") +
       "</div>" +
@@ -171,11 +254,15 @@ function store(bag = false, message = "") {
   );
 }
 function buy(id) {
-  const { price: cost } = lookup(id);
   if (state.items.includes(id)) return;
-  if (state.coins < cost)
-    return store(false, "あと " + (cost - state.coins) + " まい。ゆっくり あつめよう！");
-  if (!purchase(state, id)) return;
+  if (!purchase(state, id, pay)) {
+    const missing = prices(lookup(id), pay)
+      .map((n, i) =>
+        n > state[routes[i].wallet] ? token(i) + " あと " + (n - state[routes[i].wallet]) + "まい " : "",
+      )
+      .join("");
+    return store(false, missing + "ゆっくり あつめよう！");
+  }
   save();
   effect("buy");
   const text = pick(lines.buy);

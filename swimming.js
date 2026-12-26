@@ -117,6 +117,11 @@ function swimTick(now) {
   else if (p.mode === "react") {
     const approach = Math.sin(Math.PI * Math.min(p.elapsed / 2, 1));
     p.zoom = 1 + 0.105 * approach;
+    if (p.greeting) {
+      const ease = (1 - Math.cos(Math.PI * Math.min(1, p.elapsed / 1.25))) / 2;
+      pose.x = p.fromX + (0.5 - p.fromX) * 0.54 * ease;
+      pose.y = p.fromY + (0.52 - p.fromY) * 0.42 * ease;
+    }
     p.turn = pose.face * (1 - 0.85 * approach);
     drawSwimmer(p);
     if (p.elapsed >= 3.8) resetPose(p);
@@ -145,6 +150,9 @@ function respond(text, mood) {
   if (!p || p.food) return;
   if (p.turn != null) pose.face = p.turn < 0 ? -1 : 1;
   p.mode = "react";
+  p.greeting = player && text.startsWith(player);
+  p.fromX = pose.x;
+  p.fromY = pose.y;
   p.elapsed = 0;
   p.turn = null;
   p.zoom = 1;
@@ -180,9 +188,9 @@ function finishMeal(p) {
       `<div class="award">なかよし Lv.${state.bond}！ ${news}<small>おみせに とうじょう　${names.join("・")}</small></div>`,
     );
     effect("bond");
-    respond(pick(lines.bond), "party");
+    respond(address("bond", pick(lines.bond)), "party");
   } else {
-    respond(pick([item.reaction, item.reaction + " おいしい！"]), item.mood);
+    respond(address("meal", pick([item.reaction, item.reaction + " おいしい！"])), item.mood);
   }
 }
 function startPool(message, mood, food) {

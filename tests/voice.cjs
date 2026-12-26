@@ -23,3 +23,18 @@ for (const text of vm.runInContext(
 ))
   assert(clips.has(text), text);
 console.log(clips.size + " voice clips matched");
+context.pick = (list) => list[Math.floor(Math.random() * list.length)];
+for (const scene of "begin yes combo retry half three two one last finish perfect starwin unlock best".split(
+  " ",
+)) {
+  context.scene = scene;
+  const size = vm.runInContext("lines[scene].length", context);
+  assert(size >= 3 && size <= 5);
+  let previous;
+  for (let i = 0; i < 50; i++) {
+    const text = vm.runInContext("studyLine(scene)", context);
+    assert(clips.has(text));
+    assert.notEqual(text, previous);
+    previous = text;
+  }
+}

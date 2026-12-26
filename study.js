@@ -1,5 +1,5 @@
 let level = 1,
-  type = "",
+  route = 0,
   table = 0,
   steps = false,
   game;
@@ -27,7 +27,7 @@ function lockIcon() {
   );
 }
 function progress(l, won = false) {
-  const count = state.badges[l].stars;
+  const count = trackData().badges[l].stars;
   const left = gate.stars - count;
   const all = count === gate.stars;
   const caption = all
@@ -36,7 +36,7 @@ function progress(l, won = false) {
       ? "ほしを もらったよ！"
       : !count
         ? "ほしを 3つ あつめよう！"
-        : l === state.open && l < 8
+        : l === trackData().open && l < routes[route].stages.length - 1
           ? `あと ${left}つで あたらしい もんだい！`
           : `あと ${left}つで そろうよ！`;
   const row = repeat(
@@ -48,21 +48,56 @@ function progress(l, won = false) {
  <div class="stars" role="img" aria-label="ほし ${count}こ">${row}</div>
  ${caption}</section>`;
 }
+const trackData = () => state.routes[route];
+function selectRoute(r) {
+  route = r;
+  level =
+    r === 1 && !trackData().badges[1].rounds
+      ? 1
+      : Math.min(trackData().open, routes[r].stages.length - 2);
+  table = 0;
+  choose();
+}
 function choose() {
-  level = Math.min(level, state.open);
+  const { stages, op } = routes[route];
+  level = Math.min(level, trackData().open);
+  const [, source, , , tables] = stages[level];
+  const reviewEmpty = source === 8 && !state.history.some((q) => q.op === op);
+  const tabs = routes
+    .map(({ name }, r) => btn("route:" + r, token(r) + name, r === route ? "selected" : ""))
+    .join("");
   panel(
     "learn",
     "さんすう",
-    `${progress(level)}<div class="grid">${levels.map((l, i) => (i > state.open ? `<button disabled aria-label="${i} ${l} まだ あかないよ">${lockIcon()}<span>${i}　${l}</span></button>` : i ? btn("level:" + i, "<b>" + i + "</b> " + l, level === i ? "selected" : "") : "")).join("")}</div>
- ${level === 7 ? "<p>どの だんに する？</p>" + repeat(10, (i) => btn("table:" + i, i || "ぜんぶ", table === i ? "selected" : "")) : level >= 3 && level <= 6 ? ["まぜる", "たしざん", "ひきざん"].map((l, i) => btn("type:" + ["", "+", "-"][i], l, type === ["", "+", "-"][i] ? "selected" : "")).join("") : ""}
- ${level >= 3 && level !== 7 ? btn("steps", "くりあがり・くりさがり も " + (steps ? "かく" : "かかない"), steps ? "selected" : "") : ""}
- ${level === 8 && !state.history.length ? "<p>まずは すきな レベルで あそぼう！</p>" : btn("start", "10もん スタート！", "primary wide")}`,
+    `<div class="routes">${tabs}</div>
+ ${progress(level)}
+ <div class="rate-title">10もんの コインの めやす</div>
+ <div class="grid levels">${stages
+   .map((stage, i) => {
+     if (!i) return "";
+     const label = `<span class="level-name">${i}　${stage[0]}</span><span class="rate">${token(route)}${roundRates[stage[2]]}</span>`;
+     return i > trackData().open
+       ? `<button disabled>${lockIcon()}${label}</button>`
+       : btn("level:" + i, label, level === i ? "selected" : "");
+   })
+   .join("")}</div>
+ ${tables ? [0, ...tables].map((n) => btn("table:" + n, n ? n + "の だん" : "ぜんぶ", n === table ? "selected" : "")).join("") : ""}
+ ${route === 1 && level === 2 ? btn("picture", svg(fish("gold")) + (pictures ? "えを かくす" : "えを みる"), "picture") : ""}
+ ${source >= 3 && route !== 2 ? btn("steps", (route ? "くりさがり" : "くりあがり") + "も " + (steps ? "かく" : "かかない"), steps ? "selected" : "") : ""}
+ ${reviewEmpty ? "<p>まずは すきな レベルで あそぼう！</p>" : btn("start", route === 1 && level === 1 ? svg(fish("gold")) + "おさかなと スタート！" : "10もん スタート！", "primary wide")}`,
   );
 }
 function begin() {
-  if (level > state.open) return;
-  game = { list: round(level, type, table, state.history), index: 0, first: 0, gain: 0, results: [] };
+  if (level > trackData().open) return;
+  game = { list: routeRound(route, level, table, state.history), index: 0, ...newScore(), results: [] };
   if (game.list.length) question();
+}
+let pictures = false;
+function fishHint() {
+  const { q, miss, help, done } = game;
+  if (route !== 1 || q.a > 10 || !(level === 1 || pictures || miss || help)) return "";
+  const n = answer(q);
+  return `<div class="pond"><div>${q.a}ひきの うち ${q.b}ひき おでかけ</div><div class="shoal">${repeat(q.a, (i) => `<span class="${i >= n ? "gone" : ""}">${svg(fish("gold"))}${i < n && (miss || help || done) ? "<b>" + (i + 1) + "</b>" : ""}</span>`)}</div>${done ? n + "ひき だね！" : miss || help ? (n === 0 ? "みんな おでかけ。のこりは 0ひき！" : "いろの ついた おさかなを かぞえよう") : "のこりは なんびき？"}</div>`;
 }
 function question() {
   const q = game.list[game.index];
@@ -71,10 +106,15 @@ function question() {
   const fields = [];
   cols.forEach((c, i) => {
     if (!i || answer(q) >= 10 ** i) fields.push({ i, expected: c.d });
-    if (steps && level >= 3 && c.out) fields.push({ i: i + 1, carry: true, expected: 1 });
+    if (steps && routes[route].stages[level][1] >= 3 && c.out)
+      fields.push({ i: i + 1, carry: true, expected: 1 });
   });
-  Object.assign(game, { q, cols, fields, active: 0, input: "", miss: false, done: false });
-  renderQuestion(vertical ? "みぎの いちのくらいから！" : "ゆっくり どうぞ！");
+  Object.assign(game, { q, cols, fields, active: 0, input: "", help: false, miss: false, done: false });
+  stopVoice();
+  const scene = { 0: "begin", 5: "half", 7: "three", 8: "two", 9: "last" }[game.index];
+  const text = scene ? address(scene, studyLine(scene)) : "ゆっくり どうぞ！";
+  renderQuestion(text);
+  if (scene) speak(text);
 }
 function verticalSum() {
   const { cols, q, fields, active } = game;
@@ -95,17 +135,35 @@ function verticalSum() {
  <span></span>${num(q.a)}<span>${q.op}</span>${num(q.b)}
  <hr><span></span>${row((i) => cell(i, false))}</div>`;
 }
-function renderQuestion(message) {
+function particles(size) {
+  if (!size || !state.motion) return "";
+  return (
+    '<div class="sprinkles" aria-hidden="true">' +
+    repeat(
+      size,
+      (i) =>
+        `<span style="left:${(i * 43 + 7) % 97}%;animation-delay:${(i % 5) * 0.08}s;background:${["#ffbb22", "#ef789a", "#3abca9", "#9484ef"][i % 4]}"></span>`,
+    ) +
+    "</div>"
+  );
+}
+function trail() {
+  const g = game;
+  const streak = g.streak > 0 ? `<strong class="count-badge">${g.streak} れんぞく！</strong>` : "";
+  return `<div class="road" aria-label="${g.answers}もん できたよ">${repeat(10, (i) => `<span class="${i === g.index ? "current" : ""}">${starIcon(i < g.answers)}</span>`)}</div>${streak}`;
+}
+function renderQuestion(message, bonus = 0) {
   const { q, cols, done, index, input, fields, active } = game;
   const mood = done ? "happy" : "cheer";
   const prompt = fields[active]?.carry ? (q.op === "+" ? "くりあげる" : "かりる") + " かずは？" : "";
   panel(
     "quiz",
-    index + 1 + " / 10 もん",
-    `<div class="quiz"><div>
+    trail(),
+    `${particles([0, 5, 13, 24][bonus])}<div class="quiz burst-${bonus}"><div>
  <div class="coach">${turtle(mood, state.wear)}<div role="status">${message}</div></div>
- ${cols.length ? verticalSum() : `<div class="flat">${q.a} ${q.op} ${q.b} = <strong>${input || "?"}</strong></div>`}
- ${done ? "" : prompt + btn("hint", "ヒント")}
+ ${bonus ? `<div class="combo-win">コンボ！ ${token(route)} +${bonus}</div>` : ""}
+ ${fishHint()}${cols.length ? verticalSum() : `<div class="flat">${q.a} ${q.op} ${q.b} = <strong>${input || "?"}</strong></div>`}
+ ${done ? "" : (prompt || (cols.length && fields.every((f) => f.value == null) ? "みぎから かこう" : "")) + btn("hint", "ヒント")}
  </div><div class="pad">${done ? btn("next", index === 9 ? "けっかを みる" : "つぎへ", "primary wide") : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "消", "0", "OK"].map((k) => btn("key:" + k, k === "消" ? "けす" : k === "OK" ? "けってい" : k, k === "OK" ? "primary" : "")).join("")}</div></div>`,
   );
 }
@@ -147,6 +205,7 @@ function hint() {
 }
 function enter(k) {
   const g = game;
+  if (page !== "quiz") return;
   if (g.done) {
     if (k === "OK" && ++g.index === 10) results();
     else if (k === "OK") question();
@@ -174,61 +233,82 @@ function enter(k) {
   const bad = fs.findIndex((f) => f.value !== f.expected);
   if (fs.length ? bad >= 0 : Number(g.input) !== answer(g.q)) {
     g.miss = true;
+    g.streak = 0;
     g.active = Math.max(0, bad);
     g.input = "";
     effect("retry");
-    const text = pick(lines.retry);
+    const text = address("retry", studyLine("retry"));
     renderQuestion(text);
     speak(text);
     return;
   }
-  g.done = true;
-  // A short review pool or one multiplication table may repeat a question.
-  const repeated = g.list.slice(0, g.index).some((q) => key(q) === key(g.q));
-  const amount = repeated ? 0 : rewards[level];
-  g.gain += amount;
-  g.first += Number(!g.miss);
+  const earned = scoreAnswer(g, routes[route].stages[level][2]);
+  if (!earned) return;
+  const { base, bonus, amount } = earned;
   g.results.push(key(g.q) + " = " + answer(g.q) + (g.miss ? "　やりなおしで せいかい" : ""));
-  state.coins += amount;
+  state[routes[route].wallet] += amount;
   state.total += amount;
   state.love++;
   if (!state.history.some((p) => key(p) === key(g.q))) state.history.push(g.q);
   if (state.history.length > 2000) state.history.shift();
-  const record = state.stats[level];
+  const record = trackData().stats[level];
   record.count++;
   record.first += Number(!g.miss);
   if (g.index === 9) {
-    const before = state.badges[level].stars;
-    g.unlocked = finishRound(state, level, g.first);
-    g.won = state.badges[level].stars > before;
+    const before = trackData().badges[level].stars;
+    g.record = trackData().badges[level].rounds > 0 && g.first > personalBest(trackData(), level);
+    g.unlocked = finishRound(trackData(), level, g.first);
+    g.won = trackData().badges[level].stars > before;
   }
   save();
-  effect("yes");
-  if (amount) effect("coin", 0.26);
-  const text = pick(lines.yes);
-  renderQuestion(text + (amount ? '<span class="pop">' + coin + " +" + amount + "</span>" : ""));
+  const scene = bonus ? "combo" : g.index === 8 ? "one" : "yes";
+  const text = address(scene, studyLine(scene));
+  renderQuestion(text + (base ? `<span class="pop"> ${token(route)} +${base}</span>` : ""), bonus);
   speak(text);
+  effect(bonus ? "streak" + g.streak : "yes");
+  if (!bonus && base) effect("coin", 0.23);
 }
 function results() {
-  const complete = game.won && state.badges[level].stars === gate.stars;
-  const text = game.unlocked ? pick(lines.unlock) : game.won ? pick(lines.yes) : "";
+  const g = game;
+  const total = g.base + g.combo + g.perfect;
+  const scenes = [g.perfect ? "perfect" : "finish"];
+  if (g.won) scenes.push("starwin");
+  if (g.unlocked) scenes.push("unlock");
+  if (g.record) scenes.push("best");
+  const rows = [
+    ["せいかい", g.base],
+    ["コンボ", g.combo],
+    ["パーフェクト", g.perfect],
+    ["ぜんぶで", total],
+  ];
   panel(
     "result",
-    "よく できたね！",
-    `${progress(level, game.won)}
- ${text ? `<div class="bubble">${text}</div>` : ""}
- ${game.unlocked ? `<div class="new-level">レベル ${state.open}　${levels[state.open]}</div>` : ""}
- <p class="payout">10もん せいかい！　${coin} +${game.gain}</p>
- <div>${btn("learn", game.unlocked ? "つぎの レベルへ" : "もういちど", "primary")}${btn("shop", "ショップへ")}</div>
- <details><summary>こたえを みる</summary>${game.results.join("<br>")}</details>`,
+    g.perfect ? "パーフェクト！" : "よく できたね！",
+    `${particles(g.perfect ? 32 : g.unlocked ? 20 : 0)}
+ <div class="summary ${g.perfect ? "flawless" : ""}">
+ ${progress(level, g.won)}
+ <div class="bubble" role="status" id="praise"></div>
+ ${g.unlocked ? `<div class="new-level">レベル ${trackData().open} ・ ${routes[route].stages[trackData().open][0]}</div>` : ""}
+ ${g.record ? '<div class="best">じこベスト こうしん！</div>' : ""}
+ <div class="earnings">${rows.map(([name, n]) => `<div>${name}<span>${token(route)} +${n}</span></div>`).join("")}</div>
+ </div>
+ <div>${btn("learn", g.unlocked ? "つぎの レベルへ" : "もういちど", "primary")}${btn("shop", "ショップへ")}</div>
+ <details><summary>こたえを みる</summary>${g.results.join("<br>")}</details>`,
     "happy",
   );
-  if (game.won) {
-    effect(complete ? "unlock" : "buy");
-    if (complete) effect("coin", 0.55);
-    speak(text);
+  function praise() {
+    if (page !== "result" || game !== g || !scenes.length) return;
+    const scene = scenes.shift();
+    const text = address(scene, studyLine(scene));
+    $("#praise").textContent = text;
+    speak(text, praise);
   }
-  if (game.unlocked) level = state.open;
+  praise();
+  effect(g.perfect ? "perfect" : g.unlocked ? "unlock" : g.won ? "buy" : "yes");
+  if (g.unlocked) {
+    level = trackData().open;
+    table = 0;
+  }
 }
 document.addEventListener("keydown", (e) => {
   if (page !== "quiz" || e.repeat || e.ctrlKey || e.metaKey) return;

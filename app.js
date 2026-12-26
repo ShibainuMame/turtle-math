@@ -19,8 +19,12 @@ function header() {
       "profile",
     ) +
     '<div class="balance">' +
-    coin +
-    state.coins +
+    routes
+      .map(
+        ({ wallet, name }, r) =>
+          `<span aria-label="${name} ${state[wallet]}まい">${token(r)}${state[wallet]}</span>`,
+      )
+      .join("") +
     "</div>" +
     btn("settings", icon("gear") + '<span class="sr">せってい</span>', "gear");
   $("#name").textContent = state.name;
@@ -56,9 +60,9 @@ function home(message = "", mood = "", food = "") {
 function panel(id, title, body, mood = "") {
   depart();
   document.body.classList.add("away");
+  if (id !== "quiz" || page !== "quiz") stopVoice();
   page = id;
   clearTimeout(timer);
-  stopVoice();
   syncMusic();
   header();
   main.innerHTML = `<section class="panel">
@@ -70,7 +74,7 @@ function settings() {
     "settings",
     "せってい",
     `
- ${btn("name", "なまえを かえる")}
+ <div class="player-setting">${btn("player", "よびかた　" + (player || "えらぶ"), "primary")}${btn("name", "かめの なまえ")}</div>
  ${["music", "sound", "voice"].map((id, i) => `<div class="mix">${btn("toggle:" + id, ["BGM", "こうかおん", "こえ"][i] + (state[id] ? " ON" : " OFF"), state[id] ? "selected" : "")}<input aria-label="${id}" type="range" data-vol="${id}" value="${state.volume[id]}"><output>${state.volume[id]}%</output></div>`).join("")}
  <section class="audition">
  <small>かめさんの こえ　VOICEVOX:春歌ナナ</small>
@@ -89,30 +93,46 @@ function settings() {
  }
  <div id="sample" role="status"></div></section>
  ${btn("motion", "うごき " + (state.motion ? "ON" : "OFF"))}
- <small class="release">かめさんの さんすうランド　β版 Ver.0.1</small>
+ <small class="release">かめさんの さんすうランド　Ver.0.2</small>
  <hr><p>おうちの ひとと いっしょに</p>
- ${state.open === 8 ? "すべての レベルが あいています" : btn("unlock", "全レベルを解放")}<br>
+ ${state.routes.every((p) => p.open === p.stats.length - 1) ? "すべての レベルが あいています" : btn("unlock", "全レベルを解放")}<br>
  ${btn("backup", "バックアップ")}${btn("restore", "ふくげん")}
  <input type="file" hidden accept=".json" id="file">
  <hr>${btn("reset", "データを けす")}`,
   );
   $("#file").onchange = (e) => restore(e.target.files[0]);
 }
+function report(data, names) {
+  return ` <table class="report"><thead><tr><th>レベル</th><th>学習回数</th><th>初回正解<br>／全問</th><th>正解率</th><th>星</th><th>ベスト</th></tr></thead><tbody>
+ ${names
+   .map((name, i) => {
+     if (!i) return "";
+     const { rounds, stars, incomplete } = data.badges[i];
+     const { count, first } = data.stats[i];
+     return `<tr><td>${i}. ${name}</td><td>${rounds}${incomplete ? "※" : ""}</td><td>${first} / ${count}</td><td>${count ? ((100 * first) / count).toFixed(1) + "%" : "−"}</td><td>${stars}</td><td>${rounds ? personalBest(data, i) : "−"}</td></tr>`;
+   })
+   .join("")}</tbody></table>
+`;
+}
 function log() {
   panel(
     "log",
     "きろく",
     `ぜんぶで ${state.total} まい ・ ごはん ${state.feeds} かい ・ なかよし Lv.${state.bond}
- <table class="report"><thead><tr><th>レベル</th><th>学習回数</th><th>初回正解<br>／全問</th><th>正解率</th><th>星</th></tr></thead><tbody>
- ${levels
-   .map((name, i) => {
-     if (!i) return "";
-     const { rounds, stars, incomplete } = state.badges[i];
-     const { count, first } = state.stats[i];
-     return `<tr><td>${i}. ${name}</td><td>${rounds}${incomplete ? "※" : ""}</td><td>${first} / ${count}</td><td>${count ? ((100 * first) / count).toFixed(1) + "%" : "−"}</td><td>${stars}</td></tr>`;
-   })
-   .join("")}</tbody></table>
- <small>10問を終えると1回。初回正解が${gate.first}問以上で星1つ、星${gate.stars}つで次のレベルが開きます。<br>正解率は、途中で終えた分も含む全問のうち、初回に正解した割合です。</small>
+ ${routes
+   .map(
+     ({ name, stages }, r) =>
+       "<h3>" +
+       name +
+       "</h3>" +
+       report(
+         state.routes[r],
+         stages.map((t) => t?.[0]),
+       ),
+   )
+   .join("")}
+ ${state.stats.some((t) => t.count) ? "<h3>これまでの きろく</h3>" + report(state, levels) : ""}
+ <small>ベストは10問中の初回正解数です。旧版では残っている直近の記録から集計します。<br>10問を終えると1回。初回正解が${gate.first}問以上で星1つ、星${gate.stars}つで次のレベルが開きます。<br>正解率は、途中で終えた分も含む全問のうち、初回に正解した割合です。</small>
  ${state.badges.some((b) => b.incomplete) ? "<small>※ 旧版の学習回数は、残っている記録で確認できる分のみです。</small>" : ""}`,
   );
 }
@@ -124,7 +144,13 @@ function meters() {
   $(".meters").innerHTML =
     `<div>おなか <progress value="${n}" max="100"></progress> ${n}%</div><div>${svg(heart)} ${next ? "あと " + (next - state.feeds) + "かいで Lv." + (state.bond + 1) : "なかよし MAX"}</div>`;
 }
-function react() {
+function react(tapped = false) {
+  if (tapped && player) {
+    const choices = [...lines.cuddle, ...lines.home, ...moves.slice(2, state.bond + 2).map((m) => m[1])];
+    const text = pick(choices.filter((t) => !pool.say.textContent.endsWith(t)));
+    const mood = moves.find((m) => m[1] === text)?.[0] || "happy";
+    return respond(address("pet", text, true), mood);
+  }
   const [mood, text] = pick(moves.slice(0, state.bond + 2));
   respond(mood === "happy" ? pick(lines.cuddle) : text, mood);
 }
@@ -139,8 +165,10 @@ setInterval(() => {
   } else if (Math.random() < 0.45) react();
 }, 60000);
 document.addEventListener("visibilitychange", () => {
+  const away = visit();
   if (document.hidden || page !== "home") return;
   meters();
+  if (away && !pool.food) return respond(address("welcome", pick(welcomes), true), "happy");
   if (!pool.food && hungryNow()) {
     const text = pick(lines.hungry);
     $(".say").textContent = text;
@@ -163,7 +191,7 @@ document.onclick = (e) => {
   const action = e.target.closest("button")?.dataset.do;
   if (!action) return;
   const [a, v] = action.split(":");
-  effect("tap");
+  if (page !== "quiz" || !["key", "next"].includes(a)) effect("tap");
   const actions = {
     listen: () => {
       const text = state.volume.voice ? pick(lines[v]) : "こえの おんりょうを あげてね";
@@ -175,11 +203,11 @@ document.onclick = (e) => {
       if (pool.food) return;
       state.love++;
       save();
-      react();
+      react(true);
     },
     unlock: () => {
       if (confirm("保護者の方へ。全レベルを解放しますか？ 元には戻せません。")) {
-        state.open = 8;
+        state.routes.forEach((p) => (p.open = p.stats.length - 1));
         save();
         settings();
         effect("unlock");
@@ -193,6 +221,12 @@ document.onclick = (e) => {
         header();
       } else if (n) alert("12もじ までに してね");
     },
+    player: playerScreen,
+    preset: () => previewPlayer(+v),
+    clearPlayer: () => {
+      setPlayer("");
+      playerScreen();
+    },
     settings,
     log,
     backup,
@@ -201,8 +235,13 @@ document.onclick = (e) => {
       if (
         confirm("ぜんぶの データを けしますか？") &&
         confirm("もとに もどせません。ほんとうに けしますか？")
-      )
+      ) {
+        setPlayer("");
+        try {
+          localStorage.removeItem(visitKey);
+        } catch {}
         replaceData(fresh());
+      }
     },
     toggle: () => {
       state[v] = !state[v];
@@ -216,7 +255,9 @@ document.onclick = (e) => {
       settings();
     },
     shop: () => {
-      cat = 0;
+      cat = 5;
+      pay = state[routes[route].wallet] ? route : routes.findIndex((r) => state[r.wallet] > 0);
+      if (pay < 0) pay = 0;
       store();
     },
     bag: () => {
@@ -231,19 +272,25 @@ document.onclick = (e) => {
       cat = +v;
       store(page === "bag");
     },
+    pay: () => {
+      pay = +v;
+      store();
+    },
     buy: () => buy(v),
     use: () => use(v),
     learn: choose,
     level: () => {
       level = +v;
+      table = 0;
       choose();
     },
     table: () => {
       table = +v;
       choose();
     },
-    type: () => {
-      type = v;
+    route: () => selectRoute(+v),
+    picture: () => {
+      pictures = !pictures;
       choose();
     },
     steps: () => {
@@ -253,7 +300,10 @@ document.onclick = (e) => {
     start: begin,
     key: () => enter(v),
     next: () => enter("OK"),
-    hint: () => renderQuestion(hint()),
+    hint: () => {
+      game.help = true;
+      renderQuestion(route === 1 && game.q.a <= 10 ? "いっしょに かぞえよう！" : hint());
+    },
     field: () => {
       if (!game.done) {
         game.active = +v;
@@ -292,4 +342,4 @@ $("#sea").innerHTML =
       svg(path("M40 0Q43 38 75 40Q43 43 40 80Q37 43 5 40Q37 37 40 0", white)) +
       "</div>",
   );
-home();
+home(greeting());

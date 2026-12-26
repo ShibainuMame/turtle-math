@@ -26,6 +26,7 @@ const goods = [
     product("bow", "ちょうネクタイ", 150),
     product("straw", "むぎわらぼうし", 80, 2),
     product("shades", "サングラス", 140, 3),
+    product("wizard", "まほうの マント", 40),
     product("magic", "まほうの ぼうし", 280, 4),
     product("winter", "ゆきの ニット", 240, 5),
     product("star", "ほしの かざり", null, 7),
@@ -41,6 +42,8 @@ const goods = [
     product("chest", "たからばこ", 500),
     product("pearl", "しんじゅ", 60, 2),
     product("anchor", "いかり", 220, 3),
+    product("ice", "こおりの おしろ", 160),
+    product("gem", "にじの ほうせき", 90),
     product("wreck", "ちんぼつせん", 720, 6),
   ],
   [
@@ -53,6 +56,8 @@ const goods = [
     product("tropic", "ねったいぎょ", 270, 3),
     product("crab", "かに", 290, 4),
     product("jelly", "くらげ", 360, 5),
+    product("azure", "あおい クラゲ", 20),
+    product("dolphin", "いるか", 85),
     product("horse", "タツノオトシゴ", 520, 7),
   ],
   [
@@ -65,6 +70,25 @@ const goods = [
     product("temple", "かいてい しんでん", 1200, 10),
   ],
 ];
+// Unmarked items can be paid for with any one coin colour.
+const limited = {
+  crown: 0,
+  gold: 0,
+  chest: 0,
+  azure: 1,
+  dolphin: 1,
+  ice: 1,
+  aurora: 1,
+  wizard: 2,
+  magic: 2,
+  suit: 2,
+  space: 2,
+  gem: "mix",
+};
+function prices(item, pay = 0) {
+  const r = limited[item.id] ?? pay;
+  return r === "mix" ? [30, 30, 30] : [0, 1, 2].map((i) => (i === r ? item.price : 0));
+}
 const catalog = new Map(goods.flatMap((list, cat) => list.map((item) => [item.id, { ...item, cat }])));
 const ids = (cat) => goods[cat].map((g) => g.id);
 const lookup = (id) => catalog.get(id);

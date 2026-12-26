@@ -19,6 +19,10 @@ const scores = {
 };
 const effects = {
   tap: [540],
+  streak3: [698, 880, 1047],
+  streak5: [659, 831, 988, 1319],
+  streak8: [587, 740, 880, 1175, 1480],
+  perfect: [784, 988, 1175, 1568, 1976, 2349],
   yes: [660, 880],
   retry: [392, 440],
   coin: [1175, 1568],
@@ -66,7 +70,12 @@ function syncMusic() {
   for (const id of ["home", "study", "sound"]) {
     const value =
       id === "sound" ? (state.sound ? state.volume.sound : 0) : id === next ? state.volume.music : 0;
-    buses[id].gain.setTargetAtTime(value / 100, audio.currentTime, id === "sound" ? 0.01 : 0.18);
+    const duck = currentVoice ? (id === "sound" ? 0.3 : 0.42) : 1;
+    buses[id].gain.setTargetAtTime(
+      (duck * value) / 100,
+      audio.currentTime,
+      id === "sound" ? 0.01 : 0.18,
+    );
   }
   if (track === next) return;
   clearInterval(beatTimer);

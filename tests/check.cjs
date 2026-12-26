@@ -133,7 +133,7 @@ assert.equal(converted.coins,300)
 assert.equal(goods.flat().length,catalog.size)
 for(const item of catalog.values()){
  const user=fresh()
- user.coins=user.total=5000
+ user.coins=user.blue=user.purple=5000;user.total=15000
  if(item.level>1){
   user.bond=item.level-1
   assert(!purchase(user,item.id))
@@ -143,7 +143,7 @@ for(const item of catalog.values()){
  user.feeds=milestones[user.bond-1]
  if(!item.price)continue
  assert(purchase(user,item.id))
- assert.equal(user.coins,5000-item.price)
+ assert.equal(user.coins+user.blue+user.purple,15000-item.price)
  if(item.restore){
   const remaining=user.stock[item.id]
   assert(feedPet(user,item.id))
@@ -168,3 +168,88 @@ for (const [, src] of fs.readFileSync("index.html", "utf8").matchAll(/<script sr
     declarations.add(name);
   }
 }
+
+vm.runInContext(
+  `
+{
+ function simulate(level,miss=[],repeat=false){
+  const g=newScore(), bonuses=[]
+  let total=0
+  for(let i=0;i<10;i++){
+   Object.assign(g,{index:i,q:{a:repeat?1:i,b:1,op:"+"},done:false,miss:miss.includes(i)})
+   const paid=scoreAnswer(g,level)
+   total+=paid.amount
+   bonuses.push(paid.bonus)
+   assert.equal(scoreAnswer(g,level),null)
+   g.done=false
+   assert.equal(scoreAnswer(g,level),null)
+   if(g.miss)assert.equal(g.streak,0)
+  }
+  assert.equal(total,g.base+g.combo+g.perfect)
+  return {...g,total,bonuses}
+ }
+ for(let l=1;l<=8;l++){
+  const g=simulate(l)
+  assert.equal(g.total,[0,36,44,51,59,66,74,81,89][l])
+  assert.deepEqual(g.bonuses,[0,0,1,0,2,0,0,3,0,0])
+ }
+ assert.equal(simulate(1,[3,7]).combo,1)
+ assert.equal(simulate(1,[0]).total,26)
+ assert.equal(simulate(1,[],true).base,2)
+ const s={badges:[null,{stars:1,rounds:3}],recent:[null,[9,7,6]]}
+ for(const x of [4,3,2])finishRound(s,1,x)
+ assert.equal(personalBest(s,1),9)
+ finishRound(s,1,10)
+ assert.equal(personalBest(s,1),10)
+ console.log("Rewards, retries, best and duplicate protection OK")
+}
+`,
+  context,
+);
+vm.runInContext(
+  `
+{
+ const old=addBadges(upgrade(legacy()))
+ old.open=7
+ old.coins=old.total=311
+ old.items.push("suit")
+ old.badges[3]={stars:2,rounds:3,incomplete:false}
+ old.badges[6]={stars:3,rounds:3,incomplete:false}
+ const s=decode(JSON.stringify(old))
+ assert.deepEqual(s.routes.map(p=>p.open),[6,7,4])
+ assert.equal(s.routes[0].badges[2].stars,2)
+ assert.equal(s.routes[1].badges[3].stars,2)
+ assert.equal(s.coins,311)
+ assert.equal(s.items[1],"suit")
+ assert(!purchase(s,"azure"))
+ assert(!purchase(s,"gem"))
+ assert.equal(s.coins,311)
+ s.blue=s.purple=50;s.total+=100
+ assert(purchase(s,"gem"))
+ assert.deepEqual([s.coins,s.blue,s.purple],[281,20,20])
+ assert(purchase(s,"azure"))
+ assert(purchase(s,"leaf",2))
+ assert.equal(s.purple,15)
+ assert.deepEqual(decode(JSON.stringify(s)),s)
+ for(const bad of [{blue:-1},{purple:12345},{routes:[]}]){
+  assert.throws(()=>decode(JSON.stringify({...s,...bad})))
+ }
+ const learner=fresh()
+ routes.forEach(({op,stages},r)=>{
+  const history=[]
+  for(let i=1;i<stages.length;i++){
+   const list=routeRound(r,i,0,history)
+   assert.equal(list.length,10)
+   assert(list.every(q=>q.op===op&&answer(q)>=0))
+   if(stages[i][4])assert(list.every(q=>stages[i][4].includes(q.a)))
+   if(r===1&&i===1)assert(list.every(q=>q.a<10&&q.b>=1))
+   history.push(...list)
+  }
+ })
+ for(const x of [8,5,8,9])finishRound(learner.routes[1],1,x)
+ assert.deepEqual(learner.routes.map(p=>p.open),[1,2,1])
+ console.log("OK: migration, independent tracks, selective spending, mixed payment")
+}
+`,
+  context,
+);
