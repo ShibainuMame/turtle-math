@@ -7694,7 +7694,7 @@ function settings() {
  }
  <div id="sample" role="status"></div></section>
  ${btn("motion", "うごき " + (state.motion ? "ON" : "OFF"))}
- <small class="release">かめさんの さんすうランド　Ver.0.5</small>
+ <small class="release">かめさんの さんすうランド　Ver.0.6</small>
  <hr><p>おうちの ひとと いっしょに</p>
  <details class="parent"><summary>保護者用・穴埋めの割合</summary>通常の10問に含める割合です。特訓は常に全問です。<br>${[-1, 0, 2, 4, 5, 10].map((n) => btn("rate:" + n, n < 0 ? "おまかせ" : n * 10 + "%", state.blankRate === n ? "selected" : "")).join("")}</details>
  ${state.routes.every((p) => p.open === p.stats.length - 1) ? "すべての レベルが あいています" : btn("unlock", "全レベルを解放")}<br>
