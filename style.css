@@ -2583,3 +2583,146 @@ nav svg {
   vertical-align: middle;
   margin-right: 8px;
 }
+
+.feed small {
+  position: absolute;
+  top: -12px;
+  font-size: 11px;
+  white-space: nowrap;
+  background: #ffde74;
+  color: #744416;
+  border-radius: 12px;
+  padding: 2px 6px;
+}
+.feed.hungry {
+  animation: mealLight 2.6s ease-in-out infinite alternate;
+}
+@keyframes mealLight {
+  from {
+    box-shadow: 0 0 6px #fff6bf;
+  }
+  to {
+    box-shadow: 0 0 22px 7px #fff29e;
+  }
+}
+.menuBanner {
+  max-width: 720px;
+  margin: 12px auto;
+  background: #fff4cc;
+  border-radius: 24px;
+  padding: 9px;
+  color: #734b23;
+  font-size: clamp(15px, 2vw, 20px);
+}
+.menuBanner > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.menuBanner svg {
+  width: 54px;
+  flex-shrink: 0;
+}
+.menuBanner small,
+.mealCard small {
+  display: block;
+}
+.mealCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.mealCard .mealState {
+  color: #206455;
+  font-size: 14px;
+}
+.mealCard.wanted {
+  outline: 3px solid #efac2a;
+  background: #fff9dd;
+}
+.mealCard.wanted .mealState {
+  background: #ffdf74;
+  color: #754109;
+  border-radius: 20px;
+  padding: 1px 10px;
+}
+.mealCard .mealInfo {
+  font-size: 16px;
+  white-space: nowrap;
+}
+.mealCard .mealInfo span {
+  color: #a82b59;
+}
+.mealCard .mealInfo svg,
+.mealCard small svg,
+.mealAward > svg {
+  width: 21px;
+  height: 21px;
+  vertical-align: middle;
+}
+.mealCard button.mealBuy {
+  margin-top: auto;
+  background: #ffe598;
+  color: #684519;
+}
+.mealCard button.mealBuy svg {
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+}
+.home .mealAward {
+  pointer-events: none;
+}
+.bigJoy .sparks svg {
+  width: 23%;
+}
+.menuBanner .mealBook {
+  gap: 2px;
+  margin: 5px auto 0;
+  max-width: 440px;
+}
+.mealBook span {
+  border-radius: 50%;
+  background: #fff;
+  position: relative;
+  aspect-ratio: 1;
+  flex: 1;
+  min-width: 0;
+  padding: 3px;
+  line-height: 0;
+}
+.menuBanner .mealBook svg {
+  width: 100%;
+  opacity: 0.32;
+}
+.mealBook .known svg {
+  opacity: 1;
+}
+.mealBook .known:after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #218869;
+  border: 2px solid white;
+}
+.bigJoy .sparks svg:nth-child(4) {
+  left: 24%;
+  top: 30%;
+  animation-delay: 0.25s;
+}
+.bigJoy .sparks svg:nth-child(5) {
+  left: 65%;
+  top: 36%;
+  animation-delay: 0.35s;
+}
+.bigJoy .sparks svg:nth-child(6) {
+  left: 2%;
+  top: 54%;
+  animation-delay: 0.4s;
+}

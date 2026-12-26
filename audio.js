@@ -18,6 +18,7 @@ const scores = {
   },
 };
 const effects = {
+  rumble: [242, 181, 269, 337],
   tap: [540],
   streak3: [698, 880, 1047],
   streak5: [659, 831, 988, 1319],
@@ -55,7 +56,7 @@ function effect(id, delay = 0) {
       f,
       audio.currentTime + delay + i * 0.115,
       id === "tap" ? 0.08 : 0.36,
-      id === "tap" ? 0.065 : 0.18,
+      id === "rumble" ? 0.055 : id === "tap" ? 0.065 : 0.18,
     ),
   );
 }

@@ -18,7 +18,7 @@ for (const src of [
   vm.runInContext(fs.readFileSync(src + ".js", "utf8"), context);
 vm.runInContext(
   `
-const epoch=Date.now();
+const epoch=new Date(2026,0,1,12).getTime();
 let maxError=0;
 for(let i=0;i<=1150;i++){
  const s=fresh();
@@ -95,7 +95,7 @@ for(const [minutes,feed,stroke,ball,lesson] of cases){
   }
   if(d===1||d===20||d===50) console.log(minutes,d,points(s)-before)
  }
- assert.deepEqual(Object.values(days),({5:[34,79,181],15:[12,45,120],30:[9,34,92]})[minutes]);console.log(minutes,days)
+ assert.deepEqual(Object.values(days),({5:[33,78,179],15:[12,45,119],30:[9,34,91]})[minutes]);console.log(minutes,days)
 }
 `,
   context,

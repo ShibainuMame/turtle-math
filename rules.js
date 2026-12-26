@@ -95,16 +95,53 @@ const bond = (n) => milestones.filter((x) => x <= n).length;
 function full(s, now = Date.now()) {
   return Math.max(0, s.fullness - (Math.max(0, now - s.updated) * 100) / (hoursToEmpty * 3600000));
 }
+
+const bellyModes = ["emptybelly", "rumble", "peckish", "lively", "contented"];
+function belly(s, now = Date.now()) {
+  const n = Math.ceil(full(s, now));
+  return [10, 30, 50, 80].filter((limit) => n >= limit).length;
+}
+function localDay(now) {
+  const d = new Date(now);
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+}
+// Pin the first eligible menu of a local day, even if a level opens later.
+function menuToday(s, now = Date.now()) {
+  const day = localDay(now),
+    prev = s.friendship.menu;
+  if (prev && day <= prev.day) return prev;
+  const list = goods[0].filter((i) => i.level <= s.bond);
+  let index = day % list.length;
+  if (prev?.id === list[index].id) index = (index + 1) % list.length;
+  return (s.friendship.menu = { day, id: list[index].id, used: false });
+}
+const triedMeal = (s, id) => Object.hasOwn(s.friendship.log, "taste_" + id);
+function mealPlan(s, id, now = Date.now()) {
+  const item = lookup(id),
+    menu = menuToday(s, now);
+  const recover = Math.min(item.restore, 100 - Math.ceil(full(s, now)));
+  const base = Math.floor((item.hearts * recover) / item.restore);
+  const special = base > 0 && menu.id === id && !menu.used && menu.day === localDay(now);
+  return { recover, special, gain: special ? Math.round(base * 1.5) : base, band: belly(s, now) };
+}
+const eaten = new WeakMap();
 function feedPet(s, id, now = Date.now()) {
-  const value = full(s, now);
-  const unlimited = s.items.includes(id);
-  if (!lookup(id)?.restore || value > 99 || (!unlimited && !s.stock[id])) return false;
+  const item = lookup(id),
+    unlimited = s.items.includes(id);
+  if (!item?.restore || (!unlimited && !s.stock[id]) || full(s, now) > 99) return false;
+  const plan = mealPlan(s, id, now);
   if (!unlimited) s.stock[id]--;
-  s.fullness = Math.min(100, value + lookup(id)?.restore);
+  s.fullness = Math.min(100, full(s, now) + item.restore);
   s.updated = now;
-  s.feeds++;
   s.love++;
-  grow(s, "feed", now);
+  if (plan.special) s.friendship.menu.used = true;
+  memory(s, "taste_" + id, now);
+  if (!Object.hasOwn(s.friendship.log, "gourmet") && ids(0).every((k) => triedMeal(s, k))) {
+    memory(s, "gourmet", now);
+    plan.complete = true;
+  }
+  eaten.set(s, plan);
+  grow(s, "feed", now, plan.gain);
   return true;
 }
 function purchase(s, id, pay = 0) {

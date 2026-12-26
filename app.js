@@ -29,15 +29,15 @@ function header() {
     btn("settings", icon("gear") + '<span class="sr">せってい</span>', "gear");
   $("#name").textContent = state.name;
 }
-let hungerMentioned = false;
 function hungryNow() {
-  if (full(state) > 20) {
-    hungerMentioned = false;
-    return false;
-  }
-  if (hungerMentioned) return false;
-  hungerMentioned = true;
-  return true;
+  return belly(state) < 3 && appetiteDue(belly(state));
+}
+let rumbleAfter = Date.now() + 120000;
+function refreshMenu() {
+  const old = state.friendship.menu;
+  const menu = menuToday(state);
+  if (old !== menu) save();
+  return menu;
 }
 function home(message = "", mood = "", food = "") {
   depart();
@@ -45,6 +45,7 @@ function home(message = "", mood = "", food = "") {
   page = "home";
   syncMusic();
   if (!message) message = talkAtHome();
+  if (!food && !mood) mood = bellyMood(message);
 
   header();
   main.innerHTML = `<section class="home">${scenery()}
@@ -161,30 +162,41 @@ function log() {
 }
 function meters() {
   if (page !== "home") return;
-  if (full(state) > 20) hungerMentioned = false;
+  const menu = refreshMenu();
+  const feed = $(".feed");
+  feed.classList.toggle("hungry", belly(state) < 2);
+  feed.title = "きょうの おすすめ　" + lookup(menu.id).name;
+  if (feed.dataset.menu !== menu.id) {
+    feed.dataset.menu = menu.id;
+    feed.innerHTML = svg(itemArt(menu.id)) + "ごはん<small>おすすめ</small>";
+  }
+
   const n = Math.ceil(full(state));
   $(".meters").innerHTML =
     `<div>おなか <progress value="${n}" max="100"></progress> ${n}%</div><div>${svg(heart)} ${titleAt(state.bond)} ${nextBenefit()}</div>`;
 }
 setInterval(() => {
+  if (!document.hidden) updateMealBoard();
   if (document.hidden || page !== "home") return;
   meters();
   if (pool.activity || currentVoice || pool.food || pool.mode === "react") return;
-  if (!pool.food && !pool.activity && hungryNow()) {
-    const text = talkAtHome();
-    $(".say").textContent = text;
-    speak(text);
+  if (!pool.food && !pool.activity && !currentVoice && hungryNow()) {
+    const text = address("pet", appetiteLine(belly(state)));
+    respond(text, bellyMood(text));
+  } else if (belly(state) < 2 && Date.now() >= rumbleAfter && Math.random() < 0.35) {
+    effect("rumble");
+    rumbleAfter = Date.now() + 300000;
   } else if (Math.random() < 0.45) react();
 }, 60000);
 document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) updateMealBoard();
   const away = visit();
   if (document.hidden || page !== "home") return;
   meters();
   if (away && !pool.food) return respond(address("welcome", pick(welcomes), true), "happy");
-  if (!pool.food && !pool.activity && hungryNow()) {
-    const text = talkAtHome();
-    $(".say").textContent = text;
-    speak(text);
+  if (!pool.food && !pool.activity && !currentVoice && hungryNow()) {
+    const text = address("pet", appetiteLine(belly(state)));
+    respond(text, bellyMood(text));
   }
 });
 document.oninput = (e) => {
@@ -264,6 +276,8 @@ document.onclick = (e) => {
         try {
           localStorage.removeItem(visitKey);
           localStorage.removeItem(chatKey);
+          localStorage.removeItem(appetiteKey);
+          appetiteDeck = {};
           deck = [];
           lastTalk = "";
           sinceName = 4;
@@ -294,6 +308,11 @@ document.onclick = (e) => {
       store(true);
     },
     feed: () => {
+      if (!state[routes[pay].wallet])
+        pay = Math.max(
+          0,
+          routes.findIndex((r) => state[r.wallet] > 0),
+        );
       cat = 0;
       store(true);
     },
@@ -303,7 +322,7 @@ document.onclick = (e) => {
     },
     pay: () => {
       pay = +v;
-      store();
+      store(page === "bag");
     },
     preview: () => previewItem(v),
     friend: () => greetFriend(e.target.closest("button")),

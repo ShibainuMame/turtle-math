@@ -169,11 +169,17 @@ function itemArt(id) {
 let cat = 0,
   pay = 0;
 function store(bag = false, message = "") {
-  const list = bag
-    ? goods[cat].filter(({ id }) => !largeDecor(id) && (state.items.includes(id) || state.stock[id] > 0))
-    : [...catalog.values()]
-        .filter((i) => shelf(i.id) === cat)
-        .sort((a, b) => a.level - b.level || a.price - b.price);
+  if (cat === 0) refreshMenu();
+  const list =
+    bag && cat === 0
+      ? goods[0]
+      : bag
+        ? goods[cat].filter(
+            ({ id }) => !largeDecor(id) && (state.items.includes(id) || state.stock[id] > 0),
+          )
+        : [...catalog.values()]
+            .filter((i) => shelf(i.id) === cat)
+            .sort((a, b) => a.level - b.level || a.price - b.price);
   const tabs = (bag ? categories : themes)
     .map((l, i) =>
       btn("cat:" + i, (!bag && i > 0 && i < 5 ? token(i - 1) : "") + l, i === cat ? "selected" : ""),
@@ -183,7 +189,7 @@ function store(bag = false, message = "") {
     bag ? "bag" : "shop",
     bag ? "もちもの" : "ショップ",
     `<div class="shelf theme${bag ? 0 : cat}"><div class="shops">${tabs}</div>${bag ? "" : "<h3>" + themeTitles[cat] + "</h3>"}` +
-      (!bag && cat === 0
+      (cat === 0
         ? '<div class="pay">つかう コイン ' +
           routes
             .map(({ name }, r) =>
@@ -197,7 +203,7 @@ function store(bag = false, message = "") {
           "</div>"
         : "") +
       (bag && ![2, 3].includes(cat) ? "" : tankGauges()) +
-      (cat === 0 ? "<div>おなか " + Math.ceil(full(state)) + " / 100</div>" : "") +
+      (cat === 0 ? menuBanner() : "") +
       '<p class="bubble" role="status">' +
       message +
       "</p>" +
@@ -206,6 +212,7 @@ function store(bag = false, message = "") {
       list
         .map((item) => {
           const { id, name, level, price, restore } = item;
+          if (restore) return mealCard(item);
           const own = state.items.includes(id),
             on = state.friendship.shell === id || state.wear === id || state.tank.includes(id);
           const costs = prices(item, pay);
@@ -220,14 +227,6 @@ function store(bag = false, message = "") {
           let body = "";
           if (locked)
             body = "<small>" + (price === null ? "プレゼント" : tag) + "</small>なかよし Lv." + level;
-          else if (restore)
-            body =
-              "<small>おなか +" +
-              restore +
-              " ・ " +
-              (own ? "∞" : state.stock[id] + "こ") +
-              "</small>" +
-              (own || state.stock[id] ? btn("use:" + id, "あげる", "primary") : "");
           else if (own)
             body =
               "<small>" +
@@ -256,17 +255,27 @@ function buy(id) {
         n > state[routes[i].wallet] ? token(i) + " あと " + (n - state[routes[i].wallet]) + "まい " : "",
       )
       .join("");
-    return store(false, missing + "ゆっくり あつめよう！");
+    return store(page === "bag", missing + "ゆっくり あつめよう！");
   }
   save();
   effect("buy");
   const text = pick(lines.buy);
-  store(false, text);
+  const y = window.scrollY;
+  store(page === "bag", text);
+  if (lookup(id).restore) window.scrollTo(0, y);
   speak(text);
 }
 function use(id) {
   const item = lookup(id);
   if (item.restore) {
+    const board = $(".menuBanner");
+    if (
+      board &&
+      (+board.dataset.day !== localDay(Date.now()) || +board.dataset.fill !== Math.ceil(full(state)))
+    ) {
+      updateMealBoard();
+      return;
+    }
     if (!state.items.includes(id) && !state.stock[id]) return;
     if (full(state) > 99) {
       home("しあわせ〜！", "happy");
@@ -423,4 +432,50 @@ function setSide(index, id) {
   }
   save();
   home(lines.dress[id === "empty" ? 0 : 1], "happy");
+}
+
+function menuBanner() {
+  const { id, used } = menuToday(state),
+    n = Math.ceil(full(state));
+  const tried = ids(0).filter((k) => triedMeal(state, k)).length;
+  return `<div class="menuBanner" data-day="${localDay(Date.now())}" data-fill="${n}">
+ <div>${svg(itemArt(id))}<div><strong>きょうの おすすめ　${lookup(id).name}</strong>
+ <small>${used ? "きょうの おたのしみ もらったよ！" : "きょう １かい　ハート ましまし！"}</small></div></div>
+ <div>おなか ${n}%　・　${tried === 9 ? "もぐもぐ はかせ" : "たべた ごはん " + tried + " / 9"}</div>
+ <div class="mealBook">${ids(0)
+   .map(
+     (k) =>
+       `<span class="${triedMeal(state, k) ? "known" : ""}" aria-label="${lookup(k).name} ${triedMeal(state, k) ? "たべたよ" : "まだ"}">${svg(itemArt(k))}</span>`,
+   )
+   .join("")}</div>
+ </div>`;
+}
+function updateMealBoard() {
+  const board = $(".menuBanner");
+  if (!board || cat !== 0 || !["bag", "shop"].includes(page) || $("dialog[open]")) return;
+  if (+board.dataset.day === localDay(Date.now()) && +board.dataset.fill === Math.ceil(full(state)))
+    return;
+  const y = window.scrollY;
+  store(page === "bag");
+  window.scrollTo(0, y);
+}
+function mealCard(item) {
+  const { id, name, price, level } = item;
+  const { gain, recover, special } = mealPlan(state, id);
+  const menu = menuToday(state);
+  const free = state.items.includes(id);
+  const stocked = free || state.stock[id] > 0;
+  const cost = free ? "むりょう" : token(pay) + price;
+  const buyButton = !free && state.bond >= level ? btn("buy:" + id, cost + " かう", "mealBuy") : "";
+  return `<article data-meal="${id}" class="mealCard ${id === menu.id ? "wanted" : ""}">
+ <div class="mealState">${id === menu.id ? "おすすめ" : triedMeal(state, id) ? "たべたよ" : "はじめて"}</div>
+ <button class="sample kind0" data-do="preview:${id}" aria-label="${name}を みる">${svg(itemArt(id))}</button>
+ <strong>${name}</strong>
+ <div class="mealInfo">おなか +${recover} <span>${svg(heart)}+${gain}</span></div>
+ <small>${free ? "むりょう ・ ∞" : "のこり " + state.stock[id] + "こ"}${id === menu.id ? (triedMeal(state, id) ? " ・ たべたよ" : " ・ はじめて") : ""}</small>
+ ${special ? "<small>ボーナス いり</small>" : recover === 0 ? "" : gain === 0 ? "<small>いまは おなかだけ</small>" : ""}
+ ${stocked ? (recover ? btn("use:" + id, "あげる", "primary") : "<small>おなか いっぱい</small>") : ""}
+ ${buyButton && state[routes[pay].wallet] < price ? btn("route:" + pay, token(pay) + routes[pay].name + "へ", "earn") : ""}
+ ${buyButton || (!free ? `<small>${cost}　Lv.${level}から</small>` : "")}
+ </article>`;
 }

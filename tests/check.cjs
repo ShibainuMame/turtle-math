@@ -112,7 +112,7 @@ assert(!purchase(pet,'ribbon'))
 assert.equal(pet.coins,0)
 for(let i=2;i<=360;i++){
  assert(feedPet(pet,'food',now+i*86400000))
- assert.equal(pet.bond,1+[5,15,30,60,100,150,210,280,360].filter(x=>x<=i).length)
+ assert.equal(pet.feeds,i);assert.equal(pet.bond,bond(points(pet)))
 }
 assert(pet.items.includes('star')&&pet.items.includes('royal'))
 assert.deepEqual(decode(JSON.stringify(pet)),pet)

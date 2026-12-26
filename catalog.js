@@ -3,19 +3,30 @@ const categories = ["ごはん", "おしゃれ", "かざり", "おともだち",
 function product(id, name, price, level = 1, options = {}) {
   return { id, name, price, level, ...options };
 }
+const mealHearts = {
+  food: 1,
+  leaf: 2,
+  carrot: 3,
+  prawn: 4,
+  fruit: 5,
+  salad: 6,
+  cake: 9,
+  feast: 12,
+  birthday: 20,
+};
 function meal(id, name, price, level, restore, reaction, mood) {
-  return product(id, name, price, level, { restore, reaction, mood });
+  return product(id, name, price, level, { restore, reaction, mood, hearts: mealHearts[id] });
 }
 const goods = [
   [
     meal("food", "かめの ごはん", 0, 1, 10, "もぐもぐ！", "happy"),
-    meal("leaf", "レタス", 5, 1, 18, "しゃきしゃき！", "wink"),
+    meal("leaf", "レタス", 5, 1, 18, "しゃきしゃき！", "happy"),
     meal("carrot", "にんじん", 8, 1, 25, "ぽりぽり！", "bounce"),
-    meal("fruit", "フルーツ", 12, 1, 35, "あまいね！", "sway"),
+    meal("fruit", "フルーツ", 12, 1, 35, "あまいね！", "hearts"),
     meal("cake", "とくべつ おやつ", 20, 1, 50, "しあわせ〜！", "dance"),
     meal("prawn", "えびせんべい", 9, 2, 27, "ぽりぽり！", "wave"),
-    meal("salad", "やさいサラダ", 14, 3, 40, "しゃきしゃき！", "skip"),
-    meal("feast", "うみの ごちそう", 25, 4, 65, "もぐもぐ！", "play"),
+    meal("salad", "やさいサラダ", 14, 3, 40, "しゃきしゃき！", "twirl"),
+    meal("feast", "うみの ごちそう", 25, 4, 65, "もぐもぐ！", "starlight"),
     meal("birthday", "おいわいケーキ", 36, 6, 95, "しあわせ〜！", "party"),
   ],
   [

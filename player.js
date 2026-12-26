@@ -48,7 +48,7 @@ function greeting() {
   const away = returning;
   returning = false;
   if (away) return address("welcome", pick(welcomes), true);
-  return address("hello", pick(hungryNow() ? lines.hungry : lines.home), true);
+  return address("hello", hungryNow() ? appetiteLine(belly(state)) : pick(lines.home), true);
 }
 function setPlayer(value) {
   if (value !== "" && !presets.includes(value)) return;

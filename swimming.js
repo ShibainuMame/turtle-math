@@ -134,7 +134,7 @@ function swimTick(now) {
       p.pet.classList.remove("yawn");
     }
     const x = pose.x < 0.5 ? 0.55 + Math.random() * 0.45 : Math.random() * 0.45;
-    swimTo(p, x, Math.random(), 4 + Math.random() * 4);
+    swimTo(p, x, Math.random(), (4 + Math.random() * 4) * [1.28, 1.17, 1.06, 1, 0.88][belly(state)]);
   }
 }
 function resetPose(p) {
@@ -155,7 +155,7 @@ function resetPose(p) {
         : p.say.textContent;
   fitPool();
 }
-function respond(text, mood) {
+function respond(text, mood, after) {
   const p = pool;
   if (!p || p.food) return;
   if (p.turn != null) pose.face = p.turn < 0 ? -1 : 1;
@@ -170,7 +170,7 @@ function respond(text, mood) {
   p.say.textContent = text;
   setFace(mood);
   if (["rainbow", "hearts", "party", "starlight"].includes(mood)) spark(mood);
-  speak(text);
+  speak(text, after);
   fitPool();
   clearTimeout(timer);
   if (!state.motion) timer = setTimeout(() => resetPose(p), 3800);
@@ -189,10 +189,49 @@ function finishMeal(p) {
   header();
   meters();
   lastAction = "meal";
-  if (old !== state.bond) cheerLevel();
-  else if (recentStep.has(state)) cheerStep(recentStep.get(state));
-  else {
-    respond(address("meal", pick([item.reaction, item.reaction + " おいしい！"])), item.mood);
+  const plan = eaten.get(state),
+    step = recentStep.get(state),
+    up = old !== state.bond;
+  const delighted = plan.band <= 1;
+  const words = plan.complete
+    ? lines.tasty[2]
+    : plan.special
+      ? studyLine("favorite")
+      : id === "birthday"
+        ? lines.tasty[0]
+        : id === "feast"
+          ? lines.tasty[1]
+          : delighted
+            ? item.reaction + " おいしい！"
+            : pick([item.reaction, item.reaction + " おいしい！"]);
+  const prize = (up ? unlockMessage(state.bond) : "") + (step ? stepAward(step) : "");
+  const note = plan.complete
+    ? "もぐもぐ はかせ！"
+    : plan.special
+      ? "きょうの おすすめ！"
+      : id === "birthday"
+        ? "ケーキ ありがとう！"
+        : "";
+  p.home.insertAdjacentHTML(
+    "beforeend",
+    `<div class="award mealAward">${note} ${svg(heart)} +${plan.gain}${prize}</div>`,
+  );
+  if (up || plan.complete) effect("bond");
+  const mood = item.mood;
+  respond(address("meal", words, up), mood, () => {
+    if (pool !== p || p.mode !== "react" || (!up && !step)) return;
+    const text = up ? address("bond", bondMessage(state.bond), true) : lines.step[step.line];
+    p.say.textContent = text;
+    speak(text);
+  });
+  if (plan.complete || id === "birthday" || plan.special)
+    p.home.insertAdjacentHTML("beforeend", particles(plan.complete ? 30 : 18));
+  if (delighted || plan.special || id === "fruit") spark(id === "feast" ? "starlight" : "hearts");
+  if (id === "fruit" || delighted) p.pet.classList.add("bigJoy");
+  if (up || step) spark("starlight");
+  if (id === "fruit" && state.motion) {
+    const sparks = p.pet.querySelector(".sparks");
+    if (sparks) sparks.insertAdjacentHTML("beforeend", svg(heart) + svg(heart) + svg(heart));
   }
 }
 function startPool(message, mood, food) {

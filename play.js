@@ -32,6 +32,9 @@ function availableTalk(l, hour, hungry, named) {
 }
 function shuffleDeck() {
   const deck = [...availableTalk(30, 9, true, true), ...lines.clock.slice(5)];
+  return shuffleTalk(deck);
+}
+function shuffleTalk(deck) {
   for (let i = deck.length - 1; i > 0; i--) {
     const j = rand(i + 1);
     [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -86,14 +89,57 @@ function nextTalk(available, preferred = []) {
   } catch {}
   return text;
 }
+// Keep the five shuffle bags independent from the everyday conversation deck.
+const appetiteKey = chatKey + ".appetite";
+let appetiteDeck = {};
+try {
+  appetiteDeck = JSON.parse(localStorage.getItem(appetiteKey)) || {};
+} catch {}
+function appetiteChoices(band) {
+  const group = lines[bellyModes[band]];
+  return band === 1 ? [...group, ...lines.hungry] : group;
+}
+function appetiteLine(band) {
+  const choices = appetiteChoices(band);
+  const previous = appetiteDeck[band];
+  let left = previous?.left;
+  if (
+    !Array.isArray(left) ||
+    !left.length ||
+    !left.every((n) => Number.isInteger(n) && choices[n]) ||
+    new Set(left).size !== left.length
+  ) {
+    left = shuffleTalk(choices.map((_, i) => i));
+    if (left[0] === previous?.last) left.push(left.shift());
+  }
+  const last = left.shift();
+  appetiteDeck[band] = { left, last };
+  appetiteDeck.spoke = Date.now();
+  appetiteDeck.band = band;
+  try {
+    localStorage.setItem(appetiteKey, JSON.stringify(appetiteDeck));
+  } catch {}
+  return choices[last];
+}
+function appetiteDue(band, now = Date.now()) {
+  const elapsed = now - (appetiteDeck.spoke || 0);
+  return elapsed < 0 || elapsed >= (band < 3 ? 600000 : 90000);
+}
+function bellyMood(text) {
+  const band = belly(state);
+  return appetiteChoices(band).some((line) => text.endsWith(line))
+    ? ["eat", "sway", "wink", "wave", "happy"][band]
+    : "";
+}
 function talkAtHome() {
-  const hungry = full(state) <= 20;
+  const band = belly(state);
+  if (!lastAction && appetiteDue(band)) return address("pet", appetiteLine(band));
+
   const h = new Date().getHours();
   const context = { lesson: lines.study, meal: lines.snuggle, ball: lines.silly, stroke: lines.snuggle };
   const text = nextTalk(
-    availableTalk(state.bond, h, hungry, !!player),
-    context[lastAction] ||
-      (hungry ? lines.hungry : !lastTalk || deck.length % 9 === 0 ? lines.clock : []),
+    availableTalk(state.bond, h, false, !!player),
+    context[lastAction] || (!lastTalk || deck.length % 9 === 0 ? lines.clock : []),
   );
   lastAction = "";
   return lines.pal.includes(text) ? address("pet", text, true) : text;
@@ -114,13 +160,14 @@ function react(tapped = false) {
         }
       }
       setFace(pick(["happy", "play", ...(state.bond >= 2 ? ["wink"] : [])]));
-      if (!recentStep.has(state)) spark("hearts");
+      spark("hearts");
     }
     return;
   }
   lastTap = performance.now();
   const [mood] = pick(tricks.filter((t) => t[2] <= state.bond));
-  respond(talkAtHome(), mood);
+  const text = talkAtHome();
+  respond(text, bellyMood(text) || mood);
 }
 function spark(mood) {
   if (!pool) return;
@@ -348,6 +395,8 @@ function wearShell(id) {
   home(pick(lines.dress.slice(1)), "happy");
 }
 function eventTitle(k) {
+  if (k === "gourmet") return "もぐもぐ はかせ";
+  if (k.startsWith("taste_")) return "はじめての " + lookup(k.slice(6)).name;
   if (k.startsWith("step")) {
     const [lv, stage] = k.slice(4).split("_").map(Number);
     return "Lv." + lv + "　" + stepEvent(lv, stage).title;
@@ -370,17 +419,21 @@ function album() {
     .map(([k, t]) => {
       const date = t === null ? "ひづけの きろくなし" : new Date(t).toLocaleDateString("ja-JP");
       const snap = f.photos[k];
-      const picture = snap
-        ? turtle("happy", snap.wear, snap.shell)
-        : k === "purchase" && f.firstItem
-          ? svg(itemArt(f.firstItem))
-          : k === "feed"
-            ? icon("food")
-            : k.startsWith("route")
-              ? token(+k.slice(5))
-              : k === "perfect"
-                ? starIcon(true)
-                : svg(heart);
+      const picture = k.startsWith("taste_")
+        ? svg(itemArt(k.slice(6)))
+        : k === "gourmet"
+          ? starIcon(true)
+          : snap
+            ? turtle("happy", snap.wear, snap.shell)
+            : k === "purchase" && f.firstItem
+              ? svg(itemArt(f.firstItem))
+              : k === "feed"
+                ? icon("food")
+                : k.startsWith("route")
+                  ? token(+k.slice(5))
+                  : k === "perfect"
+                    ? starIcon(true)
+                    : svg(heart);
       const more = k.startsWith("mail")
         ? btn("mail:" + k.slice(4), "よむ", "primary")
         : k === "purchase" && f.firstItem

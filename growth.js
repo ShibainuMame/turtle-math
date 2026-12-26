@@ -1,4 +1,4 @@
-// Growth is independent of the wallet. One feed always counts as one heart.
+// Feeding counts and earned hearts are independent. Keep historic feeds intact.
 const activities = { stroke: [1, 60000], ball: [2, 60000], lesson: [3, 30000] };
 const letters = [10, 20, 30];
 const shellStyles = {
@@ -43,7 +43,7 @@ const benefits = {
   30: "にじの こうら・おてがみ",
 };
 const benefit = (l) => benefits[l] || "あたらしい おはなし";
-const points = (s) => s.feeds + s.friendship.extra;
+const points = (s) => s.feeds + s.friendship.extra - (s.friendship.partialMeals || 0);
 const events = {
   met: "はじめまして",
   feed: "はじめての ごはん",
@@ -140,11 +140,11 @@ function stepEvent(l, stage) {
         : "きらきら ハート",
   };
 }
-function grow(s, action, now = Date.now()) {
+function grow(s, action, now = Date.now(), mealGain = 1) {
   recentStep.delete(s);
   const f = s.friendship,
     old = s.bond;
-  const before = points(s) - (action === "feed" ? 1 : 0);
+  const before = points(s);
   const pace = f.pace;
   if (!pace.start || now - pace.start >= playWindow || now < pace.start) {
     pace.start = now;
@@ -156,18 +156,23 @@ function grow(s, action, now = Date.now()) {
     const variety = old >= 10 && f.last[action] < pace.start ? 6 : 0;
     f.last[action] = now;
     f.extra += Math.min(gain + variety, Math.max(1, regularHearts - pace.earned));
-  } else memory(s, "feed", now);
+  } else {
+    memory(s, "feed", now);
+    s.feeds++;
+    if (mealGain) f.extra += mealGain - 1;
+    else f.partialMeals = (f.partialMeals || 0) + 1;
+  }
   pace.earned = Math.min(regularHearts, pace.earned + points(s) - before);
   s.bond = bond(points(s));
   for (let i = old + 1; i <= s.bond; i++) achieve(s, i, now);
-  if (old === s.bond) {
-    const stage = stepAt(old, points(s));
-    if (stage > stepAt(old, before)) {
+  if (old >= 10 && old < 30) {
+    const lastStage = Math.min(3, stepAt(old, points(s)));
+    for (let stage = stepAt(old, before) + 1; stage <= lastStage; stage++) {
       const event = stepEvent(old, stage);
       if (!Object.hasOwn(f.log, event.key)) {
         memory(s, event.key, now);
         if (event.gift) s.stock[event.gift]++;
-        recentStep.set(s, event);
+        if (!recentStep.get(s)?.gift) recentStep.set(s, event);
       }
     }
   }
@@ -185,6 +190,13 @@ function validateGrowth(s) {
   if (
     !record(f) ||
     !natural(f.extra) ||
+    (f.partialMeals !== undefined && (!natural(f.partialMeals) || f.partialMeals > s.feeds)) ||
+    (f.menu !== undefined &&
+      (!record(f.menu) ||
+        !natural(f.menu.day) ||
+        !ids(0).includes(f.menu.id) ||
+        lookup(f.menu.id).level > s.bond ||
+        typeof f.menu.used !== "boolean")) ||
     !record(f.pace) ||
     !stamp(f.pace.start) ||
     !natural(f.pace.earned) ||
@@ -202,6 +214,8 @@ function validateGrowth(s) {
     if (
       !(
         Object.hasOwn(events, k) ||
+        k === "gourmet" ||
+        (k.startsWith("taste_") && ids(0).includes(k.slice(6))) ||
         /^step[12]\d_[123]$/.test(k) ||
         /^route[0-3]$/.test(k) ||
         /^level([1-9]|[12][0-9]|30)$/.test(k) ||

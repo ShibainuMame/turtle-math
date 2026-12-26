@@ -24,3 +24,5 @@ VOICEVOX CORE 0.17.2、音声モデル 0.17.1、ノーマル（スタイル54）
 calls.js は全候補をまとめた音声辞書です。各値は24 kHz、モノラル、従来分64 kbps、育成追加分48 kbpsのMP3のBase64です。通常の音声と同じ VOICEVOX:春歌ナナ（54）で、明るい「！」は速度1.02、高さ0.026、抑揚1.26、やさしい「。」は0.99、0.018、1.12で作成。呼び名は空白なしで両方の語尾を登録し、再会のセリフには空白を含めます。呼び名別にファイルを取得しないでください。確認は node tests/player.cjs で行えます。
 
 育成版は daily、pal、snuggle、silly、clock、study、close の合計140本と mail 3本、guide 2本を追加。呼び名は既存音声を端末内でつなぎ、個別の名前を使ったURLは作りません。台本とファイル名は lines.csv で管理します。新規145本は計1,629,245バイトです。
+
+おなかとごはんの追加分は同じ声で48 kbps。contented、lively、peckish、rumble、emptybelly が各10本、favorite、tasty が各3本です。
