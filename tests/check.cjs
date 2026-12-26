@@ -163,7 +163,7 @@ console.log('OK: v2 migration, '+catalog.size+' catalog entries, gates, consumpt
 // Classic scripts share globals. A duplicate declaration can silently replace the problem generator.
 const declarations = new Set();
 for (const [, src] of fs.readFileSync("index.html", "utf8").matchAll(/<script src="([^"]+)"/g)) {
-  for (const [, name] of fs.readFileSync(src, "utf8").matchAll(/^(?:async )?function (\w+)\(/gm)) {
+  for (const [, name] of fs.readFileSync(src.split("?")[0], "utf8").matchAll(/^(?:async )?function (\w+)\(/gm)) {
     assert(!declarations.has(name), "duplicate function: " + name);
     declarations.add(name);
   }

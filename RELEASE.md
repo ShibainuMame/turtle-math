@@ -1,4 +1,4 @@
-# Ver.0.4 公開と復旧
+# Ver.0.5 公開と復旧
 
 公開URL　https://shibainumame.github.io/turtle-math/
 GitHub Pages は main の / (root) を使用します。docs/index.html は別途生成する単体版です。
@@ -17,7 +17,7 @@ GitHub Pages は main の / (root) を使用します。docs/index.html は別�
 
 ## 切り戻す場合
 
-復旧前に各端末でバックアップを保管します。旧版のコードはタグ v0.3（948717e）で取得できます。復旧用ブランチで git restore --source=v0.3 --staged --worktree -- . を実行して検証後に復旧コミットを作成します。旧版には左右の固定枠がないため、配置設定を維持できる修正版を優先してください。コードの復旧だけでは各端末の配置履歴は戻りません。
+復旧前に各端末でバックアップを保管します。旧版はタグ v0.4（d320371）から復元できます。保存形式8は旧版で読めないため、移行後の端末には形式8対応を残した修正版を配布します。旧版の動作確認には別プロフィールと移行前のバックアップを使い、移行後のデータを上書きしないでください。
 
 ## 4　Amazon Fire タブレットで開く
 
@@ -36,6 +36,8 @@ node tests/check.cjs
 node tests/voice.cjs
 node tests/player.cjs
 node tests/growth.cjs
+node tests/balance.cjs
+node tests/meals.cjs
 node tests/tank.cjs
 python3 tools/standalone.py --pages
 python3 tools/standalone.py --pages --check

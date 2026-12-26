@@ -20,6 +20,7 @@ with (voice_dir / "lines.csv").open(encoding="utf-8-sig") as f:
     names = [row["ファイル"] for row in csv.DictReader(f)]
 if len(set(names)) != len(names) or not all(re.fullmatch(r"[a-z]+_[0-9]+\.mp3", n) for n in names):
     raise ValueError("Invalid voice catalog")
+html = re.sub(r"\?v=[0-9.]+", "", html)
 css = (root / "style.css").read_text(encoding="utf-8")
 html = html.replace('<link rel="stylesheet" href="style.css" />', f"<style>{css}</style>")
 
