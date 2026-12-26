@@ -1,4 +1,4 @@
-# Ver.0.3 公開と復旧
+# Ver.0.4 公開と復旧
 
 公開URL　https://shibainumame.github.io/turtle-math/
 GitHub Pages は main の / (root) を使用します。docs/index.html は別途生成する単体版です。
@@ -6,7 +6,7 @@ GitHub Pages は main の / (root) を使用します。docs/index.html は別�
 ## 1　公開前の確認
 
 - 旧版の歯車 →「バックアップ」で JSON を端末の安全な場所に保存。かめの名前や学習記録を含むため GitHub に置かないでください。名前には本名を使わず、ニックネームをおすすめします。
-- BGM 2曲と効果音は audio.js のオリジナル合成音。キャラクターとアイテムはこのゲーム用のSVG。音声286本は **VOICEVOX:春歌ナナ**。ゲームの設定画面、README、各MP3の作者欄にクレジットを記載。
+- BGM 2曲と効果音は audio.js のオリジナル合成音。キャラクターとアイテムはこのゲーム用のSVG。音声287本は **VOICEVOX:春歌ナナ**。ゲームの設定画面、README、各MP3の作者欄にクレジットを記載。
 - [公式配布モデル0.17.1の利用規約](https://github.com/VOICEVOX/voicevox_vvm/releases/download/0.17.1/TERMS.txt)では、春歌ナナの音声はクレジット記載で商用・非商用とも利用可能です。音声利用時は個別規約を守り、他者に音声利用を許諾する場合は、その相手にも共通規約の許諾内容第3・4項の遵守を義務付けてください。
 - [春歌ナナ公式の詳細ガイドライン](https://nanahira.jp/haruka_nana/guideline.html) は開発環境から HTTP 403 で参照できませんでした。公開前に、オリジナルの亀の声としての使用、ブラウザゲームへの組み込み、リポジトリにMP3単体を置く場合の配布条件、追加表記の有無を確認してください。判断できない場合は公開を保留してください。
 - アプリは外部API・広告・解析を使わず、成績をブラウザに保存します。GitHub Pages へのアクセス自体は GitHub に届きます。[GitHub Pages のアクセス記録について](https://docs.github.com/ja/pages/getting-started-with-github-pages/what-is-github-pages)。同じ github.io ホストの別サイトともブラウザの保存領域を共有するため、同じホストには信頼できるサイトのみ置いてください。
@@ -17,7 +17,7 @@ GitHub Pages は main の / (root) を使用します。docs/index.html は別�
 
 ## 切り戻す場合
 
-端末ごとにJSONを保管します。旧版はタグ v0.2（5482deb）です。復旧用ブランチで git restore --source=v0.2 --staged --worktree -- . を実行し、テスト後に復旧コミットを作成します。v0.2では形式7のセーブを読めないため、更新済み端末には形式7の保存処理を維持した修正版を優先してください。以前のバックアップで最新データを上書きしないでください。
+復旧前に各端末でバックアップを保管します。旧版のコードはタグ v0.3（948717e）で取得できます。復旧用ブランチで git restore --source=v0.3 --staged --worktree -- . を実行して検証後に復旧コミットを作成します。旧版には左右の固定枠がないため、配置設定を維持できる修正版を優先してください。コードの復旧だけでは各端末の配置履歴は戻りません。
 
 ## 4　Amazon Fire タブレットで開く
 
@@ -36,6 +36,7 @@ node tests/check.cjs
 node tests/voice.cjs
 node tests/player.cjs
 node tests/growth.cjs
+node tests/tank.cjs
 python3 tools/standalone.py --pages
 python3 tools/standalone.py --pages --check
 ```

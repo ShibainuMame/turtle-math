@@ -11,7 +11,7 @@ const { routes, catalog, categories, themes, themeTitles, prices, shelf, roundRa
   );
 const coins = ["金＋", "青−", "紫×", "緑÷"];
 const out = [
-  "# かめさんの さんすうランド Ver.0.3　学習と商品一覧",
+  "# かめさんの さんすうランド Ver.0.4　学習と商品一覧",
   "",
   "## 学習ルート",
   "",
