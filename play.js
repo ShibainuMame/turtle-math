@@ -240,6 +240,7 @@ function playMenu() {
  ${l >= 5 ? btn("activity:ball", ballPic + "ボール") : "<button disabled>" + lockIcon() + "ボール Lv.5</button>"}
  ${btn("shells", shellIcon(state.friendship.shell) + "こうら")}
  ${l >= 3 ? btn("album", icon("log") + "アルバム") : "<button disabled>" + lockIcon() + "アルバム Lv.3</button>"}</div>
+ ${btn("wonders", "ふしぎな できごと ずかん", "primary")}
  <h3>かめさんの わざ</h3><div class="tricks">${choices}</div>`,
     "happy",
   );
@@ -414,11 +415,16 @@ function album() {
     .map((n) => btn("mail:" + n, "おてがみ " + n))
     .join("");
   const rows = Object.entries(f.log)
+    .concat(Object.entries(f.discoveries || {}).map(([id, d]) => ["wonder_" + id, d.first]))
     .reverse()
     .sort((a, b) => (b[1] || 0) - (a[1] || 0))
     .map(([k, t]) => {
       const date = t === null ? "ひづけの きろくなし" : new Date(t).toLocaleDateString("ja-JP");
       const snap = f.photos[k];
+      if (k.startsWith("wonder_")) {
+        const w = wonders.find((e) => e.id === k.slice(7));
+        return `<article class="memory">${wonderIcon(w)}<div><small>${date}</small>${w.name} を みつけたよ</div>${btn("watch:" + w.id, "みる", "primary")}</article>`;
+      }
       const picture = k.startsWith("taste_")
         ? svg(itemArt(k.slice(6)))
         : k === "gourmet"

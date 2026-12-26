@@ -39,12 +39,12 @@ function refreshMenu() {
   if (old !== menu) save();
   return menu;
 }
-function home(message = "", mood = "", food = "") {
+function home(message = "", mood = "", food = "", replay = false) {
   depart();
   document.body.classList.remove("away");
   page = "home";
   syncMusic();
-  if (!message) message = talkAtHome();
+  if (!message && !replay) message = talkAtHome();
   if (!food && !mood) mood = bellyMood(message);
 
   header();
@@ -57,6 +57,7 @@ function home(message = "", mood = "", food = "") {
   meters();
   clearTimeout(timer);
   startPool(message, mood, food);
+  if (!food && !replay) wonderVisit();
   if (state.returnedItems) {
     const count = state.returnedItems.length;
     const firstCategory = lookup(state.returnedItems[0]).cat;
@@ -179,7 +180,7 @@ setInterval(() => {
   if (!document.hidden) updateMealBoard();
   if (document.hidden || page !== "home") return;
   meters();
-  if (pool.activity || currentVoice || pool.food || pool.mode === "react") return;
+  if (wonderScene || pool.activity || currentVoice || pool.food || pool.mode === "react") return;
   if (!pool.food && !pool.activity && !currentVoice && hungryNow()) {
     const text = address("pet", appetiteLine(belly(state)));
     respond(text, bellyMood(text));
@@ -217,6 +218,8 @@ document.onclick = (e) => {
   const [a, v] = action.split(":");
   if (a !== "pet" && (page !== "quiz" || !["key", "next"].includes(a))) effect("tap");
   const actions = {
+    wonders: wonderBook,
+    watch: () => replayWonder(v),
     listen: () => {
       const text = state.volume.voice ? pick(lines[v]) : "こえの おんりょうを あげてね";
       $("#sample").textContent = text;

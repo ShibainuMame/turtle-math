@@ -56,6 +56,7 @@ function drawSwimmer(p) {
   }
 }
 function depart() {
+  stopWonder();
   if (!pool) return;
   cancelAnimationFrame(pool.frame);
   pool = null;
@@ -259,7 +260,7 @@ function startPool(message, mood, food) {
       finishMeal(p);
     }
   } else if (mood) respond(message, mood);
-  else speak(message);
+  else if(message) speak(message);
   fitPool();
   if (state.motion && !document.hidden) p.frame = requestAnimationFrame(swimTick);
 }

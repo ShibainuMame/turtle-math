@@ -9,7 +9,10 @@ import re
 parser = argparse.ArgumentParser()
 parser.add_argument("--pages", action="store_true", help="Build docs/index.html for GitHub Pages")
 parser.add_argument("--check", action="store_true", help="Verify output without writing")
+parser.add_argument("--wonder-trial", action="store_true", help="Preview all events in a separate local save")
 args = parser.parse_args()
+if args.pages and args.wonder_trial:
+    parser.error("The trial cannot be published to Pages")
 
 root = Path(__file__).resolve().parents[1]
 html = (root / "index.html").read_text(encoding="utf-8")
@@ -43,6 +46,11 @@ html = re.sub('<script src="(.*?)"></script>', include, html)
 if re.search(r'<(?:script|img|link)\b[^>]*(?:href|src)="(?!data:)', html):
     raise ValueError("Unbundled HTML resource")
 output = root / ("docs/index.html" if args.pages else "turtle-math.html")
+if args.wonder_trial:
+    output = root.parent / "turtle-wonders-trial.html"
+    html = html.replace("const wonderTrial = false;", "const wonderTrial = true;").replace("turtleMath","turtleWonderTrial")
+    if "const wonderTrial = true;" not in html:
+        raise ValueError("Trial flag missing")
 if args.pages:
     extras = {p.name for p in output.parent.glob("*")} - {"index.html", ".nojekyll"}
     if extras:

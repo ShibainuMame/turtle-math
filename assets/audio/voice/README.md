@@ -26,3 +26,4 @@ calls.js は全候補をまとめた音声辞書です。各値は24 kHz、モ�
 育成版は daily、pal、snuggle、silly、clock、study、close の合計140本と mail 3本、guide 2本を追加。呼び名は既存音声を端末内でつなぎ、個別の名前を使ったURLは作りません。台本とファイル名は lines.csv で管理します。新規145本は計1,629,245バイトです。
 
 おなかとごはんの追加分は同じ声で48 kbps。contented、lively、peckish、rumble、emptybelly が各10本、favorite、tasty が各3本です。
+ふしぎなできごとの追加音声は同じVOICEVOX:春歌ナナで wonder_01.mp3 から wonder_60.mp3 まで。24 kHz、モノラル、48 kbps。

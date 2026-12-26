@@ -2726,3 +2726,137 @@ nav svg {
   top: 54%;
   animation-delay: 0.4s;
 }
+.wonderScene {
+  position: absolute;
+  inset: 8% 0 17%;
+  pointer-events: none;
+  overflow: hidden;
+  animation: wonderFade var(--show) both;
+}
+.wonderScene span {
+  position: absolute;
+  width: min(calc(var(--size) * 1vw), calc(var(--size) * 1vh));
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  animation: visitAcross var(--span) var(--delay) linear both;
+}
+.wonderScene svg {
+  width: 100%;
+  animation: visitBob 2.4s ease-in-out infinite alternate;
+}
+.wonderScene .glow {
+  animation-name: visitGlow;
+}
+.wonderScene .fall {
+  animation-name: visitFall;
+}
+.wonderScene .rise {
+  animation-name: visitFall;
+  animation-direction: reverse;
+}
+.wonderScene .streak {
+  animation-name: visitStreak;
+}
+.home .wonderScene {
+  opacity: 0.8;
+}
+@keyframes wonderFade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 0.94;
+  }
+}
+.wonderScene .cross {
+  left: 0;
+}
+.wonderScene .rise,
+.wonderScene .fall {
+  top: 0;
+}
+@keyframes visitAcross {
+  from {
+    transform: translate(100vw, -50%);
+  }
+  to {
+    transform: translate(-100%, -50%);
+  }
+}
+@keyframes visitGlow {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.62);
+  }
+  40%,
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes visitBob {
+  to {
+    transform: translateY(-11%) rotate(6deg);
+  }
+}
+@keyframes visitFall {
+  from {
+    transform: translateY(-12vh) rotate(0);
+  }
+  to {
+    transform: translate(-5vw, 82vh) rotate(170deg);
+  }
+}
+@keyframes visitStreak {
+  from {
+    transform: translate(32vw, -60vh);
+  }
+  to {
+    transform: translate(-34vw, 50vh);
+  }
+}
+.wonderGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 12px;
+  margin: 14px auto;
+}
+.wonderGrid article {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 3px solid #a8e6cf;
+  border-radius: 24px;
+  padding: 12px;
+  background: white;
+}
+.wonderGrid .unknown {
+  font-size: 30px;
+  background: #dff4fa;
+  color: #497483;
+  min-height: 112px;
+  border-color: #c2e5ef;
+}
+.wonderGrid small {
+  font-size: 14px;
+}
+.wonderGrid svg {
+  width: 90px;
+  background: linear-gradient(#c9f2ff, #86d6ea);
+  border-radius: 50%;
+}
+.wonderGrid .tier1 {
+  border-color: #bda4eb;
+}
+.wonderGrid .tier2 {
+  border-color: #f4c95d;
+  background: #fff9df;
+}
+.wonderGrid button {
+  margin-top: auto;
+}
