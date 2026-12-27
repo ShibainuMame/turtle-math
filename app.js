@@ -107,6 +107,7 @@ function settings() {
     `
  <div class="player-setting">${btn("player", "よびかた　" + (player || "えらぶ"), "primary")}${btn("name", "かめの なまえ")}</div>
  ${["music", "sound", "voice"].map((id, i) => `<div class="mix">${btn("toggle:" + id, ["BGM", "こうかおん", "こえ"][i] + (state[id] ? " ON" : " OFF"), state[id] ? "selected" : "")}<input aria-label="${id}" type="range" data-vol="${id}" value="${state.volume[id]}"><output>${state.volume[id]}%</output></div>`).join("")}
+ ${naturePanel()}
  ${songPanel()}
  <section class="audition">
  <small>かめさんの こえ　VOICEVOX:春歌ナナ</small>
@@ -239,13 +240,19 @@ document.onclick = (e) => {
   if (!action) return;
   const [a, v] = action.split(":");
   if (
-    !["song", "start", "rehearse", "pet"].includes(a) &&
+    !["nature", "song", "start", "rehearse", "pet"].includes(a) &&
     (page !== "quiz" || !["key", "next"].includes(a))
   )
     effect("tap");
   const actions = {
     wonders: wonderBook,
     watch: () => replayWonder(v),
+    nature: () => {
+      silenceNature();
+      const status = $("#natureStatus");
+      status.textContent = v === "stop" ? "" : !audio ? "おとが でないよ" : state.volume.ambient ? soundNames[v] : "おんりょうを あげてね";
+      if (v !== "stop") playNature(+v, "preview");
+    },
     song: () => {
       previewSong = v;
       stopVoice();

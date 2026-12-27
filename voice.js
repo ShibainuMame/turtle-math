@@ -395,6 +395,7 @@ function readAloud(text) {
   u.pitch = gentle ? 1.16 : 1.28;
   u.rate = gentle ? 0.87 : 0.97;
   u.volume = state.volume.voice / 100;
+  u.onstart = u.onend = u.onerror = () => syncNature();
   speechSynthesis.speak(u);
 }
 function speak(text, after) {

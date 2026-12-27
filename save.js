@@ -28,7 +28,7 @@ function upgrade(old) {
     bond: 1,
     music: old.sound,
     voice: old.sound,
-    volume: { music: 30, sound: 55, voice: 75 },
+    volume: { ambient: 30, music: 30, sound: 55, voice: 75 },
   };
 }
 // Older saves have per-round results only for the three most recent sessions.
@@ -70,6 +70,7 @@ function readGame(raw) {
     model.lessons = data.lessons;
   }
   const s = { ...model, ...data };
+  if (s.volume && typeof s.volume === "object" && !Object.hasOwn(s.volume, "ambient")) s.volume.ambient = 30;
   const all = [...catalog.keys()];
   const validList = (a, values) =>
     Array.isArray(a) && new Set(a).size === a.length && a.every((id) => values.includes(id));
@@ -132,7 +133,7 @@ function readGame(raw) {
     s.recent.length !== 9 ||
     !s.recent.every((a) => Array.isArray(a) && a.length <= 3 && a.every((n) => natural(n) && n <= 10)) ||
     !validMap(s.stock, ids(0).slice(1), 1e10) ||
-    !validMap(s.volume, ["music", "sound", "voice"], 100) ||
+    !validMap(s.volume, ["ambient", "music", "sound", "voice"], 100) ||
     typeof s.music !== "boolean" ||
     typeof s.voice !== "boolean" ||
     !Number.isFinite(s.fullness) ||

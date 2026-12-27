@@ -3163,6 +3163,9 @@ body.choosing {
     grid-template-columns: 1fr;
   }
 }
+.nature summary { padding: 14px; cursor: pointer; }
+.nature div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.nature button { min-height: 48px; font-size: 1rem; }
 </style>
   <body>
     <div id="sea"></div>
@@ -4724,6 +4727,7 @@ function readAloud(text) {
   u.pitch = gentle ? 1.16 : 1.28;
   u.rate = gentle ? 0.87 : 0.97;
   u.volume = state.volume.voice / 100;
+  u.onstart = u.onend = u.onerror = () => syncNature();
   speechSynthesis.speak(u);
 }
 function speak(text, after) {
@@ -5012,6 +5016,366 @@ function playSample(ctx, bus, cache, e, when) {
   src.stop(when + len);
 }
 </script>
+    <script>// IDs are shared by the setting, the four interval groups and the event cues.
+const scenerySounds = [
+  [
+    "あわが のぼる",
+    "あわが はじける",
+    "しずく",
+    "みずの ながれ",
+    "なみ",
+    "さかなの ジャンプ",
+    "かめの すいすい",
+    "イルカ",
+    "クジラ",
+    "かいがら",
+  ],
+  ["ことり", "そよかぜ", "はっぱ", "おがわ", "むしの こえ"],
+  ["ちいさな かね", "ようせいの はね", "ハープ", "まほうの ひかり"],
+  ["うちゅう", "ほしの ひかり", "よぞらの チャイム"],
+  ["こおりの かぜ", "こおりの ひかり", "すんだ チャイム"],
+  ["きょうりゅう", "もりの とり", "もりの ざわめき"],
+];
+const soundNames = scenerySounds.flat();
+const seaSounds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  meadowSounds = [10, 11, 12, 13, 14];
+const soundscapes = {
+  initial: seaSounds,
+  lagoon: [...seaSounds, 10, 11],
+  deep: [0, 1, 2, 3, 6, 8, 19],
+  night: [0, 2, 3, 4, 8, 20, 21],
+  temple: [0, 2, 3, 8, 9, 15, 17],
+  garden: [...meadowSounds, 16],
+  sakura: [...meadowSounds, 17, 18],
+  sky: [4, 10, 11, 14, 15, 20],
+  enchanted: [...meadowSounds, 15, 16, 17, 18, 26],
+  dream: [0, 2, 3, 15, 16, 17, 18],
+  festival: [15, 17, 18, 19, 20, 21],
+  space: [19, 20, 21],
+  stars: [11, 19, 20, 21],
+  aurora: [20, 21, 22, 23, 24],
+  jungle: [2, 12, 13, 14, 26, 27],
+  prairie: meadowSounds,
+  jurassic: [2, 12, 13, 14, 25, 26, 27],
+};
+const soundIntervals = [
+  [15, 40, [0, 1, 2, 9, 15, 18, 20, 23]],
+  [30, 90, [3, 4, 5, 6, 11, 12, 13, 16, 17, 19, 21, 22, 24, 27]],
+  [60, 180, [7, 10, 14, 26]],
+  [180, 300, [8, 25]],
+];
+const sceneCues = {
+  whale: 8,
+  pod: 7,
+  shoal: 5,
+  parade: 19,
+  manta: 3,
+  curtain: 23,
+  shoot: 20,
+  shower: 20,
+  saucer: 19,
+  veil: 21,
+  petals: 11,
+  wings: 12,
+  giant: 25,
+  flies: 14,
+  fairy: 16,
+  dust: 18,
+  arch: 17,
+  glint: 18,
+  foam: 0,
+  prismWhale: 8,
+};
+
+// One shared noise buffer. Swept resonances model water, air and foliage.
+let airBuffer;
+function soundTexture(ctx, out, id) {
+  const start = ctx.currentTime + 0.03;
+  let end = start;
+  const variation = 0.96 + Math.random() * 0.08;
+  function layer(at, length, freq, peak, attack, noise = 0) {
+    const t = start + at,
+      env = ctx.createGain();
+    let src, pitch;
+    if (noise) {
+      if (!airBuffer) {
+        airBuffer = ctx.createBuffer(1, 96000, 24000);
+        const data = airBuffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      }
+      src = ctx.createBufferSource();
+      src.buffer = airBuffer;
+      src.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = noise;
+      pitch = filter.frequency;
+      src.connect(filter).connect(env);
+    } else {
+      src = ctx.createOscillator();
+      pitch = src.frequency;
+      src.connect(env);
+    }
+    pitch.setValueAtTime(freq[0] * variation, t);
+    freq.forEach((f, i) =>
+      pitch.exponentialRampToValueAtTime(f * variation, t + (length * i) / Math.max(1, freq.length - 1)),
+    );
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(peak, t + attack);
+    env.gain.exponentialRampToValueAtTime(0.00001, t + length);
+    env.connect(out);
+    if (noise) src.start(t, Math.random() * 3);
+    else src.start(t);
+    src.stop(t + length);
+    end = Math.max(end, t + length);
+  }
+  const air = (t, d, f, g, a) => layer(t, d, f, g, a, 0.75);
+  const drops = (n, span, hz) => {
+    for (let i = 0; i < n; i++) {
+      const f = hz * (0.75 + Math.random() * 0.6);
+      layer((i * span) / n, 0.19, [f, f * 1.9, f * 2.1], 0.058, 0.012);
+    }
+  };
+  const bells = (notes, step, len, bright) =>
+    notes.forEach((f, i) => {
+      layer(i * step, len, [f], 0.044, 0.024);
+      layer(i * step, len * 0.55, [f * bright], 0.012, 0.012);
+    });
+  const breeze = (base, n, step) => {
+    for (let i = 0; i < n; i++)
+      air(
+        i * step,
+        step * 2.6,
+        [base * 0.65, base * (1 + Math.random()), base * 0.7],
+        0.105,
+        step * 0.98,
+      );
+  };
+  const call = (t, d, curve) => {
+    layer(t, d, curve, 0.068, d * 0.31);
+    layer(
+      t,
+      d,
+      curve.map((f) => f * 2.01),
+      0.016,
+      d * 0.34,
+    );
+  };
+  switch (id) {
+    case 0:
+      drops(6, 1.45, 490);
+      break;
+    case 1:
+      air(0, 0.11, [3400, 900], 0.14, 0.005);
+      drops(2, 0.23, 990);
+      break;
+    case 2:
+      layer(0, 0.48, [620, 1480, 1560], 0.082, 0.018);
+      layer(0.19, 0.42, [960, 1720], 0.028, 0.01);
+      break;
+    case 3:
+      breeze(380, 4, 0.84);
+      break;
+    case 4:
+      air(0, 4, [230, 880, 340], 0.19, 1.35);
+      air(0.66, 3.7, [650, 2700, 600], 0.067, 1.18);
+      break;
+    case 5:
+      air(0, 0.65, [290, 2200, 460], 0.24, 0.08);
+      air(0.35, 1, [1450, 450], 0.13, 0.14);
+      drops(7, 0.72, 800);
+      break;
+    case 6:
+      for (const t of [0, 0.68]) air(t, 0.93, [180, 730, 240], 0.19, 0.21);
+      break;
+    case 7:
+      call(0, 0.54, [870, 1690, 1830, 1220]);
+      call(0.59, 0.77, [1100, 1750, 960]);
+      break;
+    case 8:
+      call(0, 3.8, [245, 328, 338, 286, 195]);
+      call(1.6, 2.5, [326, 242, 220]);
+      break;
+    case 9:
+      bells([1060, 814, 1330], 0.125, 0.36, 2.67);
+      break;
+    case 10:
+      call(0, 0.28, [1760, 2600, 1950]);
+      call(0.32, 0.32, [2040, 1560, 2500]);
+      call(0.92, 0.4, [1550, 2280, 2120]);
+      break;
+    case 11:
+      breeze(760, 3, 1);
+      break;
+    case 12:
+      breeze(3000, 10, 0.21);
+      break;
+    case 13:
+      breeze(1420, 5, 0.65);
+      drops(14, 3, 720);
+      break;
+    case 14:
+      for (let i = 0; i < 9; i++)
+        layer(i * 0.12 + Math.floor(i / 3) * 0.36, 0.11, [2820, 2960], 0.017, 0.024);
+      break;
+    case 15:
+      bells([880, 1320], 0.43, 2.2, 2.4);
+      break;
+    case 16:
+      breeze(2100, 12, 0.095);
+      bells([1046, 1318], 0.63, 0.9, 2);
+      break;
+    case 17:
+      bells([392, 494, 587, 784, 988], 0.18, 1.6, 2);
+      break;
+    case 18:
+      bells([1175, 1760, 1480, 2349, 1976], 0.115, 1.1, 2);
+      break;
+    case 19:
+      layer(0, 3, [392, 494, 440], 0.048, 0.75);
+      layer(0.17, 3, [588, 740, 660], 0.03, 0.86);
+      break;
+    case 20:
+      layer(0, 1.35, [1976, 1480, 784], 0.031, 0.19);
+      bells([1568, 1175, 988], 0.18, 1.25, 2.1);
+      break;
+    case 21:
+      bells([523, 784, 1046, 1318], 0.39, 2.8, 2);
+      break;
+    case 22:
+      breeze(490, 3, 1.27);
+      layer(0.2, 3.9, [790, 830, 740], 0.014, 1.12);
+      break;
+    case 23:
+      bells([1760, 2217, 2637], 0.24, 1.55, 2.72);
+      break;
+    case 24:
+      bells([988, 1480], 0.65, 3, 3);
+      break;
+    case 25:
+      air(0, 1, [150, 95], 0.2, 0.11);
+      air(0.63, 1, [160, 95], 0.2, 0.11);
+      call(0.88, 2.75, [186, 272, 247, 197, 188]);
+      break;
+    case 26:
+      call(0, 0.65, [780, 1220, 970]);
+      call(0.74, 0.53, [896, 740, 1120]);
+      call(1.51, 0.59, [1140, 820, 755]);
+      break;
+    case 27:
+      breeze(430, 4, 0.82);
+      breeze(2400, 7, 0.47);
+      break;
+  }
+  return end;
+}
+
+let ambientClip, ambientTimer, ambientPlace, lastAmbient, cueTimer;
+const between = (lo, hi) => 1000 * (lo + Math.random() * (hi - lo));
+function ambientGain() {
+  if (!ambientClip) return;
+  const level = (state.volume.ambient / 100) * (wonderSpeaking() ? 0.17 : 1);
+  ambientClip.node.gain.setTargetAtTime(level, audio.currentTime, 0.065);
+}
+function silenceNature(immediate = false) {
+  if (!ambientClip) return;
+  const { node, cleanup } = ambientClip;
+  clearTimeout(cleanup);
+  node.gain.setTargetAtTime(0, audio.currentTime, 0.045);
+  if (immediate) node.disconnect();
+  else setTimeout(() => node.disconnect(), 240);
+  ambientClip = null;
+}
+function playNature(id, kind) {
+  if (!audio || document.hidden || !state.volume.ambient) return;
+  silenceNature();
+  const node = audio.createGain();
+  node.gain.value = 0;
+  const pan = audio.createStereoPanner?.();
+  if (pan) node.connect(pan).connect(audio.destination);
+  else node.connect(audio.destination);
+  const end = soundTexture(audio, node, id);
+  if (pan) {
+    const start = kind === "event" ? -0.48 : Math.random() - 0.5;
+    pan.pan.setValueAtTime(start, audio.currentTime);
+    pan.pan.linearRampToValueAtTime(-start, end);
+  }
+  ambientClip = {
+    node,
+    kind,
+    id,
+    cleanup: setTimeout(() => silenceNature(true), (end - audio.currentTime) * 1000 + 120),
+  };
+  ambientGain();
+}
+function stopCue() {
+  clearTimeout(cueTimer);
+  if (ambientClip?.kind === "event") silenceNature();
+}
+function sceneSound(id) {
+  stopCue();
+  silenceNature();
+  cueTimer = setTimeout(
+    () => {
+      if (wonderScene && page === "home") playNature(sceneCues[id], "event");
+    },
+    ["shoot", "shower"].includes(id) ? 280 : 1350,
+  );
+}
+function planNature(place) {
+  const pool = soundscapes[place] || seaSounds;
+  const groups = soundIntervals
+    .map(([lo, hi, ids]) => ({
+      lo,
+      hi,
+      ids: ids.filter((id) => pool.includes(id)),
+      due: Date.now() + between(lo, hi),
+    }))
+    .filter((g) => g.ids.length);
+  function tick() {
+    const now = Date.now();
+    groups.sort((a, b) => a.due - b.due);
+    let gap = 0;
+    if (groups[0].due <= now) {
+      if (wonderScene || wonderSpeaking() || ambientClip || document.hidden) gap = 2500;
+      else {
+        const g = groups.find((g) => g.due <= now && g.ids.some((id) => id !== lastAmbient));
+        if (g) {
+          const choices = g.ids.filter((id) => id !== lastAmbient);
+          lastAmbient = choices[Math.floor(Math.random() * choices.length)];
+          playNature(lastAmbient, "home");
+          g.due = now + between(g.lo, g.hi);
+          gap = between(8, 12);
+        } else groups[0].due = now + between(6, 10);
+      }
+    }
+    ambientTimer = setTimeout(tick, Math.max(gap, Math.min(...groups.map((g) => g.due - now))));
+  }
+  tick();
+}
+function syncNature() {
+  if (!audio) return;
+  const on = state.volume.ambient > 0 && !document.hidden;
+  const place =
+    on && page === "home" ? state.tank.find((id) => lookup(id).cat === 4) || "initial" : null;
+  if (!on || ambientPlace !== place) {
+    clearTimeout(ambientTimer);
+    clearTimeout(cueTimer);
+    silenceNature(!on);
+    ambientPlace = place;
+    if (place) planNature(place);
+  }
+  if (ambientClip?.kind === "preview" && page !== "settings") silenceNature();
+  ambientGain();
+}
+function naturePanel() {
+  let index = 0;
+  return `<div class="mix"><strong>かんきょうおん</strong><input aria-label="かんきょうおん" type="range" data-vol="ambient" value="${state.volume.ambient}"><output>${state.volume.ambient}%</output></div>
+ <details class="audition nature"><summary>しぜんの おとを きく</summary>
+ ${scenerySounds.map((group, i) => "<p>" + ["うみ", "おはなばたけ", "おとぎの くに", "よぞら", "こおり", "きょうりゅうの もり"][i] + "</p><div>" + group.map((name) => btn("nature:" + index++, name)).join("") + "</div>").join("")}
+ ${btn("nature:stop", "とめる")}<small role="status" id="natureStatus"></small></details>`;
+}
+</script>
     <script>// Original home score. The four quiz scores are in music.js.
 const scores = {
   home: {
@@ -5088,6 +5452,7 @@ function scheduleNotes() {
   }
 }
 function syncMusic() {
+  syncNature();
   if (page !== "settings") previewSong = null;
   if (!audio) return;
   const next =
@@ -5958,7 +6323,7 @@ function upgrade(old) {
     bond: 1,
     music: old.sound,
     voice: old.sound,
-    volume: { music: 30, sound: 55, voice: 75 },
+    volume: { ambient: 30, music: 30, sound: 55, voice: 75 },
   };
 }
 // Older saves have per-round results only for the three most recent sessions.
@@ -6000,6 +6365,7 @@ function readGame(raw) {
     model.lessons = data.lessons;
   }
   const s = { ...model, ...data };
+  if (s.volume && typeof s.volume === "object" && !Object.hasOwn(s.volume, "ambient")) s.volume.ambient = 30;
   const all = [...catalog.keys()];
   const validList = (a, values) =>
     Array.isArray(a) && new Set(a).size === a.length && a.every((id) => values.includes(id));
@@ -6062,7 +6428,7 @@ function readGame(raw) {
     s.recent.length !== 9 ||
     !s.recent.every((a) => Array.isArray(a) && a.length <= 3 && a.every((n) => natural(n) && n <= 10)) ||
     !validMap(s.stock, ids(0).slice(1), 1e10) ||
-    !validMap(s.volume, ["music", "sound", "voice"], 100) ||
+    !validMap(s.volume, ["ambient", "music", "sound", "voice"], 100) ||
     typeof s.music !== "boolean" ||
     typeof s.voice !== "boolean" ||
     !Number.isFinite(s.fullness) ||
@@ -8242,6 +8608,7 @@ const wonderTrial = false;
 const wonderKey = storageKey + ".visitDraw";
 let wonderWait, wonderEnd, wonderScene;
 function stopWonder() {
+  stopCue();
   clearTimeout(wonderWait);
   wonderWait = undefined;
   clearTimeout(wonderEnd);
@@ -8337,6 +8704,7 @@ function showWonder(w, replay = false) {
     save();
   }
   respond(wonderLine(w), w.mood);
+  sceneSound(w.id);
   wonderEnd = setTimeout(stopWonder, seconds * 1000);
 }
 function replayWonder(id) {
@@ -8656,6 +9024,7 @@ function settings() {
     `
  <div class="player-setting">${btn("player", "よびかた　" + (player || "えらぶ"), "primary")}${btn("name", "かめの なまえ")}</div>
  ${["music", "sound", "voice"].map((id, i) => `<div class="mix">${btn("toggle:" + id, ["BGM", "こうかおん", "こえ"][i] + (state[id] ? " ON" : " OFF"), state[id] ? "selected" : "")}<input aria-label="${id}" type="range" data-vol="${id}" value="${state.volume[id]}"><output>${state.volume[id]}%</output></div>`).join("")}
+ ${naturePanel()}
  ${songPanel()}
  <section class="audition">
  <small>かめさんの こえ　VOICEVOX:春歌ナナ</small>
@@ -8788,13 +9157,19 @@ document.onclick = (e) => {
   if (!action) return;
   const [a, v] = action.split(":");
   if (
-    !["song", "start", "rehearse", "pet"].includes(a) &&
+    !["nature", "song", "start", "rehearse", "pet"].includes(a) &&
     (page !== "quiz" || !["key", "next"].includes(a))
   )
     effect("tap");
   const actions = {
     wonders: wonderBook,
     watch: () => replayWonder(v),
+    nature: () => {
+      silenceNature();
+      const status = $("#natureStatus");
+      status.textContent = v === "stop" ? "" : !audio ? "おとが でないよ" : state.volume.ambient ? soundNames[v] : "おんりょうを あげてね";
+      if (v !== "stop") playNature(+v, "preview");
+    },
     song: () => {
       previewSong = v;
       stopVoice();

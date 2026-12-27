@@ -76,6 +76,7 @@ const wonderTrial = false;
 const wonderKey = storageKey + ".visitDraw";
 let wonderWait, wonderEnd, wonderScene;
 function stopWonder() {
+  stopCue();
   clearTimeout(wonderWait);
   wonderWait = undefined;
   clearTimeout(wonderEnd);
@@ -171,6 +172,7 @@ function showWonder(w, replay = false) {
     save();
   }
   respond(wonderLine(w), w.mood);
+  sceneSound(w.id);
   wonderEnd = setTimeout(stopWonder, seconds * 1000);
 }
 function replayWonder(id) {

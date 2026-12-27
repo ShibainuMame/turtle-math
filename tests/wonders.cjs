@@ -20,6 +20,7 @@ for (const src of [
   "aquarium",
   "voice",
   "play",
+  "ambience",
   "wonders",
 ])
   vm.runInContext(fs.readFileSync(src + ".js", "utf8"), context);
@@ -112,3 +113,40 @@ console.log("OK lesson eligibility, misses, independent clock, speech delay, can
 `,
   context,
 );
+
+// Exercise ambient clocks separately from the event draw.
+vm.runInContext(`
+{
+ const original=fresh();
+ delete original.volume.ambient;
+ original.volume.sound=42;
+ const migrated=decode(JSON.stringify(original));
+ assert.equal(migrated.volume.ambient,30);
+ delete migrated.volume.ambient;
+ assert.deepEqual(migrated,original);
+ original.volume.ambient=101;
+ assert.throws(()=>decode(JSON.stringify(original)));
+ assert.equal(soundNames.length,28);
+ assert.deepEqual(soundIntervals.flatMap(x=>x[2]).sort((a,b)=>a-b),soundNames.map((_,i)=>i));
+ assert(wonders.every(w=>soundNames[sceneCues[w.id]]));
+ Math.random=random;
+ let played=[], previous;
+ playNature=(id)=>{played.push(id);assert.notEqual(id,previous);previous=id};
+ wonderSpeaking=()=>false;
+ for(const bg of ["initial",...ids(4)]){
+  const choices=soundscapes[bg];
+  assert(choices.every(i=>soundNames[i]));
+  played=[];pending=undefined;
+  planNature(bg);
+  const [min,max]=soundIntervals.find(row=>row[2].some(id=>choices.includes(id)));
+  assert(pending.ms>=min*1000 && pending.ms<=max*1000);
+  for(let i=0;i<500;i++){
+   const {fn,ms}=pending;pending=undefined;
+   assert(ms>0);
+   now+=ms;fn();
+  }
+  assert.deepEqual(new Set(played),new Set(choices));
+ }
+ console.log("OK ambient timers, coverage, cues, non-repetition and migrated volume");
+}
+`,context);

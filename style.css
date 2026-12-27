@@ -3154,3 +3154,6 @@ body.choosing {
     grid-template-columns: 1fr;
   }
 }
+.nature summary { padding: 14px; cursor: pointer; }
+.nature div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.nature button { min-height: 48px; font-size: 1rem; }

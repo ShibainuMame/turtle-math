@@ -74,6 +74,7 @@ function scheduleNotes() {
   }
 }
 function syncMusic() {
+  syncNature();
   if (page !== "settings") previewSong = null;
   if (!audio) return;
   const next =
