@@ -40,6 +40,7 @@ function refreshMenu() {
   return menu;
 }
 function home(message = "", mood = "", food = "", replay = false) {
+  document.body.classList.remove("choosing");
   depart();
   document.body.classList.remove("away");
   page = "home";
@@ -82,6 +83,7 @@ function home(message = "", mood = "", food = "", replay = false) {
   }
 }
 function panel(id, title, body, mood = "") {
+  document.body.classList.remove("choosing");
   depart();
   document.body.classList.add("away");
   if (id !== "quiz" || page !== "quiz") stopVoice();
@@ -94,6 +96,7 @@ function panel(id, title, body, mood = "") {
  ${body}</section>`;
 }
 function settings() {
+  const prefs = lessonData(state);
   panel(
     "settings",
     "せってい",
@@ -119,8 +122,13 @@ function settings() {
  ${btn("motion", "うごき " + (state.motion ? "ON" : "OFF"))}
  <small class="release">かめさんの さんすうランド　Ver.0.6</small>
  <hr><p>おうちの ひとと いっしょに</p>
- <details class="parent"><summary>保護者用・穴埋めの割合</summary>通常の10問に含める割合です。特訓は常に全問です。<br>${[-1, 0, 2, 4, 5, 10].map((n) => btn("rate:" + n, n < 0 ? "おまかせ" : n * 10 + "%", state.blankRate === n ? "selected" : "")).join("")}</details>
- ${state.routes.every((p) => p.open === p.stats.length - 1) ? "すべての レベルが あいています" : btn("unlock", "全レベルを解放")}<br>
+ <details class="parent"><summary>保護者用・穴埋めの割合</summary>「まぜる」で通常の10問に含める上限です。解放済みの穴埋めの範囲だけ出題します。0％なら通常計算のみです。<br>${[-1, 0, 2, 4, 5, 10].map((n) => btn("rate:" + n, n < 0 ? "おまかせ" : n * 10 + "%", state.blankRate === n ? "selected" : "")).join("")}</details>
+ <details class="parent"><summary>保護者用・ひとやすみ</summary>
+ <label><input type="checkbox" id="useBreak" ${prefs.enabled ? "checked" : ""}>インターバルを使う</label><br>
+ <label>完了回数 <input id="times" type="number" min="1" max="99" value="${prefs.limit}"> 回</label>
+ <label>休憩時間 <input id="minutes" type="number" min="1" max="1440" value="${prefs.minutes}"> 分</label><br>
+ ${btn("applyBreak", "保存する", "primary")}<p id="breakResult" role="status"></p></details>
+ ${[...state.routes, ...prefs.puzzles].every((p) => p.open === p.stats.length - 1) ? "すべての レベルが あいています" : btn("unlock", "全レベルを解放")}<br>
  ${btn("backup", "バックアップ")}${btn("restore", "ふくげん")}
  <input type="file" hidden accept=".json" id="file">
  <hr>${btn("reset", "データを けす")}`,
@@ -153,6 +161,13 @@ function log() {
        report(
          state.routes[r],
          stages.map((t) => t?.[0]),
+       ) +
+       "<h3>" +
+       name +
+       "・あなうめ</h3>" +
+       report(
+         lessonData(state).puzzles[r],
+         puzzleStages[r].map((t) => t?.[0]),
        ),
    )
    .join("")}
@@ -246,7 +261,7 @@ document.onclick = (e) => {
     },
     unlock: () => {
       if (confirm("保護者の方へ。全レベルを解放しますか？ 元には戻せません。")) {
-        state.routes.forEach((p) => (p.open = p.stats.length - 1));
+        [...state.routes, ...lessonData(state).puzzles].forEach((p) => (p.open = p.stats.length - 1));
         save();
         settings();
         effect("unlock");
@@ -334,27 +349,44 @@ document.onclick = (e) => {
     leftSlot: () => setSide(0, v),
     rightSlot: () => setSide(1, v),
     use: () => use(v),
-    learn: choose,
+    applyBreak: () => {
+      const a = $("#times"),
+        b = $("#minutes");
+      if (!a.value || !b.value || !a.checkValidity() || !b.checkValidity()) {
+        $("#breakResult").textContent = "回数は1〜99、時間は1〜1440分の整数で入力してください。";
+        return;
+      }
+      updateInterval(lessonData(state), +a.value, +b.value, $("#useBreak").checked);
+      save();
+      $("#breakResult").textContent = "設定を反映しました。";
+    },
+    learn: () => {
+      if (page !== "result") {
+        training = mixed = false;
+        level = table = 0;
+      }
+      choose();
+    },
     level: () => {
       level = +v;
       table = 0;
-      choose();
+      choose(true);
     },
     table: () => {
       table = +v;
-      choose();
+      choose(true);
     },
     route: () => {
-      if (page === "shop") training = false;
+      if (page === "shop") training = mixed = false;
       selectRoute(+v);
     },
     picture: () => {
       pictures = !pictures;
-      choose();
+      choose(true);
     },
     steps: () => {
       steps = !steps;
-      choose();
+      choose(true);
     },
     rate: () => {
       state.blankRate = +v;
@@ -364,9 +396,11 @@ document.onclick = (e) => {
     },
     mode: () => {
       training = +v === 1;
-      choose();
+      mixed = +v === 2;
+      selectRoute(route);
     },
-    start: begin,
+    start: () => begin(),
+    rehearse: () => begin(true),
     key: () => enter(v),
     next: () => enter("OK"),
     hint: () => {

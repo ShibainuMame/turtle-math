@@ -19,6 +19,10 @@ function scoreAnswer(g, l) {
   if (g.done || g.index !== g.answers || g.index >= 10) return null;
   g.done = true;
   g.answers++;
+  if (g.rehearsal) {
+    if (!g.miss) g.first++;
+    return { base: 0, bonus: 0, amount: 0 };
+  }
   const id = key(g.q);
   let base = 0;
   if (!g.paid.has(id)) {
@@ -158,4 +162,25 @@ function purchase(s, id, pay = 0) {
     s.friendship.firstItem = id;
   }
   return true;
+}
+
+// An inactive partial run and a full cooldown expire at the same wall-clock deadline.
+function playStatus(data, key, now = Date.now()) {
+  const row = data.plays[key];
+  const active = data.enabled && row && row.until > now;
+  const left = Math.max(0, data.limit - (active ? row.count : 0));
+  return { left, seconds: left === 0 ? Math.ceil((row.until - now) / 1000) : 0 };
+}
+function completeSession(data, key, now = Date.now()) {
+  if (!data.enabled) return;
+  const { left } = playStatus(data, key, now);
+  if (left)
+    data.plays[key] = { count: data.limit - left + 1, last: now, until: now + data.minutes * 60000 };
+}
+function updateInterval(data, limit, minutes, enabled, now = Date.now()) {
+  for (const [key, row] of Object.entries(data.plays)) {
+    if (row.until <= now) delete data.plays[key];
+    else row.until = row.last + minutes * 60000;
+  }
+  Object.assign(data, { limit, minutes, enabled });
 }

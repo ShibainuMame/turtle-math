@@ -1,5 +1,6 @@
-let training = false;
-let level = 1,
+let training = false,
+  mixed = false;
+let level = 0,
   route = 0,
   table = 0,
   steps = false,
@@ -37,7 +38,7 @@ function progress(l, won = false) {
       ? "ほしを もらったよ！"
       : !count
         ? "ほしを 3つ あつめよう！"
-        : l === trackData().open && l < routes[route].stages.length - 1
+        : l === trackData().open && l < course().length - 1
           ? `あと ${left}つで あたらしい もんだい！`
           : `あと ${left}つで そろうよ！`;
   const row = repeat(
@@ -49,55 +50,149 @@ function progress(l, won = false) {
  <div class="stars" role="img" aria-label="ほし ${count}こ">${row}</div>
  ${caption}</section>`;
 }
-const trackData = () => state.routes[route];
+const trackData = () => (training ? lessonData(state).puzzles[route] : state.routes[route]);
+const course = () => (training ? puzzleStages[route] : routes[route].stages);
+const lessonKey = (l) => [route, Number(training), l].join("-");
 function selectRoute(r) {
   route = r;
-  level =
-    r === 1 && !trackData().badges[1].rounds
-      ? 1
-      : Math.min(trackData().open, routes[r].stages.length - 2);
-  table = 0;
+  level = table = 0;
+  if (lessonData(state).puzzles[r].open < 2 || !state.blankRate) mixed = false;
   choose();
 }
-function choose() {
-  const { stages, op } = routes[route];
-  level = Math.min(level, trackData().open);
-  const [, source, , , tables] = stages[level];
-  const reviewEmpty = source === 8 && !state.history.some((q) => q.op === op);
+function rowStatus(i) {
+  const data = lessonData(state);
+  if (i > trackData().open) return "かぎ";
+  if (!data.enabled) return "";
+  const { left, seconds } = playStatus(data, lessonKey(i));
+  return seconds
+    ? "ひとやすみ " + Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0")
+    : "あと " + left + "かい";
+}
+function choose(keep = false) {
+  const scroll = keep ? $(".lessonList")?.scrollTop : 0;
+  const stages = course(),
+    p = trackData();
+  const stage = stages[level],
+    data = lessonData(state);
+  const blocked = level > p.open;
+  const rest = level && !blocked && playStatus(data, lessonKey(level)).seconds;
+  const empty = stage?.[1] === 8 && !state.history.some((q) => q.op === routes[route].op);
+  const disabled = !level || blocked || empty;
+  const note = blocked
+    ? "まえの レベルで ほしを 3つ あつめよう！"
+    : empty
+      ? "まずは ほかの レベルで あそぼう！"
+      : rest
+        ? studyLine("pausestudy")
+        : level
+          ? "ほしを 3つ あつめよう！"
+          : "レベルを えらぼう！";
   const tabs = routes
     .map(({ name }, r) => btn("route:" + r, token(r) + name, r === route ? "selected" : ""))
     .join("");
+  const cards = stages
+    .map((s, i) => {
+      if (!s) return "";
+      const locked = i > p.open;
+      const stars = repeat(3, (n) => starIcon(n < p.badges[i].stars));
+      const status = rowStatus(i);
+      return btn(
+        "level:" + i,
+        `<span class="lessonNumber">${i}</span><span class="lessonName">${s[0]}<small>${puzzleExample(i)}</small></span><span class="lessonGain">${locked ? lockIcon() : stars}<small>${token(route)}${roundRates[s[2]]}</small></span><span class="lessonState" data-left="${i}">${status}</span>`,
+        (i === level ? "selected " : "") + (locked ? "sealed" : ""),
+      );
+    })
+    .join("");
+  const tables = stage?.[4];
+  const options = disabled
+    ? ""
+    : (tables
+        ? [0, ...tables]
+            .map((n) => btn("table:" + n, n ? n + "の だん" : "ぜんぶ", n === table ? "selected" : ""))
+            .join("")
+        : "") +
+      (!training && route === 1 && level === 2
+        ? btn("picture", svg(fish("gold")) + (pictures ? "えを かくす" : "えを みる"), "picture")
+        : "") +
+      (stage[1] >= 3 && route < 2
+        ? btn(
+            "steps",
+            (route ? "くりさがり" : "くりあがり") + "も " + (steps ? "かく" : "かかない"),
+            steps ? "selected" : "",
+          )
+        : "");
   panel(
     "learn",
     "さんすう",
-    `<div class="routes">${tabs}</div>
- ${progress(level)}
- <div class="rate-title">10もんの コインの めやす</div>
- <div class="grid levels">${stages
-   .map((stage, i) => {
-     if (!i) return "";
-     const label = `<span class="level-name">${i}　${stage[0]}</span><span class="rate">${token(route)}${roundRates[stage[2]]}</span>`;
-     return i > trackData().open
-       ? `<button disabled>${lockIcon()}${label}</button>`
-       : btn("level:" + i, label, level === i ? "selected" : "");
-   })
-   .join("")}</div>
- ${tables ? [0, ...tables].map((n) => btn("table:" + n, n ? n + "の だん" : "ぜんぶ", n === table ? "selected" : "")).join("") : ""}
- ${route === 1 && level === 2 ? btn("picture", svg(fish("gold")) + (pictures ? "えを かくす" : "えを みる"), "picture") : ""}
- ${source >= 3 && route < 2 ? btn("steps", (route ? "くりさがり" : "くりあがり") + "も " + (steps ? "かく" : "かかない"), steps ? "selected" : "") : ""}
- <div class="modes">${btn("mode:0", "いつもの", training ? "" : "selected")}${btn("mode:1", "？ あなうめ とっくん", training ? "selected" : "")}</div>
- ${reviewEmpty ? "<p>まずは すきな レベルで あそぼう！</p>" : btn("start", route === 1 && level === 1 ? svg(fish("gold")) + "おさかなと スタート！" : "10もん スタート！", "primary wide")}`,
+    `
+ <div class="routes">${tabs}</div>
+ <div class="lessonModes">${btn("mode:0", "いつもの", training || mixed ? "" : "selected")}${btn("mode:1", "？ あなうめ", training ? "selected" : "")}${data.puzzles[route].open >= 2 && state.blankRate ? btn("mode:2", "まぜる", mixed ? "selected" : "") : ""}</div>
+ <div class="launch"><div role="status"><strong>${level ? "Lv." + level + "　" + stage[0] : ""}</strong><small>${rest ? '<span class="pauseTime" data-left="' + level + '">' + rowStatus(level) + "</span>　" : ""}${note}</small></div>
+ <button class="primary" data-do="${rest ? "rehearse" : "start"}" ${disabled ? "disabled" : ""}>${rest ? "れんしゅう<small>ごほうび なし</small>" : "10もん スタート"}</button></div>
+ <div class="lessonList">${options ? '<div class="lessonOptions">' + options + "</div>" : ""}${cards}</div>`,
   );
+  document.body.classList.add("choosing");
+  $(".lessonList").scrollTop = options ? 0 : scroll || 0;
+  if (rest) speak(note);
+  if (data.enabled) timer = setTimeout(tickChoices, 1000);
 }
-function begin() {
-  if (level > trackData().open) return;
-  game = {
-    list: practiceRound(route, level, table, state.history, training ? 10 : state.blankRate),
-    index: 0,
-    ...newScore(),
-    results: [],
-  };
-  if (game.list.length) question();
+function puzzleExample(i) {
+  if (!training) return "";
+  return [
+    [
+      "",
+      "3＋4＝？",
+      "5＋？＝8",
+      "？＋3＝9",
+      "12＋？＝17",
+      "18＋？＝23",
+      "23＋？＝45",
+      "27＋？＝53",
+      "125＋？＝346",
+    ],
+    [
+      "",
+      "8−3＝？",
+      "9−？＝4",
+      "？−3＝6",
+      "17−？＝12",
+      "23−？＝18",
+      "45−？＝23",
+      "53−？＝27",
+      "346−？＝125",
+    ],
+    ["", "2×4＝？", "5×？＝15", "？×2＝8", "3×？＝12", "？×4＝24", "7×？＝42", "？×9＝63", "？×8＝56"],
+    ["", "8÷2＝？", "？÷2＝4", "？÷3＝5", "8÷？＝4", "？÷7＝6", "42÷？＝7", "？÷9＝8", "48÷？＝12"],
+  ][route][i];
+}
+function tickChoices() {
+  if (page !== "learn") return;
+  for (const el of document.querySelectorAll("[data-left]")) {
+    const i = +el.dataset.left,
+      txt = rowStatus(i);
+    if (i === level && el.textContent.startsWith("ひとやすみ") && !txt.startsWith("ひとやすみ"))
+      return choose(true);
+    if (txt !== el.textContent) el.textContent = txt;
+  }
+  timer = setTimeout(tickChoices, 1000);
+}
+function begin(rehearsal = false) {
+  if (page !== "learn" || !level || level > trackData().open) return;
+  const data = lessonData(state);
+  if (Boolean(playStatus(data, lessonKey(level)).seconds) !== rehearsal) return choose(true);
+  const list = training
+    ? puzzleRound(route, level)
+    : practiceRound(
+        route,
+        level,
+        table,
+        state.history,
+        mixed ? state.blankRate : 0,
+        data.puzzles[route].open,
+      );
+  if (list.length !== 10) return;
+  game = { list, index: 0, ...newScore(), rehearsal, results: [] };
+  question();
 }
 let pictures = false;
 function fishHint() {
@@ -113,8 +208,7 @@ function question() {
   const fields = [];
   cols.forEach((c, i) => {
     if (!i || answer(q) >= 10 ** i) fields.push({ i, expected: c.d });
-    if (steps && routes[route].stages[level][1] >= 3 && c.out)
-      fields.push({ i: i + 1, carry: true, expected: 1 });
+    if (steps && course()[level][1] >= 3 && c.out) fields.push({ i: i + 1, carry: true, expected: 1 });
   });
   if (!q.hole && remainder(q)) fields.push({ expected: answer(q) }, { expected: remainder(q) });
   Object.assign(game, { q, cols, fields, active: 0, input: "", help: false, miss: false, done: false });
@@ -259,7 +353,7 @@ function enter(k) {
     speak(text);
     return;
   }
-  const earned = scoreAnswer(g, routes[route].stages[level][2]);
+  const earned = scoreAnswer(g, course()[level][2]);
   if (!earned) return;
   const { base, bonus, amount } = earned;
   g.results.push(
@@ -269,6 +363,13 @@ function enter(k) {
       (remainder(g.q) ? " あまり " + remainder(g.q) : "") +
       (g.miss ? "　やりなおしで せいかい" : ""),
   );
+  if (g.rehearsal) {
+    const text = studyLine("yes");
+    renderQuestion(text);
+    speak(text);
+    effect("yes");
+    return;
+  }
   state[routes[route].wallet] += amount;
   state.total += amount;
   state.love++;
@@ -279,6 +380,7 @@ function enter(k) {
   record.count++;
   record.first += Number(!g.miss);
   if (g.index === 9) {
+    completeSession(lessonData(state), lessonKey(level));
     memory(state, "route" + route);
     if (g.perfect) memory(state, "perfect");
     lastAction = "lesson";
@@ -299,6 +401,17 @@ function enter(k) {
 }
 function results() {
   const g = game;
+  if (g.rehearsal) {
+    panel(
+      "result",
+      "れんしゅう おしまい！",
+      `<h2>さいごまで がんばったね！</h2><p>10もんの うち はじめに ${g.first}もん せいかい</p>${btn("learn", "レベルを えらぶ", "primary")}<details><summary>こたえを みる</summary>${g.results.join("<br>")}</details>`,
+      "happy",
+    );
+    effect("yes");
+    speak(studyLine("finish"));
+    return;
+  }
   const total = g.base + g.combo + g.perfect;
   const scenes = [g.perfect ? "perfect" : "finish"];
   if (g.bondUp) scenes.push("bond");
@@ -320,7 +433,7 @@ function results() {
  ${g.bondUp ? unlockMessage(state.bond) : g.stepPrize ? stepAward(g.stepPrize) : ""}
  ${progress(level, g.won)}
  <div class="bubble" role="status" id="praise"></div>
- ${g.unlocked ? `<div class="new-level">レベル ${trackData().open} ・ ${routes[route].stages[trackData().open][0]}</div>` : ""}
+ ${g.unlocked ? `<div class="new-level">レベル ${trackData().open} ・ ${course()[trackData().open][0]}</div>` : ""}
  ${g.record ? '<div class="best">じこベスト こうしん！</div>' : ""}
  <div class="earnings">${rows.map(([name, n]) => `<div>${name}<span>${token(route)} +${n}</span></div>`).join("")}</div>
  </div>
@@ -369,7 +482,10 @@ function flatEquation({ q, input, fields, active, done }) {
 function learningAid({ q, help, miss, done }) {
   if (done) return "";
   const show = help || miss;
-  if (q.hole) return show ? '<div class="pond">？ は ' + inverse(q) + " で わかるよ</div>" : "";
+  if (q.hole)
+    return show
+      ? '<div class="pond">' + puzzleHint(q) + "？ は " + inverse(q) + " で わかるよ</div>"
+      : "";
   if (q.op !== "÷" || (!show && level !== 1)) return "";
   const d = answer(q),
     rem = remainder(q);
@@ -379,4 +495,48 @@ function learningAid({ q, help, miss, done }) {
     () => "<span>" + (q.a <= 20 ? fruits(d) : fruits(1) + " × " + d) + "</span>",
   );
   return `<div class="pond share">${q.a}こを ${q.b}にんで わけよう<div>${portions}</div>${rem ? "あまり " + fruits(rem) : ""}${show ? "<div>" + q.b + " × " + d + (rem ? " ＋ " + rem : "") + " = " + q.a + "</div>" : "ひとり なんこ？"}</div>`;
+}
+function puzzleHint(q) {
+  const d = answer(q);
+  if (q.op === "×" || q.op === "÷") {
+    const groups = q.op === "×" ? (q.hole === "a" ? q.b : q.a) : q.hole === "a" ? q.b : d;
+    const per = q.op === "÷" && q.hole === "a" ? d : expectedNumber(q);
+    if (groups * per > 30)
+      return (
+        '<div class="jumpLine">0 ├── ' +
+        groups +
+        " × " +
+        (q.op === "÷" && q.hole === "a" ? d : "？") +
+        " ──┤ " +
+        (q.op === "×" ? d : q.hole === "a" ? "？" : q.a) +
+        "</div>"
+      );
+    return (
+      '<div class="sets">' +
+      repeat(groups, () => "<span>" + repeat(per, () => svg(itemArt("fruit"))) + "</span>") +
+      "</div>"
+    );
+  }
+  const x = q.op === "+" ? (q.hole === "a" ? q.b : q.a) : d;
+  const y = q.op === "+" ? d : q.a;
+  const hidden = q.hole === "a" && q.op === "-";
+  const distance = y - x;
+  if (!distance) return '<div class="jumpLine">' + x + ' から うごかないよ</div>';
+  const ticks = distance <= 10 ? distance : 1;
+  return (
+    '<div class="jumpLine">' +
+    x +
+    "<span>＋" +
+    (hidden ? q.b : "？") +
+    " →" +
+    svg(
+      path("M4 6H156", "none", ink, 2) +
+        repeat(ticks + 1, (i) => path("M" + (4 + (152 * i) / ticks) + " 1v10", "none", ink, 2)),
+      160,
+      12,
+    ) +
+    "</span>" +
+    (hidden ? "？" : y) +
+    "</div>"
+  );
 }

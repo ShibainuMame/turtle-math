@@ -10,7 +10,10 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--pages", action="store_true", help="Build docs/index.html for GitHub Pages")
 parser.add_argument("--check", action="store_true", help="Verify output without writing")
 parser.add_argument("--wonder-trial", action="store_true", help="Preview all events in a separate local save")
+parser.add_argument("--lesson-trial", action="store_true", help="Try all lesson levels in a separate save")
 args = parser.parse_args()
+if args.lesson_trial and (args.pages or args.wonder_trial):
+    parser.error("Use --lesson-trial on its own")
 if args.pages and args.wonder_trial:
     parser.error("The trial cannot be published to Pages")
 
@@ -46,6 +49,19 @@ html = re.sub('<script src="(.*?)"></script>', include, html)
 if re.search(r'<(?:script|img|link)\b[^>]*(?:href|src)="(?!data:)', html):
     raise ValueError("Unbundled HTML resource")
 output = root / ("docs/index.html" if args.pages else "turtle-math.html")
+if args.lesson_trial:
+    output = root.parent / "turtle-lessons-trial.html"
+    start = "let state = load();"
+    if start not in html:
+        raise ValueError("Missing startup hook")
+    html = html.replace("turtleMath", "turtleLessonsTrial").replace(start, start + """
+if (!locked && !state.lessons) {
+  const demo = lessonData(state);
+  demo.limit = 1;
+  demo.minutes = 1;
+  for (const path of [...state.routes,...demo.puzzles]) path.open = path.stats.length-1;
+}
+""").replace("Ver.0.6</small>", "おためし版</small>")
 if args.wonder_trial:
     output = root.parent / "turtle-wonders-trial.html"
     html = html.replace("const wonderTrial = false;", "const wonderTrial = true;").replace("turtleMath","turtleWonderTrial")

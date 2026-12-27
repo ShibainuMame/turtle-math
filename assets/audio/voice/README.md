@@ -27,3 +27,4 @@ calls.js は全候補をまとめた音声辞書です。各値は24 kHz、モ�
 
 おなかとごはんの追加分は同じ声で48 kbps。contented、lively、peckish、rumble、emptybelly が各10本、favorite、tasty が各3本です。
 ふしぎなできごとの追加音声は同じVOICEVOX:春歌ナナで wonder_01.mp3 から wonder_60.mp3 まで。24 kHz、モノラル、48 kbps。
+ひとやすみの追加音声は同じVOICEVOX:春歌ナナで pausestudy_01.mp3 から pausestudy_03.mp3 まで。24 kHz、モノラル、48 kbps。

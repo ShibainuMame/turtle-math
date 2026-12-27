@@ -65,6 +65,10 @@ function readGame(raw) {
     delete model.green;
     delete model.blankRate;
   }
+  if (data.version === 8 && Object.hasOwn(data, "lessons")) {
+    validateLessons(data.lessons);
+    model.lessons = data.lessons;
+  }
   const s = { ...model, ...data };
   const all = [...catalog.keys()];
   const validList = (a, values) =>
@@ -208,8 +212,8 @@ async function restore(file) {
 }
 function replaceData(next) {
   state = next;
-  level = 1;
-  training = false;
+  level = 0;
+  training = mixed = false;
   table = 0;
   locked = false;
   save();
@@ -252,32 +256,77 @@ function validateRoutes(s) {
     throw Error();
   s.routes.forEach((p, r) => {
     const size = routes[r].stages.length;
-    if (
-      !natural(p.open) ||
-      p.open < 1 ||
-      p.open >= size ||
-      ![p.badges, p.stats, p.recent].every((a) => Array.isArray(a) && a.length === size)
-    )
-      throw Error();
-    p.badges.forEach((b, i) => {
-      const t = p.stats[i],
-        a = p.recent[i];
-      if (
-        !natural(b.stars) ||
-        b.stars > 3 ||
-        !natural(b.rounds) ||
-        !natural(b.best ?? 0) ||
-        (b.best ?? 0) > 10 ||
-        !natural(t.count) ||
-        !natural(t.first) ||
-        t.first > t.count ||
-        b.rounds * 10 > t.count ||
-        !Array.isArray(a) ||
-        a.length > 3 ||
-        !a.every((n) => natural(n) && n <= 10)
-      )
-        throw Error();
-    });
+    validateTrack(p, size);
   });
   return s;
+}
+function validateTrack(p, size) {
+  if (
+    !natural(p.open) ||
+    p.open < 1 ||
+    p.open >= size ||
+    ![p.badges, p.stats, p.recent].every((a) => Array.isArray(a) && a.length === size)
+  )
+    throw Error();
+  p.badges.forEach((b, i) => {
+    const t = p.stats[i],
+      a = p.recent[i];
+    if (
+      !natural(b.stars) ||
+      b.stars > 3 ||
+      !natural(b.rounds) ||
+      !natural(b.best ?? 0) ||
+      (b.best ?? 0) > 10 ||
+      !natural(t.count) ||
+      !natural(t.first) ||
+      t.first > t.count ||
+      b.rounds * 10 > t.count ||
+      !Array.isArray(a) ||
+      a.length > 3 ||
+      !a.every((n) => natural(n) && n <= 10)
+    )
+      throw Error();
+  });
+}
+function lessonData(s) {
+  return (s.lessons ??= {
+    puzzles: puzzleStages.map((stages) => ({
+      open: 1,
+      stats: stages.map(() => ({ count: 0, first: 0 })),
+      badges: stages.map(() => ({ stars: 0, rounds: 0, best: 0, incomplete: false })),
+      recent: stages.map(() => []),
+    })),
+    limit: 3,
+    minutes: 15,
+    enabled: true,
+    plays: {},
+  });
+}
+function validateLessons(data) {
+  if (
+    typeof data.enabled !== "boolean" ||
+    !natural(data.limit) ||
+    data.limit < 1 ||
+    data.limit > 99 ||
+    !natural(data.minutes) ||
+    data.minutes < 1 ||
+    data.minutes > 1440 ||
+    !Array.isArray(data.puzzles) ||
+    data.puzzles.length !== 4 ||
+    !data.plays ||
+    typeof data.plays !== "object" ||
+    Array.isArray(data.plays)
+  )
+    throw Error("lessons");
+  data.puzzles.forEach((p, r) => validateTrack(p, puzzleStages[r].length));
+  for (const [key, v] of Object.entries(data.plays)) {
+    if (
+      !/^[0-3]-[01]-[1-8]$/.test(key) ||
+      !natural(v.count) ||
+      v.count > 99 ||
+      ![v.last, v.until].every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 8640000000000000) ||
+      v.until !== v.last + data.minutes * 60000
+    )
+      throw Error("interval");
+  }
 }
