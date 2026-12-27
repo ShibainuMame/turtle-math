@@ -61,7 +61,7 @@ if (!locked && !state.lessons) {
   demo.minutes = 1;
   for (const path of [...state.routes,...demo.puzzles]) path.open = path.stats.length-1;
 }
-""").replace("Ver.0.6</small>", "おためし版</small>")
+""").replace("Ver.0.6.1</small>", "おためし版</small>")
 if args.wonder_trial:
     output = root.parent / "turtle-wonders-trial.html"
     html = html.replace("const wonderTrial = false;", "const wonderTrial = true;").replace("turtleMath","turtleWonderTrial")
