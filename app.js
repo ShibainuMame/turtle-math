@@ -107,6 +107,7 @@ function settings() {
     `
  <div class="player-setting">${btn("player", "よびかた　" + (player || "えらぶ"), "primary")}${btn("name", "かめの なまえ")}</div>
  ${["music", "sound", "voice"].map((id, i) => `<div class="mix">${btn("toggle:" + id, ["BGM", "こうかおん", "こえ"][i] + (state[id] ? " ON" : " OFF"), state[id] ? "selected" : "")}<input aria-label="${id}" type="range" data-vol="${id}" value="${state.volume[id]}"><output>${state.volume[id]}%</output></div>`).join("")}
+ ${songPanel()}
  <section class="audition">
  <small>かめさんの こえ　VOICEVOX:春歌ナナ</small>
  ${
@@ -137,6 +138,7 @@ function settings() {
  <input type="file" hidden accept=".json" id="file">
  <hr>${btn("reset", "データを けす")}`,
   );
+  updateSongPanel();
   $("#file").onchange = (e) => restore(e.target.files[0]);
 }
 function report(data, names) {
@@ -229,16 +231,27 @@ document.oninput = (e) => {
   }
   e.target.nextElementSibling.textContent = e.target.value + "%";
   syncMusic();
+  updateSongPanel();
   save();
 };
 document.onclick = (e) => {
   const action = e.target.closest("button")?.dataset.do;
   if (!action) return;
   const [a, v] = action.split(":");
-  if (a !== "pet" && (page !== "quiz" || !["key", "next"].includes(a))) effect("tap");
+  if (
+    !["song", "start", "rehearse", "pet"].includes(a) &&
+    (page !== "quiz" || !["key", "next"].includes(a))
+  )
+    effect("tap");
   const actions = {
     wonders: wonderBook,
     watch: () => replayWonder(v),
+    song: () => {
+      previewSong = v;
+      stopVoice();
+      syncMusic();
+      updateSongPanel();
+    },
     listen: () => {
       const text = state.volume.voice ? pick(lines[v]) : "こえの おんりょうを あげてね";
       $("#sample").textContent = text;
@@ -310,6 +323,7 @@ document.onclick = (e) => {
     },
     toggle: () => {
       state[v] = !state[v];
+      if (v === "music" && previewSong === "silent") previewSong = null;
       save();
       settings();
       if (v === "sound") effect("yes");

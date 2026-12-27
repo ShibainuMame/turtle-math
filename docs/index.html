@@ -3130,6 +3130,39 @@ body.choosing {
   font-weight: bold;
   color: #805016;
 }
+.music-list > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding: 10px;
+  max-width: 680px;
+  margin: auto;
+}
+.panel .music-list > div button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 0;
+  min-height: 68px;
+}
+.music-list svg {
+  width: 34px;
+  flex: none;
+}
+.music-list small {
+  display: block;
+  font-size: 14px;
+}
+.music-list .selected {
+  background: #a8e6cf;
+  box-shadow: 0 4px #65b99e;
+}
+@media (max-width: 550px) {
+  .music-list > div {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
   <body>
     <div id="sea"></div>
@@ -4740,7 +4773,246 @@ function studyLine(scene) {
   return text;
 }
 </script>
-    <script>// Two original scores. Each tick triggers only a short pluck and occasional bass.
+    <script>// Original 4/4 scores. One cell = one eighth note, 1 = tonic, 8 = octave,
+// "-" sustains a note, "." leaves space. Each row is a four-bar phrase.
+const beatsPerSong = 36 * 4;
+const lessonSongs = [
+  {
+    title: "わくわく おさんぽ",
+    bpm: 120,
+    key: 60,
+    lead: "wood",
+    parts: [
+      "1465 3.56.5.3 4-6.5... 3.21.3.6 5--.2...",
+      "1245 3.56.5.8 6-4.2... 4.65.4.3 2--.7...",
+      "6341 6-8.6.5. 7.53..23 4-6.8.6. 5--.3...",
+      "6245 6-8.6.3. 4.62..34 6.54.3.2 5---..2.",
+      "1465 3.56.5.3 4-6.5.4. 3.21.3.6 5--.2...",
+      "1245 3.56.8.9 8-6.4... 4.65.4.3 2--.5...",
+      "3416 5.3..2.3 6.4..5.6 8-53..21 3--.6...",
+      "2415 4.2..3.4 6.8..6.4 5.32.1.3 2---..5.",
+      "1455 3.56.5.3 4-6.8... 7.65.4.2 5---....",
+    ],
+  },
+  {
+    title: "うみの ぼうけん",
+    bpm: 116,
+    key: 53,
+    lead: "pan",
+    parts: [
+      "1524 .5-8..98 7--..5.. .4-6..54 6--.4...",
+      "1564 .5-8..95 7--.2.5. .3-6..8. 6---..4.",
+      "2645 4--.2..4 3-..6.8. 8--.6..4 5-..2...",
+      "3245 7--.5..3 6-..4.2. .4-6..8. 9---..7.",
+      "1524 .5-8..98 7--..5.2 .4-6..54 6--.4...",
+      "1564 .5-8..95 7--..9.7 .8-6..3. 4---....",
+      "4163 .8.6-..4 .5.3-..5 .6.8-..6 7---..5.",
+      "2415 .6.4-..2 .4.6-..8 5--.3..1 2---....",
+      "6455 .3-6..8. 6--..4.. .2-5..76 5---....",
+    ],
+  },
+  {
+    title: "うちゅうへ しゅっぱつ",
+    bpm: 128,
+    key: 62,
+    lead: "orbit",
+    parts: [
+      "6415 6..3.68. 4..1.46. 5.3.8--. 7..5....",
+      "6415 6..3.68. 4..1.46. 8.5.3..2 5---....",
+      "1364 3-5..8.5 3-7..5.. 6-3..6.8 4--.6...",
+      "1325 3-5..8.9 7-5..3.. 4.2..4.6 5---..7.",
+      "6415 6..3.68. 4..1.46. 5.3.8--. 7..9.75.",
+      "6415 6..3.68. 4..1.46. 8.5.3..2 5---....",
+      "4263 8..6..4. 6..4..2. 3..6..8. 7--.5...",
+      "4265 8..6..4. 6..4..2. 3.6.8.9. 7---....",
+      "4125 4..6.48. 3..5.38. 6..4.2.. 5---....",
+    ],
+  },
+  {
+    title: "もりの カーニバル",
+    bpm: 122,
+    key: 55,
+    lead: "flute",
+    parts: [
+      "1251 5-32.3.. 4-24.6.. 5..2.7-6 5---....",
+      "1451 5-32.3.. 6-46.8.. 7.65.4-2 3---....",
+      "4165 8-..6-54 5-..3... 6-..8-65 7---.5..",
+      "4125 8-..6-54 5-..3.1. 2-46.4-2 5---....",
+      "1251 5-32.3.. 4-24.6.. 5..2.7-6 5---..3.",
+      "1451 5-32.3.. 6-46.8.. 9.87.5-2 8---....",
+      "6253 3.6.8--6 4.2.4... 5.7.9--7 5.3.5...",
+      "6245 3.6.8--6 4.2.4... 6-54.6-8 7---....",
+      "1455 5-32.3.. 4-46.8.. 7-65.4.. 2---....",
+    ],
+  },
+];
+function pitch(song, n) {
+  const i = n - 1;
+  return song.key + 12 * Math.floor(i / 7) + [0, 2, 4, 5, 7, 9, 11][(i + 7) % 7];
+}
+function arrangeSong(id) {
+  const song = lessonSongs[id],
+    beat = 30 / song.bpm,
+    events = [];
+  const bars = song.parts.flatMap((row) => {
+    const [roots, ...melodies] = row.split(" ");
+    return melodies.map((m, i) => [Number(roots[i]), m]);
+  });
+  const duration = bars.length * 8 * beat;
+  bars.forEach(([root, m], bar) => {
+    const soft = bar >= 24 && bar < 28,
+      end = bar === bars.length - 1;
+    const note = (at, voice, degree, len, vol, shift = 0) => {
+      const start = (bar * 8 + at) * beat;
+      events.push({
+        start,
+        voice,
+        midi: pitch(song, degree) + shift,
+        length: Math.min(len * beat, duration - start),
+        vol: vol * [1.1, 0.89, 0.9, 1][id] * (soft ? 0.8 : 1),
+      });
+    };
+    const chord = (at, v, len, vol) =>
+      [0, 2, 4].forEach((k, j) => note(at + j * 0.048, v, root + k, len, vol, root + k > 7 ? -12 : 0));
+    for (let i = 0; i < 8; i++)
+      if (+m[i]) {
+        let n = 1;
+        while (m[i + n] === "-") n++;
+        note(i, song.lead, +m[i], n - 0.06, id === 3 ? 0.115 : 0.138);
+      }
+    // Bass and soft percussion leave the top of the mix clear for the turtle.
+    const low = root >= 5 ? -24 : -12;
+    note(0, "bass", root, 2.7, 0.135, low);
+    if (!end) note(id === 1 ? 3.5 : 4, "bass", root + (bar % 2 ? 4 : 0), 2, 0.095, low);
+    const drum = (i, v, g) => note(i, v, 1, 0.85, g);
+    if (!soft) drum(0, "kick", 0.095);
+    if (end) {
+      // A two-beat pickup resolves into the downbeat of the next loop.
+      note(4, "bass", root, 1.6, 0.07, low);
+      note(5, song.lead, [2, 2, 7, 4][id], 0.8, 0.064);
+      note(6.5, song.lead, [5, 4, 5, 2][id], 0.85, 0.073);
+      return;
+    }
+    switch (id) {
+      case 0:
+        [2, 6].forEach((i) => chord(i, "uke", 1.3, 0.047));
+        if (bar % 2 === 0) chord(3.5, "uke", 0.65, 0.026);
+        drum(4, "kick", 0.068);
+        drum(6, "rim", 0.045);
+        break;
+      case 1:
+        [0, 3, 5].forEach((i, j) => note(i, "marimba", root + [2, 4, 0][j], 1.9, 0.077));
+        drum(3, "rim", 0.05);
+        drum(5, "kick", 0.08);
+        break;
+      case 2:
+        [0, 1, 3, 4, 6].forEach((i, j) => note(i, "pulse", root + [0, 4, 2, 4, 0][j], 0.86, 0.043));
+        drum(4, "kick", 0.085);
+        drum(2, "rim", 0.038);
+        drum(6, "rim", 0.042);
+        break;
+      case 3:
+        [1, 3, 6, 7].forEach((i, j) => note(i, "wood", root + [0, 2, 4, 2][j], 1, 0.058));
+        drum(3, "rim", 0.048);
+        drum(6, "kick", 0.066);
+        break;
+    }
+    if (!soft)
+      for (const i of [
+        [1, 5],
+        [2, 6, 7],
+        [1, 3, 5, 7],
+        [0, 2, 5],
+      ][id])
+        drum(i, "shaker", 0.035);
+  });
+  return { duration, events: events.sort((a, b) => a.start - b.start) };
+}
+
+// Reuse short mono samples synthesized locally, one per instrument.
+function makeTimbre(ctx, voice) {
+  const sr = 24000,
+    drum = ["kick", "rim", "shaker"].includes(voice);
+  const buf = ctx.createBuffer(1, drum ? 4800 : sr * 1.5, sr),
+    out = buf.getChannelData(0);
+  const sin = Math.sin,
+    exp = Math.exp;
+  let seed = 71,
+    last = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / sr,
+      x = t * 2 * Math.PI * (voice === "bass" ? 110 : 440);
+    seed = (seed * 16807) % 2147483647;
+    const noise = seed / 1073741824 - 1;
+    let y;
+    switch (voice) {
+      case "wood":
+        y =
+          sin(x) * exp(-6 * t) +
+          0.42 * sin(3.02 * x) * exp(-24 * t) +
+          0.18 * sin(6.2 * x) * exp(-45 * t);
+        break;
+      case "uke":
+        y =
+          (sin(x) + 0.42 * sin(2.004 * x) + 0.25 * sin(3 * x) + 0.12 * sin(4 * x)) * exp(-8 * t) +
+          0.13 * noise * exp(-130 * t);
+        break;
+      case "marimba":
+        y = sin(x) * exp(-4.4 * t) + 0.4 * sin(4 * x) * exp(-20 * t);
+        break;
+      case "pan":
+        y =
+          (sin(x) + 0.25 * sin(1.006 * x) + 0.28 * sin(2 * x) + 0.16 * sin(3.01 * x) * exp(-7 * t)) *
+          exp(-3.6 * t);
+        break;
+      case "orbit":
+        y =
+          sin(x + 0.66 * sin(x * 2) * exp(-11 * t)) * exp(-3 * t) + 0.15 * sin(x * 1.004) * exp(-4 * t);
+        break;
+      case "pulse":
+        y = (sin(x) + 0.32 * sin(3 * x) + 0.09 * sin(5 * x)) * exp(-9 * t);
+        break;
+      case "flute":
+        y =
+          (sin(x + 0.16 * sin(t * 32)) + 0.13 * sin(2 * x) + 0.025 * noise) *
+          exp(-0.94 * t) *
+          Math.min(1, t * 28);
+        break;
+      case "bass":
+        y = (sin(x) + 0.36 * sin(x * 2) + 0.1 * sin(x * 3)) * exp(-3 * t);
+        break;
+      case "kick":
+        y = sin(2 * Math.PI * (60 * t + 1.9 * (1 - exp(-47 * t)))) * exp(-22 * t);
+        break;
+      case "rim":
+        y = (sin(1.12 * x) + 0.4 * sin(2.03 * x) + 0.3 * noise) * exp(-52 * t);
+        break;
+      case "shaker":
+        y = (noise - last) * exp(-31 * t);
+        break;
+    }
+    last = noise;
+    out[i] = y * Math.min(1, t * 350, (out.length - i) / 450) * 0.72;
+  }
+  return buf;
+}
+function playSample(ctx, bus, cache, e, when) {
+  const buffer = (cache[e.voice] ??= makeTimbre(ctx, e.voice));
+  const src = ctx.createBufferSource(),
+    env = ctx.createGain();
+  src.buffer = buffer;
+  const rate = buffer.duration < 0.3 ? 1 : 2 ** ((e.midi - (e.voice === "bass" ? 45 : 69)) / 12);
+  src.playbackRate.value = rate;
+  const len = Math.min(e.length, buffer.duration / rate);
+  env.gain.setValueAtTime(e.vol, when);
+  env.gain.setValueAtTime(e.vol, when + len * 0.67);
+  env.gain.linearRampToValueAtTime(0, when + len);
+  src.connect(env).connect(bus);
+  src.start(when);
+  src.stop(when + len);
+}
+</script>
+    <script>// Original home score. The four quiz scores are in music.js.
 const scores = {
   home: {
     step: 510,
@@ -4750,16 +5022,10 @@ const scores = {
     ],
     bass: [48, 53, 55, 50],
   },
-  study: {
-    step: 325,
-    notes: [
-      72, 76, 0, 79, 74, 0, 76, 0, 69, 72, 76, 0, 74, 71, 0, 0, 67, 71, 74, 0, 79, 76, 0, 74, 72, 69, 0,
-      64, 67, 0, 69, 71,
-    ],
-    bass: [48, 45, 43, 41],
-  },
 };
 const effects = {
+  startQuiz: [523, 659, 784, 1047],
+  finishQuiz: [659, 784, 1047, 988, 1319],
   rumble: [242, 181, 269, 337],
   tap: [540],
   streak3: [698, 880, 1047],
@@ -4791,50 +5057,122 @@ function pluck(bus, hz, when, duration, loud) {
   osc.stop(when + duration);
 }
 function effect(id, delay = 0) {
-  if (!started || !audio || !state.sound || document.hidden) return;
+  if (!started || !audio || !state.sound || !state.volume.sound || document.hidden) return;
   effects[id].forEach((f, i) =>
     pluck(
       buses.sound,
       f,
       audio.currentTime + delay + i * 0.115,
       id === "tap" ? 0.08 : 0.36,
-      id === "rumble" ? 0.055 : id === "tap" ? 0.065 : 0.18,
+      id === "rumble" ? 0.055 : id === "tap" ? 0.065 : id === "retry" ? 0.1 : 0.15,
     ),
   );
 }
+const samples = {};
+let previewSong = null,
+  transport;
+const musicBuses = ["home", ...lessonSongs.map((_, i) => "lesson" + i)];
+function scheduleNotes() {
+  if (!transport || document.hidden) return;
+  const s = transport,
+    now = audio.currentTime;
+  // Schedule against the audio clock, never the UI frame rate.
+  while (s.origin + s.events[s.index].start < now + 0.32) {
+    const e = s.events[s.index++];
+    const when = s.origin + e.start;
+    if (when >= now - 0.025) playSample(audio, buses[track], samples, e, Math.max(now, when));
+    if (s.index === s.events.length) {
+      s.index = 0;
+      s.origin += s.duration;
+    }
+  }
+}
 function syncMusic() {
+  if (page !== "settings") previewSong = null;
   if (!audio) return;
   const next =
-    !state.music || document.hidden
+    !state.music || !state.volume.music
       ? null
-      : ["quiz", "learn", "result"].includes(page)
-        ? "study"
-        : "home";
-  for (const id of ["home", "study", "sound"]) {
+      : page === "quiz"
+        ? "lesson" + route
+        : previewSong === "silent"
+          ? null
+          : previewSong || "home";
+  for (const id of [...musicBuses, "sound"]) {
     const value =
       id === "sound" ? (state.sound ? state.volume.sound : 0) : id === next ? state.volume.music : 0;
-    const duck = currentVoice ? (id === "sound" ? 0.3 : 0.42) : 1;
-    buses[id].gain.setTargetAtTime(
+    const duck = currentVoice ? (id === "sound" ? 0.27 : 0.34) : 1;
+    const gain = buses[id].gain;
+    gain.setTargetAtTime(
       (duck * value) / 100,
       audio.currentTime,
-      id === "sound" ? 0.01 : 0.18,
+      id === "sound" ? 0.012 : currentVoice ? 0.055 : 0.15,
     );
   }
   if (track === next) return;
   clearInterval(beatTimer);
+  transport = null;
   track = next;
   if (!next) return;
-  const score = scores[next];
+  if (next !== "home") {
+    transport = { ...arrangeSong(Number(next.slice(6))), index: 0, origin: audio.currentTime + 0.07 };
+    scheduleNotes();
+    beatTimer = setInterval(scheduleNotes, 100);
+    return;
+  }
+  const score = scores.home;
   let tick = 0;
   const play = () => {
+    if (document.hidden) return;
     const t = audio.currentTime + 0.03;
-    const note = (n, length, vol) => pluck(buses[next], 440 * 2 ** ((n - 69) / 12), t, length, vol);
+    const note = (n, length, vol) => pluck(buses.home, 440 * 2 ** ((n - 69) / 12), t, length, vol);
     if (tick % 8 === 0) note(score.bass[tick / 8], 2.1, 0.19);
-    if (score.notes[tick]) note(score.notes[tick], next === "home" ? 1.5 : 0.83, 0.15);
+    if (score.notes[tick]) note(score.notes[tick], 1.5, 0.15);
     tick = (tick + 1) % score.notes.length;
   };
   play();
   beatTimer = setInterval(play, score.step);
+}
+function songPanel() {
+  return (
+    '<section class="audition music-list"><strong>おんがくを きく</strong><div>' +
+    lessonSongs
+      .map((s, i) =>
+        btn(
+          "song:lesson" + i,
+          token(i) +
+            "<span>" +
+            s.title +
+            "<small>" +
+            s.bpm +
+            " BPM ・ " +
+            Math.round((60 * beatsPerSong) / s.bpm) +
+            "びょう</small></span>",
+        ),
+      )
+      .join("") +
+    "</div>" +
+    btn("song:home", "ホームの きょく") +
+    btn("song:silent", "とめる") +
+    '<small role="status" id="nowPlaying"></small></section>'
+  );
+}
+function updateSongPanel() {
+  if (page !== "settings" || !$("#nowPlaying")) return;
+  for (const el of document.querySelectorAll(".music-list button")) {
+    const chosen = el.dataset.do === "song:" + (previewSong || "home");
+    el.classList.toggle("selected", chosen && !!track);
+    el.setAttribute("aria-pressed", String(chosen && !!track));
+  }
+  $("#nowPlaying").textContent = !audio
+    ? "この ききでは おとが でないよ"
+    : !state.music
+      ? "BGMを ONに してね"
+      : !state.volume.music
+        ? "BGMの おとを あげてね"
+        : !track
+          ? "とめたよ"
+          : "♪ " + (track === "home" ? "ホームの きょく" : lessonSongs[Number(track.slice(6))].title);
 }
 const pick = (a) => a[rand(a.length)];
 function activate() {
@@ -4842,7 +5180,7 @@ function activate() {
   started = true;
   try {
     audio = new AudioContext();
-    for (const id of ["home", "study", "sound"]) {
+    for (const id of [...musicBuses, "sound"]) {
       const bus = (buses[id] = audio.createGain());
       bus.gain.value = 0;
       bus.connect(audio.destination);
@@ -4861,7 +5199,10 @@ if (typeof document !== "undefined") {
     if (document.hidden) {
       stopVoice();
       audio?.suspend().catch(() => {});
-    } else audio?.resume().catch(() => {});
+    } else {
+      audio?.resume().catch(() => {});
+      scheduleNotes();
+    }
     syncMusic();
   });
   japanese();
@@ -6115,6 +6456,7 @@ function begin(rehearsal = false) {
   if (list.length !== 10) return;
   game = { list, index: 0, ...newScore(), rehearsal, results: [] };
   question();
+  effect("startQuiz");
 }
 let pictures = false;
 function fishHint() {
@@ -6330,7 +6672,7 @@ function results() {
       `<h2>さいごまで がんばったね！</h2><p>10もんの うち はじめに ${g.first}もん せいかい</p>${btn("learn", "レベルを えらぶ", "primary")}<details><summary>こたえを みる</summary>${g.results.join("<br>")}</details>`,
       "happy",
     );
-    effect("yes");
+    effect("finishQuiz");
     speak(studyLine("finish"));
     return;
   }
@@ -6376,7 +6718,7 @@ function results() {
     speak(text, praise);
   }
   praise();
-  effect(g.bondUp ? "bond" : g.perfect ? "perfect" : g.unlocked ? "unlock" : g.won ? "buy" : "yes");
+  effect(g.perfect ? "perfect" : g.bondUp ? "bond" : g.unlocked ? "unlock" : "finishQuiz");
   if (g.unlocked) {
     level = trackData().open;
     table = 0;
@@ -6443,7 +6785,7 @@ function puzzleHint(q) {
   const y = q.op === "+" ? d : q.a;
   const hidden = q.hole === "a" && q.op === "-";
   const distance = y - x;
-  if (!distance) return '<div class="jumpLine">' + x + ' から うごかないよ</div>';
+  if (!distance) return '<div class="jumpLine">' + x + " から うごかないよ</div>";
   const ticks = distance <= 10 ? distance : 1;
   return (
     '<div class="jumpLine">' +
@@ -8314,6 +8656,7 @@ function settings() {
     `
  <div class="player-setting">${btn("player", "よびかた　" + (player || "えらぶ"), "primary")}${btn("name", "かめの なまえ")}</div>
  ${["music", "sound", "voice"].map((id, i) => `<div class="mix">${btn("toggle:" + id, ["BGM", "こうかおん", "こえ"][i] + (state[id] ? " ON" : " OFF"), state[id] ? "selected" : "")}<input aria-label="${id}" type="range" data-vol="${id}" value="${state.volume[id]}"><output>${state.volume[id]}%</output></div>`).join("")}
+ ${songPanel()}
  <section class="audition">
  <small>かめさんの こえ　VOICEVOX:春歌ナナ</small>
  ${
@@ -8344,6 +8687,7 @@ function settings() {
  <input type="file" hidden accept=".json" id="file">
  <hr>${btn("reset", "データを けす")}`,
   );
+  updateSongPanel();
   $("#file").onchange = (e) => restore(e.target.files[0]);
 }
 function report(data, names) {
@@ -8436,16 +8780,27 @@ document.oninput = (e) => {
   }
   e.target.nextElementSibling.textContent = e.target.value + "%";
   syncMusic();
+  updateSongPanel();
   save();
 };
 document.onclick = (e) => {
   const action = e.target.closest("button")?.dataset.do;
   if (!action) return;
   const [a, v] = action.split(":");
-  if (a !== "pet" && (page !== "quiz" || !["key", "next"].includes(a))) effect("tap");
+  if (
+    !["song", "start", "rehearse", "pet"].includes(a) &&
+    (page !== "quiz" || !["key", "next"].includes(a))
+  )
+    effect("tap");
   const actions = {
     wonders: wonderBook,
     watch: () => replayWonder(v),
+    song: () => {
+      previewSong = v;
+      stopVoice();
+      syncMusic();
+      updateSongPanel();
+    },
     listen: () => {
       const text = state.volume.voice ? pick(lines[v]) : "こえの おんりょうを あげてね";
       $("#sample").textContent = text;
@@ -8517,6 +8872,7 @@ document.onclick = (e) => {
     },
     toggle: () => {
       state[v] = !state[v];
+      if (v === "music" && previewSong === "silent") previewSong = null;
       save();
       settings();
       if (v === "sound") effect("yes");

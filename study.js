@@ -193,6 +193,7 @@ function begin(rehearsal = false) {
   if (list.length !== 10) return;
   game = { list, index: 0, ...newScore(), rehearsal, results: [] };
   question();
+  effect("startQuiz");
 }
 let pictures = false;
 function fishHint() {
@@ -408,7 +409,7 @@ function results() {
       `<h2>さいごまで がんばったね！</h2><p>10もんの うち はじめに ${g.first}もん せいかい</p>${btn("learn", "レベルを えらぶ", "primary")}<details><summary>こたえを みる</summary>${g.results.join("<br>")}</details>`,
       "happy",
     );
-    effect("yes");
+    effect("finishQuiz");
     speak(studyLine("finish"));
     return;
   }
@@ -454,7 +455,7 @@ function results() {
     speak(text, praise);
   }
   praise();
-  effect(g.bondUp ? "bond" : g.perfect ? "perfect" : g.unlocked ? "unlock" : g.won ? "buy" : "yes");
+  effect(g.perfect ? "perfect" : g.bondUp ? "bond" : g.unlocked ? "unlock" : "finishQuiz");
   if (g.unlocked) {
     level = trackData().open;
     table = 0;
@@ -521,7 +522,7 @@ function puzzleHint(q) {
   const y = q.op === "+" ? d : q.a;
   const hidden = q.hole === "a" && q.op === "-";
   const distance = y - x;
-  if (!distance) return '<div class="jumpLine">' + x + ' から うごかないよ</div>';
+  if (!distance) return '<div class="jumpLine">' + x + " から うごかないよ</div>";
   const ticks = distance <= 10 ? distance : 1;
   return (
     '<div class="jumpLine">' +

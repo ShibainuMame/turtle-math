@@ -3121,3 +3121,36 @@ body.choosing {
   font-weight: bold;
   color: #805016;
 }
+.music-list > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding: 10px;
+  max-width: 680px;
+  margin: auto;
+}
+.panel .music-list > div button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 0;
+  min-height: 68px;
+}
+.music-list svg {
+  width: 34px;
+  flex: none;
+}
+.music-list small {
+  display: block;
+  font-size: 14px;
+}
+.music-list .selected {
+  background: #a8e6cf;
+  box-shadow: 0 4px #65b99e;
+}
+@media (max-width: 550px) {
+  .music-list > div {
+    grid-template-columns: 1fr;
+  }
+}
