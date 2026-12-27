@@ -40,6 +40,10 @@ function refreshMenu() {
   return menu;
 }
 function home(message = "", mood = "", food = "", replay = false) {
+  const completed = !replay && !food && claimLessonVisit(page, game);
+  // Let the current praise (including a name prefix) finish on the home screen.
+  const finishing = completed && wonderSpeaking();
+  if (finishing) message = $("#praise")?.textContent || "さいごまで がんばったね！";
   document.body.classList.remove("choosing");
   depart();
   document.body.classList.remove("away");
@@ -57,8 +61,8 @@ function home(message = "", mood = "", food = "", replay = false) {
  <nav>${["さんすう", "あそぶ", "ショップ", "もちもの", "きろく"].map((l, i) => btn(["learn", "fun", "shop", "bag", "log"][i], (i === 1 ? ballPic : icon(["learn", "fun", "shop", "bag", "log"][i])) + l)).join("")}</nav></section>`;
   meters();
   clearTimeout(timer);
-  startPool(message, mood, food);
-  if (!food && !replay) wonderVisit();
+  startPool(finishing ? "" : message, finishing ? "" : mood, food);
+  if (!food && !replay) wonderVisit(completed);
   if (state.returnedItems) {
     const count = state.returnedItems.length;
     const firstCategory = lookup(state.returnedItems[0]).cat;

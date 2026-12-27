@@ -67,3 +67,48 @@ console.log("OK",ids(4).length+1,"backgrounds,",n,"/100000",hits);
 `,
   context,
 );
+
+// Direct lesson returns use exactly one roll and leave the visit clock alone.
+vm.runInContext(
+  `
+let pending, seq=0;
+function setTimeout(fn,ms){assert(!pending);pending={fn,ms};return ++seq}
+function clearTimeout(id){if(id===seq)pending=undefined}
+function advance(){const job=pending;pending=undefined;job.fn()}
+for(const from of ["shop","learn","settings","home"])assert(!claimLessonVisit(from,{answers:10}));
+for(let answers=0; answers<10; answers++)assert(!claimLessonVisit("quiz",{answers}));
+const previous=claim;
+for(const from of ["quiz","result"]){
+ for(const rehearsal of [true,false]){
+  const session={answers:10,rehearsal,first:0};
+  assert(claimLessonVisit(from,session));
+  wonderVisit(true);
+  assert(!claimLessonVisit(from,session));
+  assert.equal(claim,previous);
+ }
+}
+assert.equal(draws,6);
+const sample=[0,0,0,0];
+Math.random=()=>{assert(sample.length);return sample.shift()};
+currentVoice={};
+wonderVisit(true);
+assert.equal(pending.ms,200);
+advance();assert.equal(pending.ms,200);
+currentVoice=null;advance();assert.equal(pending.ms,5000);
+wonderVisit(true);assert.equal(pending.ms,5000);
+stopWonder();assert(!pending);
+sample.push(0,.99,0,.99999);
+wonderVisit(true);assert(pending.ms>14999&&pending.ms<=15000);
+stopWonder();
+assert.equal(claim,previous);
+now+=1800000;
+sample.push(.099,.3,0,.99999);
+wonderVisit();assert(pending.ms>29999&&pending.ms<=30000);
+stopWonder();
+sample.push(.10);
+wonderVisit(true);assert(!pending);
+assert(!sample.length);
+console.log("OK lesson eligibility, misses, independent clock, speech delay, cancellation and single timer");
+`,
+  context,
+);

@@ -7901,24 +7901,50 @@ const wonderKey = storageKey + ".visitDraw";
 let wonderWait, wonderEnd, wonderScene;
 function stopWonder() {
   clearTimeout(wonderWait);
+  wonderWait = undefined;
   clearTimeout(wonderEnd);
   wonderScene?.remove();
   wonderScene = null;
 }
-function wonderVisit() {
-  if (wonderTrial || document.hidden || page !== "home" || locked || wonderScene) return;
-  // Claim the visit before rolling, even when nothing happens.
-  const now = Date.now();
-  try {
-    const last = localStorage.getItem(wonderKey);
-    if (last !== null && now - Number(last) < 1800000) return;
-    localStorage.setItem(wonderKey, String(now));
-  } catch {
+// Consume both hits and misses. A lesson is eligible only on a direct return.
+function claimLessonVisit(from, session) {
+  if ((from !== "quiz" && from !== "result") || session?.answers !== 10 || session.wonderClaimed)
+    return false;
+  session.wonderClaimed = true;
+  return true;
+}
+function wonderSpeaking() {
+  return !!currentVoice || !!window.speechSynthesis?.speaking;
+}
+function scheduleWonder(callback, delay) {
+  wonderWait = setTimeout(() => {
+    wonderWait = undefined;
+    callback();
+  }, delay);
+}
+function wonderVisit(completed = false) {
+  if (wonderTrial || document.hidden || page !== "home" || locked || wonderScene || wonderWait != null)
     return;
+  // A lesson replaces the ordinary roll on this return, without changing its clock.
+  if (!completed) {
+    const now = Date.now();
+    try {
+      const last = localStorage.getItem(wonderKey);
+      if (last !== null && now - Number(last) < 1800000) return;
+      localStorage.setItem(wonderKey, String(now));
+    } catch {
+      return;
+    }
   }
   const bg = state.tank.find((id) => lookup(id).cat === 4);
   const w = drawWonder(bg);
-  if (w) wonderWait = setTimeout(() => showWonder(w), 5000 + Math.random() * 25000);
+  if (!w) return;
+  const delay = 5000 + Math.random() * (completed ? 10000 : 25000);
+  function waitForPraise() {
+    if (completed && wonderSpeaking()) scheduleWonder(waitForPraise, 200);
+    else scheduleWonder(() => showWonder(w), delay);
+  }
+  waitForPraise();
 }
 document.addEventListener("visibilitychange", () => (document.hidden ? stopWonder() : wonderVisit()));
 window.addEventListener("pagehide", stopWonder);
@@ -7951,8 +7977,8 @@ function wonderLine(w) {
 }
 function showWonder(w, replay = false) {
   if (page !== "home" || !pool || document.hidden || wonderScene || $("dialog[open]")) return;
-  if (pool.food || pool.activity || (!replay && (currentVoice || pool.mode === "react"))) {
-    if (!pool.activity) wonderWait = setTimeout(() => showWonder(w, replay), 800);
+  if (pool.food || pool.activity || (!replay && (wonderSpeaking() || pool.mode === "react"))) {
+    if (!pool.activity) scheduleWonder(() => showWonder(w, replay), 800);
     return;
   }
   const seconds = [7, 10, 13][w.rank];
@@ -8221,6 +8247,10 @@ function refreshMenu() {
   return menu;
 }
 function home(message = "", mood = "", food = "", replay = false) {
+  const completed = !replay && !food && claimLessonVisit(page, game);
+  // Let the current praise (including a name prefix) finish on the home screen.
+  const finishing = completed && wonderSpeaking();
+  if (finishing) message = $("#praise")?.textContent || "さいごまで がんばったね！";
   document.body.classList.remove("choosing");
   depart();
   document.body.classList.remove("away");
@@ -8238,8 +8268,8 @@ function home(message = "", mood = "", food = "", replay = false) {
  <nav>${["さんすう", "あそぶ", "ショップ", "もちもの", "きろく"].map((l, i) => btn(["learn", "fun", "shop", "bag", "log"][i], (i === 1 ? ballPic : icon(["learn", "fun", "shop", "bag", "log"][i])) + l)).join("")}</nav></section>`;
   meters();
   clearTimeout(timer);
-  startPool(message, mood, food);
-  if (!food && !replay) wonderVisit();
+  startPool(finishing ? "" : message, finishing ? "" : mood, food);
+  if (!food && !replay) wonderVisit(completed);
   if (state.returnedItems) {
     const count = state.returnedItems.length;
     const firstCategory = lookup(state.returnedItems[0]).cat;
