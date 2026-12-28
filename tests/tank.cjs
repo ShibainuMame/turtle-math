@@ -10,7 +10,7 @@ for (const src of [
   "growth",
   "save",
   "shop",
-  "collection",
+  "visitors", "collection",
   "aquarium",
   "voice",
   "play",
@@ -18,8 +18,8 @@ for (const src of [
   vm.runInContext(fs.readFileSync(src + ".js", "utf8"), context);
 vm.runInContext(
   `
-assert.equal(ids(2).length,21)
-assert.equal(ids(3).length,23)
+assert.equal(ids(2).length,41)
+assert.equal(ids(3).length,35)
 for(const i of catalog.values()){
  if([2,3].includes(i.cat)){
   assert.equal(i.cost,({S:1,M:2,L:4,XL:6})[i.size])
@@ -66,7 +66,7 @@ assert(shopUser.items.includes("gold"))
 assert(fitsTank(shopUser,lookup("castle")))
 shopUser.tank.pop()
 assert(fitsTank(shopUser,lookup("gold")))
-console.log("OK: 44 sizes, 30 levels, 4 upgrades, separate caps, purchases, over-budget migration")
+console.log("OK: 76 sizes, 30 levels, 4 upgrades, separate caps, purchases, over-budget migration")
 `,
   context,
 );
@@ -74,7 +74,7 @@ vm.runInContext(
   `
 const sideTest=fresh()
 const large=ids(2).filter(largeDecor)
-assert.equal(large.length,8)
+assert.equal(large.length,28)
 sideTest.items.push(...large,"temple","shell","gold")
 sideTest.tank=["castle","gold","wreck","tree","temple","shell"]
 const migrated=decode(JSON.stringify(sideTest))
@@ -135,4 +135,31 @@ vm.runInContext(`
    }
  }
 }
+`,context);
+
+vm.runInContext(`
+assert.equal(new Set([...newFriends,...newScenery].map(row=>row[0])).size,32);
+assert.deepEqual(Object.keys(friendVoices).sort(),ids(3).sort());
+for(const [a,b] of Object.values(friendVoices))assert.notEqual(a,b);
+for(const [id,name,r,price,level,size] of [...newFriends,...newScenery]){
+ const s=fresh(),item=lookup(id);
+ assert.equal(item.name,name);
+ assert.equal(item.size,size);
+ assert.equal(shelf(id),r+1);
+ s.bond=level;
+ const wallet=routes[r].wallet;
+ s[wallet]=price-1;
+ assert(!purchase(s,id));
+ s[wallet]++;
+ if(level>1){s.bond--;assert(!purchase(s,id));s.bond++}
+ assert(purchase(s,id));
+ assert.equal(s[wallet],0);
+ if(item.cat===2){
+   assert(placeSide(s,0,id));
+   assert(placeSide(s,1,id));
+   assert.equal(tankUsed(s,2),item.cost);
+   assert.equal(tankSides(s)[1],id);
+ }
+}
+console.log("OK: new stock, prices, level locks, slots, 35 greeting profiles");
 `,context);

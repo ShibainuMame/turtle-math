@@ -175,6 +175,52 @@ goods.push([
   product("starShell", "ほしぞらの こうら", 120, 3),
 ]);
 Object.assign(limited, { loveShell: 1, bloomShell: 0, starShell: 2 });
+// ID, name, coin route (+ − × ÷), price, friendship, placement size, silhouette.
+const newScenery = [
+  ["coralKeep", "サンゴの おしろ", 1, 320, 3, "XL", 1],
+  ["greatPearl", "にじいろの しんじゅがい", 1, 140, 2, "L", 1],
+  ["seaGrotto", "かいてい どうくつ", 1, 90, 1, "L", 1.05],
+  ["seaVent", "かいてい かざん", 1, 430, 5, "XL", 1],
+  ["candyHut", "おかしの おうち", 0, 120, 1, "L", 1],
+  ["fairyKeep", "ようせいの おしろ", 0, 560, 6, "XL", 1],
+  ["fountain", "まほうの ふんすい", 0, 240, 3, "L", 1],
+  ["mushroomHut", "きのこの おうち", 0, 70, 1, "L", 1],
+  ["station", "うちゅう ステーション", 2, 420, 4, "XL", 1.04],
+  ["rocket", "ロケット", 2, 100, 1, "L", 0.94],
+  ["lunarKeep", "つきの おしろ", 2, 700, 7, "XL", 1],
+  ["amethyst", "まほうの すいしょう", 2, 180, 2, "L", 1],
+  ["cherryTree", "おおきな さくら", 0, 340, 4, "XL", 1.04],
+  ["eggNest", "きょうりゅうの す", 3, 80, 1, "L", 1],
+  ["treeHut", "ツリーハウス", 3, 280, 3, "XL", 1],
+  ["lavaPeak", "かざん", 3, 200, 2, "L", 1.04],
+  ["palace", "こおりの きゅうでん", 1, 780, 8, "XL", 1.02],
+  ["frozen", "こおった たき", 1, 270, 4, "L", 1],
+  ["flake", "おおきな ゆきのけっしょう", 2, 130, 2, "L", 0.96],
+  ["polarGem", "オーロラの すいしょう", 2, 490, 5, "XL", 1],
+];
+const newFriends = [
+  ["octo", "タコ", 1, 40, 1, "M", 1],
+  ["clione", "クリオネ", 1, 65, 1, "M", 0.93],
+  ["ray", "マンタ", 1, 260, 3, "L", 1.06],
+  ["axolotl", "ウーパールーパー", 1, 20, 1, "S", 1.12],
+  ["seal", "アザラシ", 1, 110, 2, "M", 1.04],
+  ["calf", "こどもクジラ", 1, 180, 2, "M", 1.08],
+  ["fox", "キツネ", 3, 65, 1, "M", 1],
+  ["squirrel", "リス", 3, 20, 1, "S", 1.13],
+  ["trike", "トリケラトプス", 3, 240, 3, "L", 1],
+  ["pegasus", "ペガサス", 0, 330, 4, "L", 1],
+  ["griffin", "グリフォン", 2, 380, 4, "L", 1],
+  ["bot", "うちゅう ロボ", 2, 35, 1, "S", 1.08],
+];
+for (const [cat, rows] of [
+  [2, newScenery],
+  [3, newFriends],
+]) {
+  for (const [id, name, route, price, level] of rows) {
+    goods[cat].push(product(id, name, price, level));
+    limited[id] = route;
+  }
+}
 const catalog = new Map(goods.flatMap((list, cat) => list.map((item) => [item.id, { ...item, cat }])));
 const ids = (cat) => goods[cat].map((g) => g.id);
 const lookup = (id) => catalog.get(id);
@@ -237,6 +283,7 @@ const tankSizes = {
   },
   XL: { legend: 1.08, prism: 1.05, shrine: 1, ruins: 1.07 },
 };
+for (const [id, , , , , size, adjust] of [...newScenery, ...newFriends]) tankSizes[size][id] = adjust;
 for (const [size, entries] of Object.entries(tankSizes)) {
   const [cost, scale] = tankUnits[size];
   for (const [id, adjust] of Object.entries(entries))

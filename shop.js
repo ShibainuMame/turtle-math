@@ -362,7 +362,11 @@ function previewItem(id) {
     ? "linear-gradient(" + seaColors[bg].join(",") + ")"
     : "linear-gradient(#cff6ff,#82deeb)";
   const display =
-    item.cat === 4 ? "" : item.cost ? `<span style="width:${item.scale * 11}%">${svg(itemArt(id))}</span>` : "";
+    item.cat === 4
+      ? ""
+      : item.cost
+        ? `<span style="width:${item.scale * 11}%">${svg(itemArt(id))}</span>`
+        : "";
   const scene =
     item.cat === 0
       ? ""
@@ -371,7 +375,22 @@ function previewItem(id) {
     item.cat === 1 || item.cat === 5 ? "" : `<div class="sample kind${item.cat} ${id}">${pic}</div>`;
   dialog.innerHTML = `<h2>${item.name}</h2>${image}${item.cost ? sizeTag(item) : ""}${scene}${item.cost ? tankGauges(item.cat) : ""}<p class="cost">${label}</p><button>とじる</button>`;
   document.body.append(dialog);
-  if (item.cat === 3) dialog.querySelector(".sample").onclick = (e) => greetFriend(e.currentTarget);
+  if (item.cat === 3) {
+    const sample = dialog.querySelector(".sample");
+    sample.dataset.piece = id;
+    sample.setAttribute("role", "button");
+    sample.tabIndex = 0;
+    sample.setAttribute("aria-label", item.name + "の おとを きく");
+    sample.insertAdjacentHTML("afterend", "<small>タッチで おとを きく（むりょう）</small>");
+    sample.onclick = () => greetFriend(sample);
+    sample.onkeydown = (e) => {
+      if (["Enter", " "].includes(e.key)) {
+        e.preventDefault();
+        sample.click();
+      }
+    };
+    dialog.addEventListener("close", hushFriend);
+  }
   dialog.addEventListener("close", () => dialog.remove());
   dialog.querySelector("button").onclick = () => {
     if (dialog.open) dialog.close();
@@ -379,14 +398,6 @@ function previewItem(id) {
   };
   if (dialog.showModal) dialog.showModal();
   else dialog.setAttribute("open", "");
-}
-function greetFriend(el) {
-  el.classList.remove("delighted");
-  void el.offsetWidth;
-  el.classList.add("delighted");
-  effect("yes");
-  clearTimeout(el.hideHeart);
-  el.hideHeart = setTimeout(() => el.classList.remove("delighted"), 1100);
 }
 function sizeTag(item) {
   return item.cost ? `<span class="sizeTag">${item.size} ・ ${item.cost}ポイント</span>` : "";

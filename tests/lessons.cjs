@@ -2,7 +2,7 @@ const fs = require("node:fs"),
   vm = require("node:vm"),
   assert = require("node:assert/strict");
 const ctx = vm.createContext({ console, assert });
-for (const f of ["art", "math", "catalog", "rules", "growth", "save", "shop", "collection", "aquarium"])
+for (const f of ["art", "math", "catalog", "rules", "growth", "save", "shop", "visitors", "collection", "aquarium"])
   vm.runInContext(fs.readFileSync(f + ".js", "utf8"), ctx);
 vm.runInContext(
   `

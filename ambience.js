@@ -71,10 +71,10 @@ const sceneCues = {
 
 // One shared noise buffer. Swept resonances model water, air and foliage.
 let airBuffer;
-function soundTexture(ctx, out, id) {
+function soundTexture(ctx, out, id, shift = 1) {
   const start = ctx.currentTime + 0.03;
   let end = start;
-  const variation = 0.96 + Math.random() * 0.08;
+  const variation = shift * (0.96 + Math.random() * 0.08);
   function layer(at, length, freq, peak, attack, noise = 0) {
     const t = start + at,
       env = ctx.createGain();
@@ -143,6 +143,23 @@ function soundTexture(ctx, out, id) {
       d * 0.34,
     );
   };
+  if (id === "inkBubbles") {
+    drops(8, 1.05, 355);
+    air(0, 0.55, [240, 950, 490], 0.09, 0.12);
+    return end;
+  }
+  if (Array.isArray(id)) {
+    // A breathy onset followed by two short, differently inflected calls.
+    const length = id.length >= 5 ? 0.58 : 0.31;
+    air(0, 0.19, [id[0], id[1]], 0.045, 0.035);
+    call(0, length, id);
+    call(
+      length + 0.08,
+      length * 0.8,
+      id.map((hz, i) => hz * (i % 2 ? 0.92 : 1.07)),
+    );
+    return end;
+  }
   switch (id) {
     case 0:
       drops(6, 1.45, 490);
@@ -256,7 +273,7 @@ let ambientClip, ambientTimer, ambientPlace, lastAmbient, cueTimer;
 const between = (lo, hi) => 1000 * (lo + Math.random() * (hi - lo));
 function ambientGain() {
   if (!ambientClip) return;
-  const level = (state.volume.ambient / 100) * (wonderSpeaking() ? 0.17 : 1);
+  const level = (state.volume.ambient / 100) * (wonderSpeaking() ? 0.17 : friendChannel ? 0.48 : 1);
   ambientClip.node.gain.setTargetAtTime(level, audio.currentTime, 0.065);
 }
 function silenceNature(immediate = false) {

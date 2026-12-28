@@ -11,6 +11,7 @@ function arch() {
     .join("");
 }
 function collectionArt(id) {
+  if (visitorArt[id]) return visitorArt[id]();
   const yellow = "#ffd65d",
     aqua = "#79e2e6",
     lime = "#95e28d",
@@ -42,7 +43,7 @@ function collectionArt(id) {
       return companion(id);
     case "penguin":
       return (
-        paint("M18 38Q0 40 5 59L29 52M62 38Q80 40 75 59L51 52", "#597db5") +
+        movingArt("flipper", paint("M18 38Q0 40 5 59L29 52M62 38Q80 40 75 59L51 52", "#597db5")) +
         oval(40, 43, 26, 32, "#597db5") +
         oval(40, 53, 20, 20, white) +
         oval(29, 31, 4, 4, ink) +
@@ -75,7 +76,7 @@ function collectionArt(id) {
     case "alien":
       return (
         path("M40 27V8", "none", ink) +
-        circle(40, 8, 6, yellow) +
+        movingArt("twinkle", circle(40, 8, 6, yellow)) +
         circle(13, 42, 9, aqua) +
         circle(67, 42, 9, aqua) +
         head(mint) +

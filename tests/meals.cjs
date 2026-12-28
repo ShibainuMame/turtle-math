@@ -10,7 +10,7 @@ for (const src of [
   "growth",
   "save",
   "shop",
-  "collection",
+  "visitors", "collection",
   "aquarium",
   "voice",
   "play",

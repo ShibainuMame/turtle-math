@@ -192,10 +192,16 @@ function extraArt(id) {
       );
     case "jelly":
       return (
-        repeat(4, (i) => path("M" + (18 + i * 14) + " 47q-8 7 0 14t0 12", "none", "#f3dcff", 6)) +
-        paint("M7 48Q7 10 40 10T73 48Q60 59 40 52Q19 59 7 48", lilac) +
-        face +
-        oval(27, 23, 6, 4, white)
+        movingArt(
+          "threads",
+          repeat(4, (i) => path("M" + (18 + i * 14) + " 47q-8 7 0 14t0 12", "none", "#f3dcff", 6)),
+        ) +
+        movingArt(
+          "mantle",
+          paint("M7 48Q7 10 40 10T73 48Q60 59 40 52Q19 59 7 48", lilac) +
+            face +
+            oval(27, 23, 6, 4, white),
+        )
       );
     case "crab":
       return (

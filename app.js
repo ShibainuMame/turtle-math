@@ -240,7 +240,7 @@ document.onclick = (e) => {
   if (!action) return;
   const [a, v] = action.split(":");
   if (
-    !["nature", "song", "start", "rehearse", "pet"].includes(a) &&
+    !["friend", "preview", "nature", "song", "start", "rehearse", "pet"].includes(a) &&
     (page !== "quiz" || !["key", "next"].includes(a))
   )
     effect("tap");

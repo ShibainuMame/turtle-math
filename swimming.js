@@ -56,6 +56,7 @@ function drawSwimmer(p) {
   }
 }
 function depart() {
+  hushFriend();
   stopWonder();
   if (!pool) return;
   cancelAnimationFrame(pool.frame);
