@@ -238,7 +238,7 @@ const visitorArt = (() => {
     eggNest: () =>
       base() +
       ball(40, 53, 35, 14, "#aa664d") +
-      stamp("egg", 15, 2, 0.64) +
+      movingArt("nestSeed",stamp("egg", 15, 2, 0.64)) +
       stamp("egg", 0, 22, 0.56) +
       stamp("egg", 38, 17, 0.57) +
       p("M5 48Q40 64 75 48Q68 81 40 72Q12 77 5 48", "#c98a53") +

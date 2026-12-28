@@ -80,3 +80,23 @@ console.log("OK: both sides, initial sea, background exclusion, cooldowns and ra
 `,
   context,
 );
+vm.runInContext(fs.readFileSync("life.js","utf8"),context);
+vm.runInContext(`
+const original=fresh();
+logSecret(original,"peek",50);
+assert.deepEqual(decode(JSON.stringify(original)),original);
+assert.equal(new Set(secrets.map(e=>e.id)).size,48);
+for(const event of lifeEvents){
+ const layout={...secretLayout(event),bond:event.level||1};
+ assert(secretMatch(event,layout),event.id);
+ if(layout.bond>1)assert(!secretMatch(event,{...layout,bond:layout.bond-1}));
+ assert(!secretMatch(event,{...layout,tank:[]}));
+ if(event.min)assert(!secretMatch(event,{...layout,tank:layout.tank.slice(0,event.min-1)}));
+ logSecret(original,event.id,100);
+ logSecret(original,event.id,200);
+ assert.equal(original.friendship.secrets[event.id].first,100);
+}
+assert.deepEqual(decode(JSON.stringify(original)),original);
+for(const [g,expected] of [[{},"finish"],[{first:10},"perfect"],[{won:true},"star"],[{unlocked:true},"level"],[{bondUp:true},"bond"]])assert.equal(lessonCheer(g),expected+"Cheer");
+console.log("28 life events, level checks, 5 triggers and save round-trip OK");
+`,context);

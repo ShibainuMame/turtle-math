@@ -64,6 +64,8 @@ const secretOptions = {
 };
 const choicesFor = (id) => secretOptions[id] || [id];
 function secretMatch(s, layout) {
+  if (s.level && (layout.bond || 1) < s.level) return;
+  if (s.min) return lifeMatch(s, layout);
   const present = (id) => choicesFor(id).find((k) => layout.tank.includes(k));
   const actor = present(s.actor),
     partner = s.partner === "turtle" ? "turtle" : present(s.partner);
@@ -73,6 +75,7 @@ function secretMatch(s, layout) {
   return { ...s, actor, partner };
 }
 function secretLayout(s) {
+  if (s.life) return lifeRoom(s);
   const theme = {
     peek: "deep",
     skate: "aurora",
@@ -100,6 +103,7 @@ function logSecret(state, id, now) {
   row.last = now;
 }
 function secretIcon(s) {
+  if (s.gift) return svg(keepsakeArt(s.art));
   const parts =
     s.partner === "turtle"
       ? turtle("happy").replace("<svg ", '<svg x="30" y="12" width="50" height="44" ')
@@ -115,16 +119,24 @@ function secretBook() {
     (secretTrial
       ? "<p>おためし ・ えらんで みよう！</p>"
       : "<p>みつけたよ　" + Object.keys(book).length + " / " + secrets.length + "</p>") +
+      btn("keepsakes", "おくりもの", "primary") +
       '<div class="wonderGrid">' +
-      secrets
+      (secretTrial ? [...lifeEvents, ...secrets.filter((e) => !e.life)] : secrets)
         .map((s) => {
           const row = book[s.id];
           if (!row && !secretTrial)
-            return '<article class="unknown">？<small>' + s.hint + "</small></article>";
-          const names = [s.bg, s.partner, s.actor]
-            .filter(Boolean)
-            .map((id) => choicesFor(id).map(label).join("・"))
-            .join(" ＋ ");
+            return (
+              '<article class="unknown">？<small>' +
+              (s.level > 1 ? "Lv." + s.level + "　" : "") +
+              s.hint +
+              "</small></article>"
+            );
+          const names = s.life
+            ? lifeLabel(s)
+            : [s.bg, s.partner, s.actor]
+                .filter(Boolean)
+                .map((id) => choicesFor(id).map(label).join("・"))
+                .join(" ＋ ");
           return (
             '<article class="tier' +
             (s.bg ? 2 : 0) +
@@ -158,6 +170,7 @@ const secretTrial = false;
 function chooseSecret(s, now = Date.now(), random = Math.random) {
   const rows = s.friendship.secrets || {};
   const ready = secrets
+    .filter((s) => !s.chance)
     .map((a) => secretMatch(a, s))
     .filter((a) => a && (!rows[a.id]?.last || now - rows[a.id].last >= (a.bg ? 300000 : 120000)));
   const rare = ready.filter((a) => a.bg);
@@ -172,7 +185,7 @@ function planSecret() {
     page !== "home" ||
     document.hidden ||
     secretScene ||
-    !secrets.some((s) => secretMatch(s, state))
+    !secrets.some((s) => !s.chance && secretMatch(s, state))
   )
     return;
   secretTimer = setTimeout(
@@ -201,6 +214,10 @@ function stopSecret() {
   const c = secretScene;
   if (!c) return;
   secretScene = null;
+  c.watch?.disconnect();
+  if (c.cleanup) c.cleanup();
+  if (c.words && pool?.say.textContent === c.words) pool.say.textContent = c.oldSay;
+  if (pool && (c.words || c.s.id === "nap" || c.s.id === "hatch") && pool.mode !== "react") setFace("");
   c.timers.forEach(clearTimeout);
   c.animations.forEach((a) => a.cancel());
   c.paused.forEach((a) => a.play());
@@ -301,13 +318,13 @@ function meetPath(c, el, points) {
     c.s.id === "swim" ? c.heading : !c.s.x ? (el === c.actors[0] ? -1 : 1) : Math.sign(initial.a);
   // Turn on approach and turn back before resuming the same lane.
   const direction = (offset) => (offset < 0.2 || offset > 0.78 ? Math.sign(initial.a) : face);
-  const frames = points.map(([offset, x, y, scale = 1, opacity = 1, angle = 0]) => {
+  const frames = points.map(([offset, x, y, scale = 1, opacity = 1, angle = 0, heading]) => {
     const dx = clamp(x, r, innerWidth - r) - ox;
     const dy = clamp(y, r, innerHeight - r) - oy;
     return {
       offset,
       opacity,
-      transform: `translate(${dx}px,${dy}px) scale(${direction(offset) * scale},${scale}) rotate(${angle}deg)`,
+      transform: `translate(${dx}px,${dy}px) scale(${(heading ?? direction(offset)) * scale},${scale}) rotate(${angle}deg)`,
     };
   });
   el.classList.add("visiting");
@@ -346,7 +363,7 @@ function secretPaths(c) {
       action = [];
     // Place the turtle on the other side so the discovery stays visible.
     guideTurtle(c, x < innerWidth / 2 ? 0.84 : 0.14, 0.49);
-    const step = (t, dx, dy, scale = 1, opacity = 1, angle = 0) =>
+    const step = (t, dx, dy, scale = 1, opacity = 1, angle = 0, heading) =>
       action.push([t, x + dx * u, y + dy * u, k * scale, opacity, angle]);
     switch (s.id) {
       case "spring":
@@ -483,21 +500,22 @@ function beginSecret(s, replay = false) {
   )
     return false;
   if (!replay && (!secretMatch(s, state) || wonderWait != null || locked)) return false;
-  const one = $('.friend[data-piece="' + s.actor + '"]');
+  const cast = s.life ? lifeCast(s, replay) : null;
+  const one = cast ? cast[0] : $('.friend[data-piece="' + s.actor + '"]');
   const two = s.x
     ? $('.reef[data-side="' + s.partner + '"]')
     : s.partner === "turtle"
       ? pool.pet
       : $('.friend[data-piece="' + s.partner + '"]');
-  if (!one || !two) return false;
+  if (!one || !two || cast?.some((el) => !el)) return false;
   if (!one.animate || !one.getAnimations || typeof DOMMatrix === "undefined") {
     if (replay) secretBook();
     return false;
   }
   const c = (secretScene = {
     s,
-    actors: [one, two],
-    duration: s.bg ? 10500 : 8200,
+    actors: s.min ? cast : [one, two],
+    duration: s.chance ? 4600 : s.ride ? 11000 : s.bg || s.id === "hatch" ? 10500 : 8200,
     paused: [],
     animations: [],
     nodes: [],
@@ -505,7 +523,17 @@ function beginSecret(s, replay = false) {
     replay,
   });
 
-  const center = secretPaths(c);
+  const center = s.life ? lifePath(c) : secretPaths(c);
+  c.watch = new MutationObserver(() => {
+    if (
+      secretScene === c &&
+      (c.actors.some((el) => !el.isConnected) || (s.x && two.dataset.side !== s.partner))
+    )
+      interruptSecret();
+  });
+  c.watch.observe(pool.home, { childList: true });
+  c.watch.observe($("#sea"), { childList: true, subtree: true });
+  if (!replay) secretLayer(c, btn("skipSecret", "スキップ"), "bookBack");
   if (replay) {
     const back = secretLayer(c, btn("secrets", "‹ ずかん"), "bookBack");
     back.querySelector("button").setAttribute("aria-label", "ずかんに もどる");
@@ -516,13 +544,13 @@ function beginSecret(s, replay = false) {
       c.call = friendChannel;
     }
   };
-  later(c, 0.29, () => {
+  later(c, s.gift ? 0.5 : s.id === "hatch" ? 0.55 : 0.29, () => {
     if (!replay) {
       logSecret(state, s.id, Date.now());
       save();
     }
-    sparkleScene(c, ...center);
-    cue(s.actor);
+    if (!s.life) sparkleScene(c, ...center);
+    if (!s.gift && s.id !== "party" && s.id !== "hatch" && s.id !== "nap" && !s.chance) cue(s.actor);
   });
   if (["roar", "rainMagic", "hops", "bubbles"].includes(s.id)) later(c, 0.56, () => cue(s.partner));
   later(c, 1, () => {

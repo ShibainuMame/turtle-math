@@ -56,6 +56,7 @@ function drawSwimmer(p) {
   }
 }
 function depart() {
+  clearTimeout(cheerTimer);
   stopSecret();
   hushFriend();
   stopWonder();
@@ -221,6 +222,7 @@ function finishMeal(p) {
     `<div class="award mealAward">${note} ${svg(heart)} +${plan.gain}${prize}</div>`,
   );
   if (up || plan.complete) effect("bond");
+  if (up) queueCheer("bondCheer");
   const mood = item.mood;
   respond(address("meal", words, up), mood, () => {
     if (pool !== p || p.mode !== "react" || (!up && !step)) return;

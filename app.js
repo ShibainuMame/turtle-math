@@ -39,7 +39,7 @@ function refreshMenu() {
   if (old !== menu) save();
   return menu;
 }
-function home(message = "", mood = "", food = "", replay = false, layout=state) {
+function home(message = "", mood = "", food = "", replay = false, layout=state, activityMode=false) {
   const completed = !replay && !food && claimLessonVisit(page, game);
   // Let the current praise (including a name prefix) finish on the home screen.
   const finishing = completed && wonderSpeaking();
@@ -64,6 +64,14 @@ function home(message = "", mood = "", food = "", replay = false, layout=state) 
   startPool(finishing ? "" : message, finishing ? "" : mood, food);
   if (!food && !replay) wonderVisit(completed);
   if (!replay) planSecret();
+  if (completed) {
+    playCheerUntil = 0;
+    queueCheer(lessonCheer(game));
+  }
+  else if (!replay && !food && !activityMode && playCheerUntil > Date.now()) {
+    playCheerUntil = 0;
+    queueCheer("bondCheer");
+  }
   if (state.returnedItems) {
     const count = state.returnedItems.length;
     const firstCategory = lookup(state.returnedItems[0]).cat;
@@ -247,6 +255,8 @@ document.onclick = (e) => {
     effect("tap");
   const actions = {
     secrets: secretBook,
+    keepsakes: giftBook,
+    skipSecret: interruptSecret,
     secret: ()=>replaySecret(v),
     wonders: wonderBook,
     watch: () => replayWonder(v),
@@ -269,6 +279,7 @@ document.onclick = (e) => {
     },
     home: () => home(),
     pet: () => {
+      if (secretScene?.s.ride) { interruptSecret(); if (page !== "home") return; }
       if (pool.food || pool.ignoreTap > performance.now()) return;
       if (pool.activity === "stroke" && earnedPlay("stroke")) return;
       react(true);

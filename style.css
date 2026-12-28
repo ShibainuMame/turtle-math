@@ -3250,3 +3250,20 @@ body.still .delighted[data-gesture]>svg {animation:none!important}
 .litUp>svg {filter:drop-shadow(0 0 7px #ffe696)}
 .secretFx.bookBack {left:50%;top:auto;bottom:17%;animation:none;transform:translateX(-50%);z-index:3}
 .secretFx.bookBack button {pointer-events:auto;background:#fff9df}
+.lifeProp{position:absolute;display:block;pointer-events:none;line-height:1;z-index:1}
+.lifeProp svg{width:100%;height:auto;display:block}
+.lifeProp.carried{width:52%;left:-16%;top:45%}
+.lifeProp.dozing{left:66%;top:-14%;color:#354c86;text-shadow:0 1px 2px white;font-weight:bold;white-space:nowrap}
+.lifeProp.houseDoor{width:26%;left:37%;top:58%;transform-origin:left center}
+.riding .say,.hatching .detail-nestSeed{visibility:hidden}
+.lifeProp.eggShow{left:18.75%;top:2.5%;width:64%}
+.home .mounted > svg,.home .riding .turtle > svg{animation:none!important}
+.gathering .say{visibility:hidden}
+.home .friend.giving{z-index:2}
+.home .giving .carried{width:66%;left:-33%;top:20%}
+.lifeProp.groupWords {
+  left:50%;transform:translateX(-50%);z-index:2;
+  background:#fff;border-radius:1.5em;padding:.6em 1em;
+  box-shadow:0 3px 8px #29638726;white-space:nowrap;
+  font-size:clamp(13px,2vw,20px);
+}

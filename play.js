@@ -218,7 +218,10 @@ function earnedPlay(action) {
     save();
     meters();
   }
-  if (up) cheerLevel();
+  if (up) {
+    cheerLevel();
+    playCheerUntil = Date.now() + 120000;
+  }
   else if (recentStep.has(state)) {
     cheerStep(recentStep.get(state));
     return true;
@@ -279,7 +282,7 @@ function doTrick(mood) {
 }
 function activity(mode) {
   if (mode === "ball" && state.bond < 5) return;
-  home(mode === "ball" ? "ボールを おしてね" : "あたまや こうらを なでてね");
+  home(mode === "ball" ? "ボールを おしてね" : "あたまや こうらを なでてね", "", "", false, state, true);
   const p = pool;
   p.activity = mode;
   p.mode = "waiting";
