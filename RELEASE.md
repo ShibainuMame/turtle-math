@@ -1,4 +1,4 @@
-# Ver.0.6.1 公開と復旧
+# Ver.0.8 公開と復旧
 
 公開URL　https://shibainumame.github.io/turtle-math/
 GitHub Pages は main の / (root) を使用します。docs/index.html は別途生成する単体版です。
@@ -17,7 +17,8 @@ GitHub Pages は main の / (root) を使用します。docs/index.html は別�
 
 ## 切り戻す場合
 
-旧版のコードはタグ v0.6（82aac4c）から取得できます。復旧前に各端末でバックアップを保管します。Ver.0.6は追加項目 lessons を含むセーブをそのままでは読めません。切り戻すときは旧版の save.js の readGame で「const s = { ...model, ...data };」の直前に「if (data.version === 8 && Object.hasOwn(data, "lessons")) model.lessons = data.lessons;」を加え、単体版を再生成します。別プロフィールで記録の保持と再移行を確認してから配布します。旧版では追加の学習記録は非表示です。
+復元元は v0.6.1（78bfbab）。端末の設定からJSONを保存してください。旧版は追加商品や環境音設定を知らないため、更新後のデータに対して単純に旧版を再配信しないでください。旧版のみの利用なら v0.6.1 で作成したバックアップを別プロフィールで復元できます。更新後の記録がある場合は v0.8 の読み込み・商品定義を維持して問題のある処理だけを戻し、移行と再保存をテストしてから再配信してください。
+
 
 ## 4　Amazon Fire タブレットで開く
 
@@ -41,8 +42,17 @@ node tests/meals.cjs
 node tests/wonders.cjs
 node tests/lessons.cjs
 node tests/tank.cjs
+node tests/music.cjs
+node tests/secrets.cjs
 python3 tools/standalone.py --pages
 python3 tools/standalone.py --pages --check
 ```
 
 docs/index.html が単体版と同じ内容です。自動生成されたHTMLを直接修正せず、元のファイルを変更して再生成してください。
+
+## Ver.0.8 公開確認
+
+- 公開元の v0.6.1 と同じ350音声を同じ形で掲載。公式モデルの TERMS.txt の春歌ナナの項目でクレジットによる利用許諾を再確認。個別サイトは引き続き403で詳細の再確認はできていません。新規の音楽、環境音、仲間の声はアプリ内で合成しています。
+- 旧版で作成したテストデータをルート版で読み込み、環境音30％の追加以外は全項目が一致。旧商品94件のIDをすべて維持。図鑑の追加記録も再読込を確認。
+- 自動テスト11本と単体版照合を通過。Chromiumで発見済み48件を開始・中止し、ショップ、学習、ごはん、もちものへの切り替え、参加者の削除、自然終了を確認。
+- 1024×600、CPUを4倍低速化した8匹集合を5回実行。各3.8秒で215～228回の描画コールバック。終了後は毎回アニメーション66、リスナー21、一時演出要素0。別途、仮想時計で13分12秒のホーム滞在を模擬。実機の連続運転・電池・音質は未検証。
