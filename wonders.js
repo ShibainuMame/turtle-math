@@ -54,7 +54,7 @@ function wonderCandidates(bg, rank) {
   );
 }
 function drawWonder(bg, random = Math.random) {
-  if (random() >= 0.1) return null;
+  if (random() >= 0.15) return null;
   const r = random(),
     choices = wonderCandidates(bg, r < 0.65 ? 0 : r < 0.95 ? 1 : 2);
   return choices[Math.floor(random() * choices.length)];

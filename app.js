@@ -445,10 +445,7 @@ document.onclick = (e) => {
     rehearse: () => begin(true),
     key: () => enter(v),
     next: () => enter("OK"),
-    hint: () => {
-      game.help = true;
-      renderQuestion(route === 1 && game.q.a <= 10 ? "いっしょに かぞえよう！" : hint());
-    },
+    hint: showHint,
     field: () => {
       if (!game.done) {
         game.active = +v;

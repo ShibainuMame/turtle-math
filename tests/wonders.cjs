@@ -46,7 +46,7 @@ for(let i=0;i<100000;i++){
  const e=drawWonder("",random);if(e)hits[e.rank]++;
 }
 const n=hits.reduce((a,b)=>a+b);
-assert(Math.abs(n-10000)<400);
+assert(Math.abs(n-15000)<400);
 hits.forEach((h,i)=>assert(Math.abs(h/n-[.65,.30,.05][i])<.02));
 for(const w of wonders){
  const bag=Array.from({length:6},()=>wonderLine(w));
@@ -104,10 +104,10 @@ wonderVisit(true);assert(pending.ms>14999&&pending.ms<=15000);
 stopWonder();
 assert.equal(claim,previous);
 now+=1800000;
-sample.push(.099,.3,0,.99999);
+sample.push(.14999,.3,0,.99999);
 wonderVisit();assert(pending.ms>29999&&pending.ms<=30000);
 stopWonder();
-sample.push(.10);
+sample.push(.15);
 wonderVisit(true);assert(!pending);
 assert(!sample.length);
 console.log("OK lesson eligibility, misses, independent clock, speech delay, cancellation and single timer");

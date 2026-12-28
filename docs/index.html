@@ -7197,13 +7197,15 @@ function begin(rehearsal = false) {
         data.puzzles[route].open,
       );
   if (list.length !== 10) return;
-  game = { list, index: 0, ...newScore(), rehearsal, results: [] };
+  const hintsLeft = trackData().badges[level].stars >= gate.stars ? 3 : null;
+  game = { list, index: 0, ...newScore(), rehearsal, hintsLeft, results: [] };
   question();
   effect("startQuiz");
 }
 let pictures = false;
 function fishHint() {
-  const { q, miss, help, done } = game;
+  const { q, help, done } = game;
+  const miss = game.miss && game.hintsLeft == null;
   if (q.hole || route !== 1 || q.a > 10 || !(level === 1 || pictures || miss || help)) return "";
   const n = answer(q);
   return `<div class="pond"><div>${q.a}ひきの うち ${q.b}ひき おでかけ</div><div class="shoal">${repeat(q.a, (i) => `<span class="${i >= n ? "gone" : ""}">${svg(fish("gold"))}${i < n && (miss || help || done) ? "<b>" + (i + 1) + "</b>" : ""}</span>`)}</div>${done ? n + "ひき だね！" : miss || help ? (n === 0 ? "みんな おでかけ。のこりは 0ひき！" : "いろの ついた おさかなを かぞえよう") : "のこりは なんびき？"}</div>`;
@@ -7279,9 +7281,24 @@ function renderQuestion(message, bonus = 0) {
  <div class="coach">${turtle(mood, state.wear)}<div role="status">${message}</div></div>
  ${bonus ? `<div class="combo-win">コンボ！ ${token(route)} +${bonus}</div>` : ""}
  ${fishHint()}${learningAid(game)}${cols.length ? verticalSum() : flatEquation(game)}
- ${done ? "" : (prompt || (cols.length && fields.every((f) => f.value == null) ? "みぎから かこう" : "")) + btn("hint", "ヒント")}
+ ${done ? "" : (prompt || (cols.length && fields.every((f) => f.value == null) ? "みぎから かこう" : "")) + hintButton(game)}
  </div><div class="pad">${done ? btn("next", index === 9 ? "けっかを みる" : "つぎへ", "primary wide") : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "消", "0", "OK"].map((k) => btn("key:" + k, k === "消" ? "けす" : k === "OK" ? "けってい" : k, k === "OK" ? "primary" : "")).join("")}</div></div>`,
   );
+}
+function hintButton({ hintsLeft, help }) {
+  if (hintsLeft == null) return btn("hint", "ヒント");
+  if (help) return btn("hint", "もういちど みる");
+  if (!hintsLeft) return '<button disabled>ヒント おしまい</button>';
+  return btn("hint", "ヒント あと" + hintsLeft + "かい");
+}
+function showHint() {
+  if (page !== "quiz" || game.done) return;
+  if (!game.help && game.hintsLeft != null) {
+    if (game.hintsLeft <= 0) return;
+    game.hintsLeft--;
+  }
+  game.help = true;
+  renderQuestion(route === 1 && game.q.a <= 10 ? "いっしょに かぞえよう！" : hint());
 }
 function hint() {
   const { q, cols, active, fields } = game;
@@ -7487,9 +7504,9 @@ function flatEquation({ q, input, fields, active, done }) {
   const result = q.hole ? answer(q) : rem ? part(0) : box;
   return `<div class="flat ${q.hole || rem ? "puzzle" : ""}">${q.hole === "a" ? box : q.a} ${q.op} ${q.hole === "b" ? box : q.b} = ${result}${rem ? '<div class="leftover">あまり ' + (q.hole ? rem : part(1)) + "</div>" : ""}</div>`;
 }
-function learningAid({ q, help, miss, done }) {
+function learningAid({ q, help, miss, done, hintsLeft }) {
   if (done) return "";
-  const show = help || miss;
+  const show = help || (miss && hintsLeft == null);
   if (q.hole)
     return show
       ? '<div class="pond">' + puzzleHint(q) + "？ は " + inverse(q) + " で わかるよ</div>"
@@ -9669,7 +9686,7 @@ function wonderCandidates(bg, rank) {
   );
 }
 function drawWonder(bg, random = Math.random) {
-  if (random() >= 0.1) return null;
+  if (random() >= 0.15) return null;
   const r = random(),
     choices = wonderCandidates(bg, r < 0.65 ? 0 : r < 0.95 ? 1 : 2);
   return choices[Math.floor(random() * choices.length)];
@@ -11651,10 +11668,7 @@ document.onclick = (e) => {
     rehearse: () => begin(true),
     key: () => enter(v),
     next: () => enter("OK"),
-    hint: () => {
-      game.help = true;
-      renderQuestion(route === 1 && game.q.a <= 10 ? "いっしょに かぞえよう！" : hint());
-    },
+    hint: showHint,
     field: () => {
       if (!game.done) {
         game.active = +v;
