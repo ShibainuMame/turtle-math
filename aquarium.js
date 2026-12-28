@@ -77,7 +77,9 @@ function motif(id) {
         ) +
         paint("M3 26L40 5L77 26Z", cream) +
         box(4, 66, 72, 8, "#9ebbc8", "#537d8f", 2) +
-        oval(40, 18, 4, 4, "#36b3c4")
+        seam("M13 34V61M30 34V61M47 34V61M64 34V61M9 69H71", "#e6fff8", 2) +
+        path("M15 23L40 10L65 23Z", "#67bbb9") +
+        circle(40, 18, 5, "#ffcf70")
       );
   }
 }
@@ -168,15 +170,25 @@ function extraArt(id) {
           paint("M34 10L8 39L23 35L34 40Z", cream) +
           paint("M45 14Q68 21 70 38L45 32Z", "#ffa88d") +
           paint("M4 42H76L58 68H22Z", "#b17a55") +
-          repeat(3, (i) => circle(24 + i * 16, 53, 5, gold)),
+          path("M16 59H62L58 66H23", "#774643") +
+          seam("M8 44H72M23 63H58", "#ffd795", 2) +
+          seam("M13 40L39 10L68 39", "#754943", 1.45) +
+          path("M40 4L59 8L40 13Z", "#ff646e") +
+          repeat(
+            3,
+            (i) => circle(24 + i * 16, 53, 5, gold) + oval(24 + i * 16, 53, 2.6, 2.6, "#3d7396"),
+          ),
       );
     case "clown":
       return fish("gold") + path("M31 27Q23 41 31 56M53 34Q50 41 54 49", "none", cream, 6);
     case "tropic":
       return (
-        paint("M7 40Q21 20 44 6L54 36L73 22V60L54 46L42 72Q12 55 7 40", gold) +
+        movingArt("fish", paint("M48 40L73 22V60Z", gold)) +
+        paint("M7 40Q21 20 44 6L56 40L42 72Q12 55 7 40", gold) +
         path("M33 23V56M45 28V51", "none", "#4b8ec6", 7) +
-        circle(21, 40, 3, ink)
+        circle(21, 40, 3, ink) +
+        oval(20, 39, 1.4, 1.4, white) +
+        oval(24, 47, 4, 2, pink)
       );
     case "jelly":
       return (
@@ -204,6 +216,9 @@ function extraArt(id) {
           gold,
         ) +
         circle(35, 22, 3, ink) +
+        oval(34, 21, 1.35, 1.35, white) +
+        oval(41, 29, 5, 2.5, pink) +
+        path("M13 30H18", "none", ink, 1.6) +
         path("M45 39L54 34M49 47L57 44", "none", "#ed8e44", 4)
       );
     default:

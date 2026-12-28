@@ -3157,3 +3157,49 @@ body.choosing {
 .nature summary { padding: 14px; cursor: pointer; }
 .nature div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .nature button { min-height: 48px; font-size: 1rem; }
+
+/* Internal motion uses the original 80-unit drawing, separate from lane transforms. */
+.detail-stream path {stroke-dasharray:6 8;animation:rill 1.2s linear infinite}
+@keyframes rill {to{stroke-dashoffset:-14}}
+.detail-bough,.detail-ears,.detail-wing,.detail-tail,.detail-step {
+  transform-origin:40px 47px;
+  animation:artSway 3.7s ease-in-out infinite alternate;
+  --tilt:2deg;
+}
+.detail-ears {transform-origin:39px 28px; --tilt:8deg; animation-duration:1.055s}
+.detail-wing {--tilt:24deg; animation-duration:.36s}
+.detail-tail {--tilt:11deg; animation-duration:1.23s}
+.detail-step {transform-origin:52px 56px; --tilt:16deg;animation-duration:.72s}
+@keyframes artSway {
+  from {transform: rotate(calc(-1 * var(--tilt)))}
+  to {transform: rotate(var(--tilt))}
+}
+.detail-spray {animation:sprayFloat 1.4s ease-in-out infinite alternate}
+@keyframes sprayFloat {to{transform:translateY(-4px);opacity:.36}}
+.detail-fish {transform-origin:54px 42px;animation:tailBeat .55s ease-in-out infinite alternate}
+@keyframes tailBeat {to {transform:scaleX(.64) skewY(9deg)}}
+.home .friend[data-piece]:is(.bunny,.frog):not(.delighted)>svg,
+.sample:is(.bunny,.frog):not(.delighted) svg {animation:softLeap 2.1s ease-in-out infinite}
+@keyframes softLeap {
+  0%,65%,100% {transform:translateY(0)}
+  72%,96% {transform:translateY(2%) scaleY(.95)}
+  84% {transform:translateY(-8%) rotate(-4deg)}
+}
+.home .friend[data-piece].dolphin:not(.delighted)>svg,.sample.dolphin:not(.delighted) svg {animation:porpoise 3.4s ease-in-out infinite}
+@keyframes porpoise {
+  0%,100% {transform:translateY(5%)}
+  25% {transform:rotate(9deg)}
+  50% {transform:translateY(-6%)}
+  75% {transform:rotate(-8deg)}
+}
+.showcase .compare {
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  min-height: min(20vh,140px);
+  align-items:center;
+}
+.showcase .compare .backdrop {z-index:-1}
+.showcase .compare:has(>svg:only-of-type):not(:has(>span)) > svg {width:74%}
+.showcase .compare > svg {animation:finFloat 2s ease-in-out infinite alternate}
+.showcase .compare span {display:block}

@@ -69,7 +69,7 @@ function turtle(mood = "", wear = "", shell = state.friendship.shell) {
  ${path("M102 161Q202 190 279 157Q298 156 288 174Q265 216 183 216Q117 214 102 161", cream, ink, 5)}
  ${path("M196 193L194 210M235 189L240 205M264 180L270 191", "none", "#e4bc7b", 4)}
  ${path("M156 158Q228 180 280 151Q297 148 292 164Q265 188 160 180", "#8ccf85", ink, 4)}
- ${dresses.includes(wear) ? stamp(wear, 145, 129, 1.26) : wear === "wizard" ? group("translate(165 100) scale(1.65)", cape()) : ""}
+ <g class="outfit">${shellWear(wear)}</g>
  <g class="fin">${skin("M156 176C135 196 128 253 174 234Q205 219 197 186")}${oval(162, 218, 6, 5, "#73ccb0") + oval(177, 211, 4, 4, "#73ccb0")}</g>
  </g><g class="head">${skin("M22 131C22 79 60 49 109 49C169 49 205 86 205 135C205 181 159 193 111 193C61 193 22 180 22 131Z")}
  ${path("M34 145Q55 181 118 181Q179 181 199 142Q192 191 110 190Q41 186 34 145", "#87d9b8")}
@@ -96,7 +96,12 @@ function plant(color = "#329977", light = "#85dc82") {
 }
 function coral(c = "#ff8985") {
   const d = "M40 77Q47 57 34 39T35 7M39 52Q9 51 11 24M37 39Q61 37 59 16M44 64Q73 58 70 40M17 44L21 32";
-  return path(d, "none", "#ce6478", 12) + path(d, "none", c, 9);
+  return group(
+    "translate(2 2) scale(.94)",
+    path(d, "none", "#ac5673", 13) +
+      path(d, "none", c, 9) +
+      seam("M31 14Q27 26 34 35M14 29Q14 39 25 44M51 30L56 22M53 57L64 49", "#ffd2ad", 2.6),
+  );
 }
 function reef() {
   return svg(
@@ -202,4 +207,111 @@ function token(r) {
         9,
       ),
   );
+}
+
+// Keep paint servers local to each drawing, including repeated shop previews.
+function shaded(light, dark, draw) {
+  const id = "wash" + ++hexSerial;
+  return (
+    '<defs><linearGradient id="' +
+    id +
+    '" x2="20%" y2="100%"><stop stop-color="' +
+    light +
+    '"/><stop offset="1" stop-color="' +
+    dark +
+    '"/></linearGradient></defs>' +
+    draw("url(#" + id + ")")
+  );
+}
+const movingArt = (key, body) => '<g class="detail-' + key + '">' + body + "</g>";
+const seam = (d, c = ink, w = 1.8) => path(d, "none", c, w);
+function shellWear(id) {
+  const hem = (d, c) => path(d, c, ink, 4);
+  if (id === "princess" || id === "snow") {
+    const ice = id === "snow",
+      trim = ice ? "#467fc6" : "#c25586",
+      ribbon = ice ? "#62c7f6" : "#f977a6";
+    return shaded(
+      ice ? "#ecffff" : "#fff2e2",
+      ribbon,
+      (cloth) =>
+        hem(
+          "M168 132Q228 166 272 130Q282 156 307 178Q304 194 286 189Q279 209 257 199Q241 218 224 205Q209 218 188 204L166 179Z",
+          white,
+        ) +
+        hem(
+          "M170 128Q224 153 271 126Q284 153 304 169Q300 184 282 180Q276 198 255 189Q245 205 224 195Q206 207 181 190Z",
+          cloth,
+        ) +
+        seam("M225 151L223 189M243 149Q244 168 255 183M260 144Q266 165 281 175", trim, 3) +
+        hem("M170 123Q228 148 271 118L278 136Q234 167 170 141Z", ribbon) +
+        seam("M191 136Q233 153 272 129", cream, 3) +
+        (ice
+          ? group(
+              "translate(233 145)",
+              repeat(6, (i) =>
+                group("rotate(" + i * 60 + ")", seam("M0 0V-21M-5 -15L0 -10L5 -15", white, 4)),
+              ),
+            ) + shine(271, 162, 0.85)
+          : hem("M226 144Q196 113 197 147Q197 172 226 151Q259 172 256 139Q254 119 226 144", ribbon) +
+            seam("M211 143L222 148M240 143L233 148", cream, 3)) +
+        circle(227 + (ice ? 6 : 0), 146, 8, "#ffda79") +
+        oval(225 + (ice ? 6 : 0), 143, 3, 2, white),
+    );
+  }
+  if (id === "wizard")
+    return shaded(
+      "#b89bff",
+      "#6043ae",
+      (cloth) =>
+        hem("M163 93Q248 122 275 145Q303 154 313 177Q280 172 277 200Q223 212 169 161Z", cloth) +
+        seam("M183 151Q227 194 271 191Q276 171 300 170", "#ffe28a", 5) +
+        seam("M201 124Q235 149 271 153", "#d6c3ff", 5) +
+        stamp("star", 209, 125, 0.68) +
+        shine(266, 169, 0.72) +
+        shine(209, 129, 0.78),
+    );
+  if (id === "foliage")
+    return (
+      repeat(3, (i) =>
+        group(
+          "rotate(" + (-21 + 21 * i) + " 187 132)",
+          hem("M178 121Q245 109 294 159Q224 189 178 121", "#" + ["a8df64", "4ac493", "89d960"][i]) +
+            seam("M194 133L275 155M239 146L251 138", "#e6ff9b", 4),
+        ),
+      ) + circle(209, 139, 11, "#ffda65")
+    );
+  if (id === "mermaid")
+    return shaded(
+      "#9affe5",
+      "#4499cc",
+      (c) =>
+        hem(
+          "M174 135Q233 164 274 125Q279 143 296 152Q315 115 316 151L307 164Q325 199 286 181Q234 212 179 183Z",
+          c,
+        ) +
+        repeat(3, (i) =>
+          group(
+            "translate(" + (195 + i * 27) + " " + (157 - i * 3) + ")",
+            seam("M0 0Q11 24 27 0", cream, 4),
+          ),
+        ) +
+        stamp("shell", 192, 124, 0.57),
+    );
+  if (id === "rex")
+    return (
+      hem("M166 94L190 54L210 75L233 53L244 82L272 75L271 107L300 113L282 143Z", "#ffa26b") +
+      hem("M162 88Q245 43 284 152Q234 175 164 152Z", "#9dda71") +
+      oval(227, 104, 11, 8, "#579d62") +
+      oval(252, 130, 8, 6, "#579d62")
+    );
+  if (id === "suit")
+    return (
+      hem("M171 99Q239 45 284 145L298 169Q253 197 166 181Z", "#e3f2ff") +
+      hem("M197 110Q233 82 266 126L278 152L192 161Z", "#556899") +
+      seam("M202 174L275 164", "#88abce", 6) +
+      circle(228, 135, 12, "#77efff") +
+      circle(258, 143, 6, "#ffa978")
+    );
+  return "";
 }

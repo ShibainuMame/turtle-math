@@ -3166,6 +3166,52 @@ body.choosing {
 .nature summary { padding: 14px; cursor: pointer; }
 .nature div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .nature button { min-height: 48px; font-size: 1rem; }
+
+/* Internal motion uses the original 80-unit drawing, separate from lane transforms. */
+.detail-stream path {stroke-dasharray:6 8;animation:rill 1.2s linear infinite}
+@keyframes rill {to{stroke-dashoffset:-14}}
+.detail-bough,.detail-ears,.detail-wing,.detail-tail,.detail-step {
+  transform-origin:40px 47px;
+  animation:artSway 3.7s ease-in-out infinite alternate;
+  --tilt:2deg;
+}
+.detail-ears {transform-origin:39px 28px; --tilt:8deg; animation-duration:1.055s}
+.detail-wing {--tilt:24deg; animation-duration:.36s}
+.detail-tail {--tilt:11deg; animation-duration:1.23s}
+.detail-step {transform-origin:52px 56px; --tilt:16deg;animation-duration:.72s}
+@keyframes artSway {
+  from {transform: rotate(calc(-1 * var(--tilt)))}
+  to {transform: rotate(var(--tilt))}
+}
+.detail-spray {animation:sprayFloat 1.4s ease-in-out infinite alternate}
+@keyframes sprayFloat {to{transform:translateY(-4px);opacity:.36}}
+.detail-fish {transform-origin:54px 42px;animation:tailBeat .55s ease-in-out infinite alternate}
+@keyframes tailBeat {to {transform:scaleX(.64) skewY(9deg)}}
+.home .friend[data-piece]:is(.bunny,.frog):not(.delighted)>svg,
+.sample:is(.bunny,.frog):not(.delighted) svg {animation:softLeap 2.1s ease-in-out infinite}
+@keyframes softLeap {
+  0%,65%,100% {transform:translateY(0)}
+  72%,96% {transform:translateY(2%) scaleY(.95)}
+  84% {transform:translateY(-8%) rotate(-4deg)}
+}
+.home .friend[data-piece].dolphin:not(.delighted)>svg,.sample.dolphin:not(.delighted) svg {animation:porpoise 3.4s ease-in-out infinite}
+@keyframes porpoise {
+  0%,100% {transform:translateY(5%)}
+  25% {transform:rotate(9deg)}
+  50% {transform:translateY(-6%)}
+  75% {transform:rotate(-8deg)}
+}
+.showcase .compare {
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  min-height: min(20vh,140px);
+  align-items:center;
+}
+.showcase .compare .backdrop {z-index:-1}
+.showcase .compare:has(>svg:only-of-type):not(:has(>span)) > svg {width:74%}
+.showcase .compare > svg {animation:finFloat 2s ease-in-out infinite alternate}
+.showcase .compare span {display:block}
 </style>
   <body>
     <div id="sea"></div>
@@ -3243,7 +3289,7 @@ function turtle(mood = "", wear = "", shell = state.friendship.shell) {
  ${path("M102 161Q202 190 279 157Q298 156 288 174Q265 216 183 216Q117 214 102 161", cream, ink, 5)}
  ${path("M196 193L194 210M235 189L240 205M264 180L270 191", "none", "#e4bc7b", 4)}
  ${path("M156 158Q228 180 280 151Q297 148 292 164Q265 188 160 180", "#8ccf85", ink, 4)}
- ${dresses.includes(wear) ? stamp(wear, 145, 129, 1.26) : wear === "wizard" ? group("translate(165 100) scale(1.65)", cape()) : ""}
+ <g class="outfit">${shellWear(wear)}</g>
  <g class="fin">${skin("M156 176C135 196 128 253 174 234Q205 219 197 186")}${oval(162, 218, 6, 5, "#73ccb0") + oval(177, 211, 4, 4, "#73ccb0")}</g>
  </g><g class="head">${skin("M22 131C22 79 60 49 109 49C169 49 205 86 205 135C205 181 159 193 111 193C61 193 22 180 22 131Z")}
  ${path("M34 145Q55 181 118 181Q179 181 199 142Q192 191 110 190Q41 186 34 145", "#87d9b8")}
@@ -3270,7 +3316,12 @@ function plant(color = "#329977", light = "#85dc82") {
 }
 function coral(c = "#ff8985") {
   const d = "M40 77Q47 57 34 39T35 7M39 52Q9 51 11 24M37 39Q61 37 59 16M44 64Q73 58 70 40M17 44L21 32";
-  return path(d, "none", "#ce6478", 12) + path(d, "none", c, 9);
+  return group(
+    "translate(2 2) scale(.94)",
+    path(d, "none", "#ac5673", 13) +
+      path(d, "none", c, 9) +
+      seam("M31 14Q27 26 34 35M14 29Q14 39 25 44M51 30L56 22M53 57L64 49", "#ffd2ad", 2.6),
+  );
 }
 function reef() {
   return svg(
@@ -3376,6 +3427,113 @@ function token(r) {
         9,
       ),
   );
+}
+
+// Keep paint servers local to each drawing, including repeated shop previews.
+function shaded(light, dark, draw) {
+  const id = "wash" + ++hexSerial;
+  return (
+    '<defs><linearGradient id="' +
+    id +
+    '" x2="20%" y2="100%"><stop stop-color="' +
+    light +
+    '"/><stop offset="1" stop-color="' +
+    dark +
+    '"/></linearGradient></defs>' +
+    draw("url(#" + id + ")")
+  );
+}
+const movingArt = (key, body) => '<g class="detail-' + key + '">' + body + "</g>";
+const seam = (d, c = ink, w = 1.8) => path(d, "none", c, w);
+function shellWear(id) {
+  const hem = (d, c) => path(d, c, ink, 4);
+  if (id === "princess" || id === "snow") {
+    const ice = id === "snow",
+      trim = ice ? "#467fc6" : "#c25586",
+      ribbon = ice ? "#62c7f6" : "#f977a6";
+    return shaded(
+      ice ? "#ecffff" : "#fff2e2",
+      ribbon,
+      (cloth) =>
+        hem(
+          "M168 132Q228 166 272 130Q282 156 307 178Q304 194 286 189Q279 209 257 199Q241 218 224 205Q209 218 188 204L166 179Z",
+          white,
+        ) +
+        hem(
+          "M170 128Q224 153 271 126Q284 153 304 169Q300 184 282 180Q276 198 255 189Q245 205 224 195Q206 207 181 190Z",
+          cloth,
+        ) +
+        seam("M225 151L223 189M243 149Q244 168 255 183M260 144Q266 165 281 175", trim, 3) +
+        hem("M170 123Q228 148 271 118L278 136Q234 167 170 141Z", ribbon) +
+        seam("M191 136Q233 153 272 129", cream, 3) +
+        (ice
+          ? group(
+              "translate(233 145)",
+              repeat(6, (i) =>
+                group("rotate(" + i * 60 + ")", seam("M0 0V-21M-5 -15L0 -10L5 -15", white, 4)),
+              ),
+            ) + shine(271, 162, 0.85)
+          : hem("M226 144Q196 113 197 147Q197 172 226 151Q259 172 256 139Q254 119 226 144", ribbon) +
+            seam("M211 143L222 148M240 143L233 148", cream, 3)) +
+        circle(227 + (ice ? 6 : 0), 146, 8, "#ffda79") +
+        oval(225 + (ice ? 6 : 0), 143, 3, 2, white),
+    );
+  }
+  if (id === "wizard")
+    return shaded(
+      "#b89bff",
+      "#6043ae",
+      (cloth) =>
+        hem("M163 93Q248 122 275 145Q303 154 313 177Q280 172 277 200Q223 212 169 161Z", cloth) +
+        seam("M183 151Q227 194 271 191Q276 171 300 170", "#ffe28a", 5) +
+        seam("M201 124Q235 149 271 153", "#d6c3ff", 5) +
+        stamp("star", 209, 125, 0.68) +
+        shine(266, 169, 0.72) +
+        shine(209, 129, 0.78),
+    );
+  if (id === "foliage")
+    return (
+      repeat(3, (i) =>
+        group(
+          "rotate(" + (-21 + 21 * i) + " 187 132)",
+          hem("M178 121Q245 109 294 159Q224 189 178 121", "#" + ["a8df64", "4ac493", "89d960"][i]) +
+            seam("M194 133L275 155M239 146L251 138", "#e6ff9b", 4),
+        ),
+      ) + circle(209, 139, 11, "#ffda65")
+    );
+  if (id === "mermaid")
+    return shaded(
+      "#9affe5",
+      "#4499cc",
+      (c) =>
+        hem(
+          "M174 135Q233 164 274 125Q279 143 296 152Q315 115 316 151L307 164Q325 199 286 181Q234 212 179 183Z",
+          c,
+        ) +
+        repeat(3, (i) =>
+          group(
+            "translate(" + (195 + i * 27) + " " + (157 - i * 3) + ")",
+            seam("M0 0Q11 24 27 0", cream, 4),
+          ),
+        ) +
+        stamp("shell", 192, 124, 0.57),
+    );
+  if (id === "rex")
+    return (
+      hem("M166 94L190 54L210 75L233 53L244 82L272 75L271 107L300 113L282 143Z", "#ffa26b") +
+      hem("M162 88Q245 43 284 152Q234 175 164 152Z", "#9dda71") +
+      oval(227, 104, 11, 8, "#579d62") +
+      oval(252, 130, 8, 6, "#579d62")
+    );
+  if (id === "suit")
+    return (
+      hem("M171 99Q239 45 284 145L298 169Q253 197 166 181Z", "#e3f2ff") +
+      hem("M197 110Q233 82 266 126L278 152L192 161Z", "#556899") +
+      seam("M202 174L275 164", "#88abce", 6) +
+      circle(228, 135, 12, "#77efff") +
+      circle(258, 143, 6, "#ffa978")
+    );
+  return "";
 }
 </script>
     <script>const levels = [
@@ -5577,9 +5735,15 @@ if (typeof document !== "undefined") {
 function fish(id) {
   const c = ["#ff9759", "#8ab2ff", "#ffe79e", "#b999ee"][ids(3).indexOf(id)];
   return (
-    paint("M54 41Q79 15 74 37Q71 41 75 52Q76 65 54 47Z", c) +
+    movingArt(
+      "fish",
+      paint("M54 41Q79 15 74 37Q71 41 75 52Q76 65 54 47Z", c) +
+        seam("M61 42L70 36M61 45L70 49", cream, 1.6),
+    ) +
     paint("M24 30Q42 2 52 32Z", pink) +
     oval(33, 42, 28, 18, c, 'stroke="#275e58" stroke-width="3"') +
+    path("M10 48Q32 60 57 45Q36 70 10 48", "#fff3bd88") +
+    seam("M30 29L37 28", cream, 2.6) +
     oval(20, 40, 4, 5, "#243d48") +
     oval(19, 38, 1.7, 1.7, white) +
     oval(19, 49, 4, 2, pink) +
@@ -5722,19 +5886,43 @@ function itemArt(id) {
         repeat(3, (i) =>
           group(
             "translate(" + i * 23 + " " + (i === 1 ? 0 : 10) + ")",
-            box(7, 22, 20, 39, "#d8bafa") + paint("M3 24L17 3L30 24Z", red),
+            box(7, 22, 20, 39, "#d8bafa") +
+              path("M21 25H26V58H21", "#59468244") +
+              paint("M3 24L17 3L30 24Z", red) +
+              path("M17 8L27 22H21", "#91355066") +
+              seam("M13 18L16 12", cream, 2) +
+              box(14, 32, 6, 11, cream, ink, 3) +
+              seam("M8 27H25", "#fff0b6", 2.8),
           ),
         ) +
-        box(32, 51, 16, 21, "#8b646c")
+        box(30, 49, 20, 24, "#98556a", ink, 9) +
+        seam("M40 52V71", "#643959", 1.6) +
+        oval(36, 63, 1.6, 1.6, gold) +
+        seam("M12 66H25M55 66H68", "#deb488", 2.5)
       );
     case "chest":
-      return box(8, 17, 64, 52, "#bb7956") + box(7, 36, 66, 9, gold) + box(32, 32, 16, 22, gold);
+      return shaded(
+        "#edaa60",
+        "#964a44",
+        (c) =>
+          box(8, 17, 64, 52, c, ink, 11) +
+          seam("M12 54H68M13 61H67", "#7c3e3c", 2) +
+          seam("M19 21V65M61 21V65", gold, 6) +
+          box(7, 36, 66, 8, gold) +
+          box(32, 32, 16, 22, gold) +
+          circle(40, 41, 2, ink) +
+          seam("M40 43V47", ink, 3) +
+          shine(61, 20, 0.9),
+      );
     case "sky":
       return box(4, 10, 72, 60, "#ffc6bb") + oval(40, 38, 16, 16, cream) + box(4, 45, 72, 25, "#9695e5");
     case "shrimp":
       return (
         paint("M14 24Q66 2 68 46Q68 63 50 60L36 71L39 49Q64 42 31 45Q9 45 14 24", pink) +
         oval(25, 30, 4, 4, ink) +
+        oval(24, 29, 1.6, 1.6, white) +
+        oval(28, 38, 4, 2, "#fc798c") +
+        seam("M42 22L37 28M54 26L49 33", cream, 3) +
         path("M15 28L4 14M15 28L4 23M45 21L41 39", "none", ink)
       );
     default:
@@ -5814,7 +6002,7 @@ function store(bag = false, message = "") {
             if (limited[id] !== undefined || costs.some((n, i) => n > state[routes[i].wallet]))
               body += links;
           }
-          return `<article><button class="sample kind${lookup(id).cat} ${id}" data-do="preview:${id}" aria-label="${name}を みる">${svg(itemArt(id))}</button>${name}${sizeTag(lookup(id))}${body}</article>`;
+          return `<article><button class="sample kind${lookup(id).cat} ${id}" data-do="preview:${id}" aria-label="${name}を みる">${dresses.includes(id) || id === "wizard" || id === "suit" ? turtle("", id) : svg(itemArt(id))}</button>${name}${sizeTag(lookup(id))}${body}</article>`;
         })
         .join("") +
       "</div></div>" +
@@ -5902,7 +6090,19 @@ function previewItem(id) {
       : prices(item, pay)
           .map((n, i) => (n ? token(i) + n : ""))
           .join(" ");
-  dialog.innerHTML = `<h2>${item.name}</h2><div class="sample kind${item.cat} ${id}">${pic}</div>${item.cost ? `${sizeTag(item)}<div class="compare">${turtle("happy", state.wear)}<span style="width:${item.scale * 11}%">${pic}</span></div>${tankGauges(item.cat)}` : ""}<p class="cost">${label}</p><button>とじる</button>`;
+  const bg = item.cat === 4 ? id : state.tank.find((k) => lookup(k).cat === 4);
+  const sky = bg
+    ? "linear-gradient(" + seaColors[bg].join(",") + ")"
+    : "linear-gradient(#cff6ff,#82deeb)";
+  const display =
+    item.cat === 4 ? "" : item.cost ? `<span style="width:${item.scale * 11}%">${svg(itemArt(id))}</span>` : "";
+  const scene =
+    item.cat === 0
+      ? ""
+      : `<div class="compare" style="background:${sky}">${backdrop(bg)}${item.cost || item.cat === 4 ? turtle("happy", state.wear) : pic}${display}</div>`;
+  const image =
+    item.cat === 1 || item.cat === 5 ? "" : `<div class="sample kind${item.cat} ${id}">${pic}</div>`;
+  dialog.innerHTML = `<h2>${item.name}</h2>${image}${item.cost ? sizeTag(item) : ""}${scene}${item.cost ? tankGauges(item.cat) : ""}<p class="cost">${label}</p><button>とじる</button>`;
   document.body.append(dialog);
   if (item.cat === 3) dialog.querySelector(".sample").onclick = (e) => greetFriend(e.currentTarget);
   dialog.addEventListener("close", () => dialog.remove());
@@ -7197,7 +7397,7 @@ function collectionArt(id) {
     path("M36 46Q40 51 44 46", "none", ink, 2);
   const head = (c) => circle(40, 41, 24, c) + face;
   const crest = paint("M18 31L13 10L32 20L40 3L48 20L67 10L62 31", yellow);
-  const wing = paint("M45 45Q49 11 77 14L69 29L76 37L59 41L58 53Z", lav);
+
   const flower = (x, y) => stamp("flower", x, y, 0.36);
   switch (id) {
     case "bouquet":
@@ -7209,14 +7409,10 @@ function collectionArt(id) {
         stamp("ribbon", 21, 32, 0.48)
       );
     case "bunny":
-      return (
-        oval(27, 21, 9, 20, white, 'stroke="#275e58" stroke-width="3"') +
-        oval(54, 21, 9, 20, white, 'stroke="#275e58" stroke-width="3"') +
-        oval(27, 18, 4, 13, pink) +
-        oval(54, 18, 4, 13, pink) +
-        group("translate(0 8)", head(white)) +
-        flower(49, 13)
-      );
+    case "frog":
+    case "baby":
+    case "bird":
+      return companion(id);
     case "penguin":
       return (
         paint("M18 38Q0 40 5 59L29 52M62 38Q80 40 75 59L51 52", "#597db5") +
@@ -7226,46 +7422,20 @@ function collectionArt(id) {
         oval(51, 31, 4, 4, ink) +
         paint("M31 39L40 34L49 39L40 44Z", yellow)
       );
-    case "frog":
-      return (
-        circle(23, 26, 14, lime) +
-        circle(57, 26, 14, lime) +
-        oval(40, 46, 32, 21, lime, 'stroke="#275e58" stroke-width="3"') +
-        oval(23, 24, 5, 6, ink) +
-        oval(57, 24, 5, 6, ink) +
-        path("M21 43Q40 59 59 43", "none", ink) +
-        oval(16, 42, 5, 3, pink) +
-        oval(64, 42, 5, 3, pink)
-      );
-    case "baby":
+
     case "dragon":
-    case "legend": {
-      const color = id === "baby" ? lime : id === "dragon" ? lav : yellow;
-      return (
-        paint("M25 49L47 29L56 22L59 34L70 28L66 44L77 39Q74 72 26 68Z", color) +
-        (id === "baby" ? oval(55, 52, 6, 5, cream) : wing) +
-        (id === "legend" ? crest : paint("M12 25L21 8L30 22L43 7L50 26", berry)) +
-        group("translate(-5 6) scale(.86)", head(color)) +
-        oval(28, 55, 16, 7, cream) +
-        oval(23, 54, 2, 2, ink) +
-        oval(33, 54, 2, 2, ink) +
-        (id === "legend" ? shine(64, 10, 0.75) + path("M7 52L1 64L12 60", berry) : "")
-      );
-    }
-    case "bird":
-      return (
-        paint("M49 40L77 24L71 46L77 55L50 52", berry) +
-        head(yellow) +
-        paint("M18 38L4 47L19 50", "#ff9045") +
-        paint("M49 46Q70 36 64 55Q52 64 49 46", cream) +
-        path("M30 18Q26 5 42 10", "none", ink)
-      );
+    case "legend":
+    case "unicorn":
+      return companion(id);
     case "chameleon":
       return (
         path("M63 47q11 15-4 17q-14 0-13-16q0-24 21-15Q81 40 70 62Q55 78 30 60", "none", "#51c887", 8) +
         paint("M9 44Q8 9 44 6L50 47Q43 72 9 54Z", lime) +
         circle(24, 34, 12, cream) +
         oval(22, 33, 6, 6, ink) +
+        oval(20, 31, 2, 2, white) +
+        oval(36, 44, 5, 3, pink) +
+        paint("M24 57Q17 69 29 67L34 58M39 57Q36 69 47 65L48 51", lime) +
         path("M9 49Q18 56 31 48", "none", ink)
       );
     case "cosmic":
@@ -7284,14 +7454,6 @@ function collectionArt(id) {
         head(mint) +
         oval(40, 31, 5, 6, "#7861b8")
       );
-    case "unicorn":
-      return (
-        paint("M10 32L9 10L32 23L40 2L50 24L72 13L65 41", pink) +
-        circle(59, 46, 17, lav) +
-        head(white) +
-        paint("M33 25L41 1L48 24Z", yellow) +
-        shine(13, 58, 0.6)
-      );
     case "moon":
       return motif("night") + stamp("star", 38, 18, 0.49);
     case "planet":
@@ -7306,21 +7468,8 @@ function collectionArt(id) {
     case "shrine":
       return motif("temple") + stamp("star", 19, -4, 0.52) + shine(10, 23, 0.6) + shine(69, 24, 0.6);
     case "tree":
-      return (
-        paint("M32 34L20 73H59L48 35", "#ba8952") +
-        circle(24, 34, 18, lime) +
-        circle(55, 35, 19, lime) +
-        circle(40, 22, 20, "#55c586") +
-        oval(34, 31, 4, 5, berry) +
-        oval(56, 42, 4, 5, yellow)
-      );
     case "falls":
-      return (
-        paint("M3 67L10 12L63 9L78 68Z", "#83ab8c") +
-        paint("M25 12L19 69H60L52 12Z", aqua) +
-        path("M31 21L28 53M44 14L49 60", "none", white, 5) +
-        repeat(5, (i) => circle(14 + i * 13, 66, 9, "#bbf5fc"))
-      );
+      return forestPiece(id);
     case "egg":
       return (
         paint("M40 6C65 6 89 75 40 75C-9 75 15 6 40 6", cream) +
@@ -7332,7 +7481,11 @@ function collectionArt(id) {
     case "ruins":
       return (
         repeat(4, (i) => box(4 + i * 8, 59 - i * 14, 72 - i * 16, 15, "#d9b477")) +
-        box(33, 46, 14, 28, ink) +
+        seam("M21 32H60M13 46H66M7 60H73", "#ffebaf", 3) +
+        seam("M40 22V30M24 47V55M56 47V55M15 62V69", "#aa734e", 2) +
+        paint("M30 73V48L40 39L50 48V73", "#ad754f") +
+        box(34, 49, 12, 24, ink) +
+        circle(40, 27, 5, "#62dfd0") +
         stamp("plant", 45, 31, 0.6)
       );
     case "prism":
@@ -7417,6 +7570,203 @@ function landscape(id) {
       return arch() + stamp("star", 8, 3, 0.74) + shine(66, 13, 0.9);
   }
 }
+
+function companion(id) {
+  const line = "#365865",
+    p = (d, c) => path(d, c, line, 2.3);
+  const ball = (x, y, a, b, c) => oval(x, y, a, b, c, 'stroke="#365865" stroke-width="2.3"');
+  const eye = (x, y) => oval(x, y, 3.1, 4.1, "#253941") + oval(x - 1, y - 1.7, 1.24, 1.4, white);
+  const blush = (x, y) => oval(x, y, 4, 2.2, "#ff9e9e");
+  if (["dragon", "legend", "unicorn"].includes(id)) {
+    const pony = id === "unicorn",
+      royal = id === "legend";
+    const mane = royal ? "#fb8794" : "#ae8be7";
+    return shaded(
+      pony ? white : royal ? "#fff8b8" : "#ebd6ff",
+      pony ? "#ffddea" : royal ? "#ffb949" : "#ad8bea",
+      (c) =>
+        p("M50 53Q66 54 73 39Q81 63 54 64Z", pony ? mane : c) +
+        (pony
+          ? p("M36 24Q57 4 58 28Q73 30 62 48L40 45", mane) + seam("M53 27Q58 32 58 39", pink, 4)
+          : p("M38 46Q46 16 72 14L64 26L75 30L62 38L68 46L48 49Z", mane) +
+            seam("M44 43L61 27M46 43L61 36", cream, 1.7)) +
+        ball(41, 52, 20, 15, c) +
+        oval(39, 58, 13, 7, cream) +
+        [29, 49].map((x) => ball(x, 64, 6, 9, c) + seam("M" + (x - 3) + " 70h6", mane, 3)).join("") +
+        p("M10 35L9 13L23 21Q38 16 48 10L46 34", c) +
+        ball(28, 36, 22, 17, c) +
+        (pony
+          ? p("M20 21L25 4L32 21Z", "#ffdd75") + p("M12 27Q25 12 44 21Q45 32 34 26Q21 32 12 27", pink)
+          : royal
+            ? p("M14 23L10 9L22 15L28 4L34 15L46 8L42 23Z", "#ffca58") + circle(28, 16, 3, "#77ebe2")
+            : p("M10 25L12 10L22 20M33 20L44 9L44 26", pink)) +
+        eye(17, 34) +
+        eye(37, 34) +
+        blush(12, 41) +
+        blush(43, 41) +
+        oval(27, 45, 12, 7, cream) +
+        oval(23, 43, 1, 1, line) +
+        oval(31, 43, 1, 1, line) +
+        seam("M23 47Q27 51 31 47", line, 1.5) +
+        (royal || pony ? shine(63, 11, 0.8) : ""),
+    );
+  }
+  if (id === "bird")
+    return shaded(
+      "#fff096",
+      "#ffa444",
+      (c) =>
+        seam("M35 59V71L30 72M48 60V71L43 72", "#774e3c", 3) +
+        p("M51 42Q66 41 74 34Q79 50 63 55L71 57Q63 67 51 59", c) +
+        p("M16 36Q12 17 33 15Q27 4 42 13Q60 9 57 34Q71 60 48 66Q14 74 16 36", c) +
+        oval(34, 51, 16, 13, cream) +
+        p("M16 32L5 38L17 42Q23 39 16 32", "#ff9143") +
+        eye(27, 30) +
+        blush(30, 39) +
+        seam("M23 23L26 21", white, 2.6) +
+        movingArt(
+          "wing",
+          p("M40 47Q46 35 69 32Q71 40 62 44Q69 52 57 52Q53 62 40 47", "#ffd96f") +
+            seam("M50 45L60 40", "#fff5c1", 3),
+        ),
+    );
+  if (id === "baby")
+    return shaded(
+      "#b3f594",
+      "#45bf98",
+      (c) =>
+        movingArt("tail", p("M47 45Q65 55 75 37Q80 63 51 64", c)) +
+        p("M35 34L46 17L51 30L61 28L58 44L67 44L59 55L34 49", "#ff9874") +
+        ball(43, 52, 19, 18, c) +
+        oval(35, 55, 11, 13, cream) +
+        movingArt("step", ball(52, 64, 8, 10, c) + seam("M49 72L49 69M55 72L55 69", cream, 2)) +
+        ball(31, 66, 8, 8, c) +
+        p("M8 29Q7 9 28 9Q49 8 48 32Q48 49 25 49Q2 49 4 36Q4 31 8 29", c) +
+        path("M6 36Q20 32 39 40Q34 49 17 46Q5 45 6 36", cream) +
+        eye(28, 24) +
+        blush(37, 32) +
+        oval(12, 32, 1.6, 1.4, line) +
+        seam("M10 39Q17 44 24 38", line, 2) +
+        p("M44 49Q31 48 37 56Q41 60 48 55", c) +
+        oval(54, 45, 3, 3, "#328c79"),
+    );
+  const frog = id === "frog";
+  return shaded(
+    frog ? "#cefc84" : "#fffefa",
+    frog ? "#60cc85" : "#ffd8de",
+    (c) =>
+      (frog ? "" : ball(61, 58, 10, 9, white)) +
+      ball(39, 55, 19, 17, c) +
+      oval(39, 57, 13, 13, cream) +
+      [1, -1]
+        .map((a) =>
+          group(
+            a === 1 ? "" : "translate(78 0) scale(-1 1)",
+            ball(22, 62, frog ? 12 : 9, 9, c) +
+              ball(26, 70, 10, 5, c) +
+              p("M29 51Q24 62 31 66Q39 67 35 54", c) +
+              seam("M22 69V71M26 69V71", "#ce8785", 1.4),
+          ),
+        )
+        .join("") +
+      (frog
+        ? p("M12 37Q7 26 15 21C12 1 39 0 39 17Q43 0 58 8Q66 12 64 23C79 48 52 53 38 53Q16 53 12 37", c) +
+          oval(39, 40, 22, 11, "#f7ffd5") +
+          [25, 53].map((x) => ball(x, 20, 9, 10, white) + eye(x, 20)).join("") +
+          seam("M29 37Q39 48 49 37", line, 2.3) +
+          blush(20, 34) +
+          blush(58, 34)
+        : movingArt(
+            "ears",
+            p("M23 32C-2 -2 24 -10 34 27L45 26C52 -8 79 0 55 33", white) +
+              seam("M19 11L27 25M59 10L52 26", pink, 5),
+          ) +
+          ball(39, 37, 24, 17, white) +
+          eye(28, 36) +
+          eye(50, 36) +
+          blush(21, 42) +
+          blush(57, 42) +
+          seam("M33 43Q36 48 39 42Q42 48 45 43", line, 1.9) +
+          oval(39, 41, 2.7, 2, "#d57983") +
+          stamp("flower", 47, 11, 0.27)),
+  );
+}
+
+function forestPiece(id) {
+  const edge = (d, c) => path(d, c, "#365865", 2.2);
+  const leaves = (x, y, k, c) =>
+    group(
+      "translate(" + x + " " + y + ") scale(" + k + ")",
+      edge(
+        "M-19 2Q-23 -6 -12 -9Q-5 -21 7 -12Q18 -14 18 -4Q28 5 15 10Q7 17 -1 12Q-14 18 -17 8Q-24 7 -19 2",
+        c,
+      ) +
+        path("M-18 3Q-9 10 -3 6Q6 12 19 1Q17 10 11 10Q6 15 -1 11Q-14 17 -16 7Z", "#15665055") +
+        seam("M-13 -4L-9 -7M-3 -9L1 -10", "#e3fc8e", 2.7),
+    );
+  if (id === "tree")
+    return shaded(
+      "#e9a563",
+      "#885042",
+      (wood) =>
+        leaves(41, 31, 1.35, "#339e73") +
+        edge(
+          "M13 71Q32 66 30 48Q30 43 12 31L17 24Q27 36 33 35L32 16H44L42 41Q54 39 60 24L67 29Q65 41 47 49Q46 64 66 69L51 70L54 76L39 71L26 76L27 70Z",
+          wood,
+        ) +
+        seam("M35 43Q38 56 32 66M46 67Q40 63 41 55M49 46L58 39", "#ffcd82", 2) +
+        oval(39, 50, 3.3, 4.8, "#743f33") +
+        leaves(16, 66, 0.52, "#7acc62") +
+        leaves(62, 65, 0.61, "#67c867") +
+        movingArt(
+          "bough",
+          leaves(18, 31, 0.79, "#61cc78") +
+            leaves(59, 32, 0.89, "#39b580") +
+            leaves(53, 18, 0.86, "#9edc61") +
+            leaves(29, 18, 1.01, "#78ce57") +
+            [
+              [18, 32],
+              [33, 19],
+              [58, 29],
+              [50, 16],
+            ]
+              .map(([x, y]) => oval(x, y, 3.1, 3.4, "#fb6860") + oval(x - 1, y - 1, 1, 1, cream))
+              .join(""),
+        ),
+    );
+  const rock = (x, y, k) =>
+    group(
+      "translate(" + x + " " + y + ") scale(" + k + ")",
+      edge("M-12 7L-9 -5L-4 -10L6 -9L12 0L11 9L-6 11Z", "#73819a") +
+        path("M-10 5L-7 -4L-3 -9L5 -8L7 -4L-2 0L-3 7Z", "#afbad0") +
+        path("M0 9L6 1L10 -1L10 8Z", "#475d75") +
+        leaves(-1, -8, 0.52, "#82cf6c"),
+    );
+  return shaded(
+    "#96f6ff",
+    "#27a4df",
+    (water) =>
+      oval(40, 68, 38, 10, "#4cc4e3") +
+      oval(40, 67, 31, 7, "#a6ffef") +
+      edge("M6 59L15 16L61 13L73 62Z", "#495979") +
+      rock(26, 24, 1.16) +
+      rock(51, 24, 1.25) +
+      rock(15, 40, 1.04) +
+      rock(65, 43, 1.02) +
+      edge("M25 22Q37 18 55 21Q51 40 62 64L17 65Q30 46 25 22", water) +
+      path("M28 22L34 21Q33 39 27 60L23 62Q31 41 28 22M49 22Q47 47 56 62L50 61Q44 40 45 22", "#cffcff") +
+      movingArt("stream", seam("M32 26L30 42M40 32V56M50 26L52 47", white, 2.4)) +
+      rock(12, 59, 0.8) +
+      rock(66, 58, 0.91) +
+      path("M16 66Q14 60 23 61Q23 53 32 57Q41 48 48 57Q56 54 58 61Q66 61 62 67Q39 74 16 66", white) +
+      seam("M27 65Q34 61 41 65M43 68H51", "#91e6f6", 2.6) +
+      movingArt(
+        "spray",
+        oval(24, 53, 2, 2, white) + oval(56, 50, 1.8, 2.5, white) + oval(37, 49, 1.5, 2, white),
+      ) +
+      seam("M24 73L35 74M50 72L60 71", white, 1.4),
+  );
+}
 </script>
     <script>// Art uses the same 80-unit viewBox as the original shop.
 const seaColors = {
@@ -7497,7 +7847,9 @@ function motif(id) {
         ) +
         paint("M3 26L40 5L77 26Z", cream) +
         box(4, 66, 72, 8, "#9ebbc8", "#537d8f", 2) +
-        oval(40, 18, 4, 4, "#36b3c4")
+        seam("M13 34V61M30 34V61M47 34V61M64 34V61M9 69H71", "#e6fff8", 2) +
+        path("M15 23L40 10L65 23Z", "#67bbb9") +
+        circle(40, 18, 5, "#ffcf70")
       );
   }
 }
@@ -7588,15 +7940,25 @@ function extraArt(id) {
           paint("M34 10L8 39L23 35L34 40Z", cream) +
           paint("M45 14Q68 21 70 38L45 32Z", "#ffa88d") +
           paint("M4 42H76L58 68H22Z", "#b17a55") +
-          repeat(3, (i) => circle(24 + i * 16, 53, 5, gold)),
+          path("M16 59H62L58 66H23", "#774643") +
+          seam("M8 44H72M23 63H58", "#ffd795", 2) +
+          seam("M13 40L39 10L68 39", "#754943", 1.45) +
+          path("M40 4L59 8L40 13Z", "#ff646e") +
+          repeat(
+            3,
+            (i) => circle(24 + i * 16, 53, 5, gold) + oval(24 + i * 16, 53, 2.6, 2.6, "#3d7396"),
+          ),
       );
     case "clown":
       return fish("gold") + path("M31 27Q23 41 31 56M53 34Q50 41 54 49", "none", cream, 6);
     case "tropic":
       return (
-        paint("M7 40Q21 20 44 6L54 36L73 22V60L54 46L42 72Q12 55 7 40", gold) +
+        movingArt("fish", paint("M48 40L73 22V60Z", gold)) +
+        paint("M7 40Q21 20 44 6L56 40L42 72Q12 55 7 40", gold) +
         path("M33 23V56M45 28V51", "none", "#4b8ec6", 7) +
-        circle(21, 40, 3, ink)
+        circle(21, 40, 3, ink) +
+        oval(20, 39, 1.4, 1.4, white) +
+        oval(24, 47, 4, 2, pink)
       );
     case "jelly":
       return (
@@ -7624,6 +7986,9 @@ function extraArt(id) {
           gold,
         ) +
         circle(35, 22, 3, ink) +
+        oval(34, 21, 1.35, 1.35, white) +
+        oval(41, 29, 5, 2.5, pink) +
+        path("M13 30H18", "none", ink, 1.6) +
         path("M45 39L54 34M49 47L57 44", "none", "#ed8e44", 4)
       );
     default:

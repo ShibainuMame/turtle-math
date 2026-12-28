@@ -111,3 +111,28 @@ console.log("OK: side swaps, move, restore, background, limits, older saves")
 `,
   context,
 );
+
+// Each copy of an item can appear several times in one document.
+vm.runInContext(`
+{
+ const used=new Set();
+ for(const id of [...catalog.keys(), ...catalog.keys()]){
+   const drawing=itemArt(id);
+   assert(drawing && !/undefined|NaN/.test(drawing),id);
+   for(const [,name] of drawing.matchAll(/id="(wash[0-9]+)"/g)){
+     assert(!used.has(name),id);
+     used.add(name);
+     assert(drawing.includes("url(#"+name+")"));
+   }
+ }
+ for(const id of [...dresses,"wizard","suit"]){
+   for(const shell of Object.keys(shellStyles)){
+     const drawing=turtle("",id,shell);
+     const cloth=drawing.indexOf('<g class="outfit">');
+     assert(cloth>drawing.indexOf('<g class="carapace '));
+     assert(cloth<drawing.indexOf('<g class="fin">'));
+     assert(!drawing.includes('<g class="outfit"></g>'));
+   }
+ }
+}
+`,context);

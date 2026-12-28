@@ -2,9 +2,15 @@ const paint = (d, c, s = ink) => path(d, c, s, 3);
 function fish(id) {
   const c = ["#ff9759", "#8ab2ff", "#ffe79e", "#b999ee"][ids(3).indexOf(id)];
   return (
-    paint("M54 41Q79 15 74 37Q71 41 75 52Q76 65 54 47Z", c) +
+    movingArt(
+      "fish",
+      paint("M54 41Q79 15 74 37Q71 41 75 52Q76 65 54 47Z", c) +
+        seam("M61 42L70 36M61 45L70 49", cream, 1.6),
+    ) +
     paint("M24 30Q42 2 52 32Z", pink) +
     oval(33, 42, 28, 18, c, 'stroke="#275e58" stroke-width="3"') +
+    path("M10 48Q32 60 57 45Q36 70 10 48", "#fff3bd88") +
+    seam("M30 29L37 28", cream, 2.6) +
     oval(20, 40, 4, 5, "#243d48") +
     oval(19, 38, 1.7, 1.7, white) +
     oval(19, 49, 4, 2, pink) +
@@ -147,19 +153,43 @@ function itemArt(id) {
         repeat(3, (i) =>
           group(
             "translate(" + i * 23 + " " + (i === 1 ? 0 : 10) + ")",
-            box(7, 22, 20, 39, "#d8bafa") + paint("M3 24L17 3L30 24Z", red),
+            box(7, 22, 20, 39, "#d8bafa") +
+              path("M21 25H26V58H21", "#59468244") +
+              paint("M3 24L17 3L30 24Z", red) +
+              path("M17 8L27 22H21", "#91355066") +
+              seam("M13 18L16 12", cream, 2) +
+              box(14, 32, 6, 11, cream, ink, 3) +
+              seam("M8 27H25", "#fff0b6", 2.8),
           ),
         ) +
-        box(32, 51, 16, 21, "#8b646c")
+        box(30, 49, 20, 24, "#98556a", ink, 9) +
+        seam("M40 52V71", "#643959", 1.6) +
+        oval(36, 63, 1.6, 1.6, gold) +
+        seam("M12 66H25M55 66H68", "#deb488", 2.5)
       );
     case "chest":
-      return box(8, 17, 64, 52, "#bb7956") + box(7, 36, 66, 9, gold) + box(32, 32, 16, 22, gold);
+      return shaded(
+        "#edaa60",
+        "#964a44",
+        (c) =>
+          box(8, 17, 64, 52, c, ink, 11) +
+          seam("M12 54H68M13 61H67", "#7c3e3c", 2) +
+          seam("M19 21V65M61 21V65", gold, 6) +
+          box(7, 36, 66, 8, gold) +
+          box(32, 32, 16, 22, gold) +
+          circle(40, 41, 2, ink) +
+          seam("M40 43V47", ink, 3) +
+          shine(61, 20, 0.9),
+      );
     case "sky":
       return box(4, 10, 72, 60, "#ffc6bb") + oval(40, 38, 16, 16, cream) + box(4, 45, 72, 25, "#9695e5");
     case "shrimp":
       return (
         paint("M14 24Q66 2 68 46Q68 63 50 60L36 71L39 49Q64 42 31 45Q9 45 14 24", pink) +
         oval(25, 30, 4, 4, ink) +
+        oval(24, 29, 1.6, 1.6, white) +
+        oval(28, 38, 4, 2, "#fc798c") +
+        seam("M42 22L37 28M54 26L49 33", cream, 3) +
         path("M15 28L4 14M15 28L4 23M45 21L41 39", "none", ink)
       );
     default:
@@ -239,7 +269,7 @@ function store(bag = false, message = "") {
             if (limited[id] !== undefined || costs.some((n, i) => n > state[routes[i].wallet]))
               body += links;
           }
-          return `<article><button class="sample kind${lookup(id).cat} ${id}" data-do="preview:${id}" aria-label="${name}を みる">${svg(itemArt(id))}</button>${name}${sizeTag(lookup(id))}${body}</article>`;
+          return `<article><button class="sample kind${lookup(id).cat} ${id}" data-do="preview:${id}" aria-label="${name}を みる">${dresses.includes(id) || id === "wizard" || id === "suit" ? turtle("", id) : svg(itemArt(id))}</button>${name}${sizeTag(lookup(id))}${body}</article>`;
         })
         .join("") +
       "</div></div>" +
@@ -327,7 +357,19 @@ function previewItem(id) {
       : prices(item, pay)
           .map((n, i) => (n ? token(i) + n : ""))
           .join(" ");
-  dialog.innerHTML = `<h2>${item.name}</h2><div class="sample kind${item.cat} ${id}">${pic}</div>${item.cost ? `${sizeTag(item)}<div class="compare">${turtle("happy", state.wear)}<span style="width:${item.scale * 11}%">${pic}</span></div>${tankGauges(item.cat)}` : ""}<p class="cost">${label}</p><button>とじる</button>`;
+  const bg = item.cat === 4 ? id : state.tank.find((k) => lookup(k).cat === 4);
+  const sky = bg
+    ? "linear-gradient(" + seaColors[bg].join(",") + ")"
+    : "linear-gradient(#cff6ff,#82deeb)";
+  const display =
+    item.cat === 4 ? "" : item.cost ? `<span style="width:${item.scale * 11}%">${svg(itemArt(id))}</span>` : "";
+  const scene =
+    item.cat === 0
+      ? ""
+      : `<div class="compare" style="background:${sky}">${backdrop(bg)}${item.cost || item.cat === 4 ? turtle("happy", state.wear) : pic}${display}</div>`;
+  const image =
+    item.cat === 1 || item.cat === 5 ? "" : `<div class="sample kind${item.cat} ${id}">${pic}</div>`;
+  dialog.innerHTML = `<h2>${item.name}</h2>${image}${item.cost ? sizeTag(item) : ""}${scene}${item.cost ? tankGauges(item.cat) : ""}<p class="cost">${label}</p><button>とじる</button>`;
   document.body.append(dialog);
   if (item.cat === 3) dialog.querySelector(".sample").onclick = (e) => greetFriend(e.currentTarget);
   dialog.addEventListener("close", () => dialog.remove());
