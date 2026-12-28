@@ -241,6 +241,7 @@ function playMenu() {
  ${btn("shells", shellIcon(state.friendship.shell) + "こうら")}
  ${l >= 3 ? btn("album", icon("log") + "アルバム") : "<button disabled>" + lockIcon() + "アルバム Lv.3</button>"}</div>
  ${btn("wonders", "ふしぎな できごと ずかん", "primary")}
+ ${btn("secrets","ひみつの くみあわせ","primary")}
  <h3>かめさんの わざ</h3><div class="tricks">${choices}</div>`,
     "happy",
   );
@@ -416,11 +417,16 @@ function album() {
     .join("");
   const rows = Object.entries(f.log)
     .concat(Object.entries(f.discoveries || {}).map(([id, d]) => ["wonder_" + id, d.first]))
+    .concat(Object.entries(f.secrets || {}).map(([id,d]) => ["secret_"+id,d.first]))
     .reverse()
     .sort((a, b) => (b[1] || 0) - (a[1] || 0))
     .map(([k, t]) => {
       const date = t === null ? "ひづけの きろくなし" : new Date(t).toLocaleDateString("ja-JP");
       const snap = f.photos[k];
+      if (k.startsWith("secret_")) {
+        const event = secrets.find(s=>s.id===k.slice(7));
+        return `<article class="memory">${secretIcon(event)}<div><small>${date}</small>${event.name} を みつけたよ</div>${btn("secret:"+event.id,"みる","primary")}</article>`;
+      }
       if (k.startsWith("wonder_")) {
         const w = wonders.find((e) => e.id === k.slice(7));
         return `<article class="memory">${wonderIcon(w)}<div><small>${date}</small>${w.name} を みつけたよ</div>${btn("watch:" + w.id, "みる", "primary")}</article>`;

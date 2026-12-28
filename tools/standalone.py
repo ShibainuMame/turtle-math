@@ -11,7 +11,10 @@ parser.add_argument("--pages", action="store_true", help="Build docs/index.html 
 parser.add_argument("--check", action="store_true", help="Verify output without writing")
 parser.add_argument("--wonder-trial", action="store_true", help="Preview all events in a separate local save")
 parser.add_argument("--lesson-trial", action="store_true", help="Try all lesson levels in a separate save")
+parser.add_argument("--secret-trial", action="store_true", help="Play any secret with temporary display items")
 args = parser.parse_args()
+if args.secret_trial and (args.pages or args.lesson_trial or args.wonder_trial):
+    parser.error("Use --secret-trial on its own")
 if args.lesson_trial and (args.pages or args.wonder_trial):
     parser.error("Use --lesson-trial on its own")
 if args.pages and args.wonder_trial:
@@ -67,6 +70,13 @@ if args.wonder_trial:
     html = html.replace("const wonderTrial = false;", "const wonderTrial = true;").replace("turtleMath","turtleWonderTrial")
     if "const wonderTrial = true;" not in html:
         raise ValueError("Trial flag missing")
+if args.secret_trial:
+    output = root.parent / "turtle-secrets-trial.html"
+    if "const secretTrial = false;" not in html:
+        raise ValueError("Missing secret preview flag")
+    html = (html.replace("const secretTrial = false;", "const secretTrial = true;")
+            .replace("turtleMath", "turtleSecretsTrial")
+            .replace("</body>", "<script>secretBook()</script></body>"))
 if args.pages:
     extras = {p.name for p in output.parent.glob("*")} - {"index.html", ".nojekyll"}
     if extras:

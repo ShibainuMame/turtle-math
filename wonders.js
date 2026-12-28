@@ -59,14 +59,15 @@ function drawWonder(bg, random = Math.random) {
     choices = wonderCandidates(bg, r < 0.65 ? 0 : r < 0.95 ? 1 : 2);
   return choices[Math.floor(random() * choices.length)];
 }
-function checkDiscoveries(book, record, stamp) {
+function checkDiscoveries(book, record, stamp, list=wonders) {
   if (!record(book)) throw Error("book");
   for (const [id, v] of Object.entries(book)) {
     if (
-      !wonders.some((w) => w.id === id) ||
+      !list.some((w) => w.id === id) ||
       !record(v) ||
       !natural(v.count) ||
       !v.count ||
+      (v.last !== undefined && !stamp(v.last)) ||
       !stamp(v.first)
     )
       throw Error("discovery");

@@ -188,6 +188,7 @@ function validateGrowth(s) {
   const stamp = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 8640000000000000;
   const record = (o) => o && typeof o === "object" && !Array.isArray(o);
   if (f?.discoveries !== undefined) checkDiscoveries(f.discoveries, record, stamp);
+  if (f?.secrets !== undefined) checkDiscoveries(f.secrets, record, stamp, secrets);
   if (
     !record(f) ||
     !natural(f.extra) ||

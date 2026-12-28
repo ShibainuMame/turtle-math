@@ -56,6 +56,7 @@ function drawSwimmer(p) {
   }
 }
 function depart() {
+  stopSecret();
   hushFriend();
   stopWonder();
   if (!pool) return;
@@ -102,6 +103,7 @@ function swimTick(now) {
     if (t >= 1) {
       p.elapsed = 0;
       if (p.chasing) return catchBall(p);
+      if (p.guide) {p.mode="escort";return;}
       if (p.food) {
         p.mode = "chew";
         p.pet.classList.add("chewing");

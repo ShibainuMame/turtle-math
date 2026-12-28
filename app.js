@@ -39,7 +39,7 @@ function refreshMenu() {
   if (old !== menu) save();
   return menu;
 }
-function home(message = "", mood = "", food = "", replay = false) {
+function home(message = "", mood = "", food = "", replay = false, layout=state) {
   const completed = !replay && !food && claimLessonVisit(page, game);
   // Let the current praise (including a name prefix) finish on the home screen.
   const finishing = completed && wonderSpeaking();
@@ -53,7 +53,7 @@ function home(message = "", mood = "", food = "", replay = false) {
   if (!food && !mood) mood = bellyMood(message);
 
   header();
-  main.innerHTML = `<section class="home">${scenery()}
+  main.innerHTML = `<section class="home">${scenery(layout)}
  <div class="meters"></div>
  <div class="pet"><div class="say">${message}</div>
  ${btn("pet", turtle(mood, state.wear) + '<span class="sr">なでる</span>', "turtle")}</div>
@@ -63,6 +63,7 @@ function home(message = "", mood = "", food = "", replay = false) {
   clearTimeout(timer);
   startPool(finishing ? "" : message, finishing ? "" : mood, food);
   if (!food && !replay) wonderVisit(completed);
+  if (!replay) planSecret();
   if (state.returnedItems) {
     const count = state.returnedItems.length;
     const firstCategory = lookup(state.returnedItems[0]).cat;
@@ -202,7 +203,7 @@ setInterval(() => {
   if (!document.hidden) updateMealBoard();
   if (document.hidden || page !== "home") return;
   meters();
-  if (wonderScene || pool.activity || currentVoice || pool.food || pool.mode === "react") return;
+  if (secretScene || wonderScene || pool.activity || currentVoice || pool.food || pool.mode === "react") return;
   if (!pool.food && !pool.activity && !currentVoice && hungryNow()) {
     const text = address("pet", appetiteLine(belly(state)));
     respond(text, bellyMood(text));
@@ -245,6 +246,8 @@ document.onclick = (e) => {
   )
     effect("tap");
   const actions = {
+    secrets: secretBook,
+    secret: ()=>replaySecret(v),
     wonders: wonderBook,
     watch: () => replayWonder(v),
     nature: () => {

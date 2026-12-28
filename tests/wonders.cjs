@@ -22,6 +22,7 @@ for (const src of [
   "play",
   "ambience",
   "wonders",
+  "secrets",
 ])
   vm.runInContext(fs.readFileSync(src + ".js", "utf8"), context);
 vm.runInContext(

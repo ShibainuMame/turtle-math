@@ -266,13 +266,13 @@ function backdrop(id) {
     "</div>"
   );
 }
-function scenery() {
+function scenery(layout=state) {
   const sea = $("#sea"),
-    bg = state.tank.find((k) => lookup(k).cat === 4);
+    bg = layout.tank.find((k) => lookup(k).cat === 4);
   sea.style.background = bg ? "linear-gradient(" + seaColors[bg].join(",") + ")" : "";
   sea.querySelector(".backdrop")?.remove();
   sea.querySelector(".reef").insertAdjacentHTML("beforebegin", backdrop(bg));
-  const sides = tankSides(state);
+  const sides = tankSides(layout);
   sea.querySelectorAll(".reef").forEach((el, i) => {
     const id = sides[i];
     el.hidden = !id;
@@ -281,7 +281,7 @@ function scenery() {
     el.dataset.side = id;
     el.innerHTML = sidePicture(id);
   });
-  return state.tank
+  return layout.tank
     .map((id) => {
       const item = lookup(id);
       if (item.cat === 4 || largeDecor(id)) return "";

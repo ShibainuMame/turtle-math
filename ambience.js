@@ -336,7 +336,7 @@ function planNature(place) {
     groups.sort((a, b) => a.due - b.due);
     let gap = 0;
     if (groups[0].due <= now) {
-      if (wonderScene || wonderSpeaking() || ambientClip || document.hidden) gap = 2500;
+      if (secretScene || wonderScene || wonderSpeaking() || ambientClip || document.hidden) gap = 2500;
       else {
         const g = groups.find((g) => g.due <= now && g.ids.some((id) => id !== lastAmbient));
         if (g) {
