@@ -319,6 +319,12 @@ function validateLessons(data) {
     Array.isArray(data.plays)
   )
     throw Error("lessons");
+  if (data.hints !== undefined) {
+    if (!data.hints || typeof data.hints !== "object" || Array.isArray(data.hints)) throw Error("hints");
+    for (const [key, left] of Object.entries(data.hints)) {
+      if (!/^[0-3]-[01]-[1-8](-practice)?$/.test(key) || !natural(left) || left > 3) throw Error("hints");
+    }
+  }
   data.puzzles.forEach((p, r) => validateTrack(p, puzzleStages[r].length));
   for (const [key, v] of Object.entries(data.plays)) {
     if (

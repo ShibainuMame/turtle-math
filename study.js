@@ -191,8 +191,11 @@ function begin(rehearsal = false) {
         data.puzzles[route].open,
       );
   if (list.length !== 10) return;
-  const hintsLeft = trackData().badges[level].stars >= gate.stars ? 3 : null;
-  game = { list, index: 0, ...newScore(), rehearsal, hintsLeft, results: [] };
+  // An interrupted set keeps its budget until ten questions are completed.
+  const hintKey = lessonKey(level) + (rehearsal ? "-practice" : "");
+  const hintsLeft = trackData().badges[level].stars >= gate.stars
+    ? (data.hints?.[hintKey] ?? 3) : null;
+  game = { list, index: 0, ...newScore(), rehearsal, hintKey, hintsLeft, results: [] };
   question();
   effect("startQuiz");
 }
@@ -290,6 +293,8 @@ function showHint() {
   if (!game.help && game.hintsLeft != null) {
     if (game.hintsLeft <= 0) return;
     game.hintsLeft--;
+    (lessonData(state).hints ??= {})[game.hintKey] = game.hintsLeft;
+    save();
   }
   game.help = true;
   renderQuestion(route === 1 && game.q.a <= 10 ? "いっしょに かぞえよう！" : hint());
@@ -381,6 +386,10 @@ function enter(k) {
       (remainder(g.q) ? " あまり " + remainder(g.q) : "") +
       (g.miss ? "　やりなおしで せいかい" : ""),
   );
+  if (g.answers === 10 && state.lessons?.hints) {
+    delete state.lessons.hints[g.hintKey];
+    if (g.rehearsal) save();
+  }
   if (g.rehearsal) {
     const text = studyLine("yes");
     renderQuestion(text);

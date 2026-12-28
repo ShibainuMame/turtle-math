@@ -3293,6 +3293,21 @@ header.shopping {
   .shopping .capacity {flex:1 1 310px;order:1}
   .shopping .gear {order:2}
 }
+.showcase .previewMoney {display:block;font-size:16px;margin:8px auto}
+.previewMoney > div {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.previewMoney .shortage {width:100%;color:#843c2c}
+.previewMoney .shortage span {margin-left:5px}
+@media (max-height:620px) and (min-width:700px) {
+  .showcase:has(.previewMoney) {width:min(92vw,760px);max-width:none}
+  .showcase:has(.previewMoney) .compare {float:left;width:45%;margin:0 12px 0 0}
+  .showcase:has(.previewMoney) .sample {width:76px;height:76px}
+}
+@media (min-width:700px) and (max-height:520px) {
+  .showcase:has(.previewMoney) {padding:6px;max-height:97vh}
+  .showcase:has(.previewMoney) h2 {margin:0;font-size:22px}
+  .showcase:has(.previewMoney) .sample {height:58px;width:58px;margin:3px auto}
+  .showcase:has(.previewMoney) .capacity {margin:4px auto}
+}
 </style>
   <body>
     <div id="sea"></div>
@@ -6244,13 +6259,15 @@ function previewItem(id) {
       : item.cat === 1
         ? turtle("happy", id)
         : svg(itemArt(id));
+  const costs = prices(item, pay);
   const label = state.items.includes(id)
     ? "もってる"
     : item.price === null
       ? "プレゼント"
-      : prices(item, pay)
-          .map((n, i) => (n ? token(i) + n : ""))
-          .join(" ");
+      : (state.bond < item.level ? "なかよし Lv." + item.level + "から" : "おねだん") +
+        costs.map((n, i) => n ? "<span>" + token(i) + n + "</span>" : "").join("") +
+        missingCoins(costs);
+  const balance = routes.map(({ wallet }, i) => "<span>" + token(i) + state[wallet] + "</span>").join("");
   const bg = item.cat === 4 ? id : state.tank.find((k) => lookup(k).cat === 4);
   const sky = bg
     ? "linear-gradient(" + seaColors[bg].join(",") + ")"
@@ -6267,7 +6284,7 @@ function previewItem(id) {
       : `<div class="compare" style="background:${sky}">${backdrop(bg)}${item.cost || item.cat === 4 ? turtle("happy", state.wear) : pic}${display}</div>`;
   const image =
     item.cat === 1 || item.cat === 5 ? "" : `<div class="sample kind${item.cat} ${id}">${pic}</div>`;
-  dialog.innerHTML = `<h2>${item.name}</h2>${image}${item.cost ? sizeTag(item) : ""}${scene}${item.cost ? tankGauges(item.cat) : ""}<p class="cost">${label}</p><button>とじる</button>`;
+  dialog.innerHTML = `<h2>${item.name}</h2>${image}${item.cost ? sizeTag(item) : ""}${scene}${item.cost ? tankGauges(item.cat) : ""}<div class="previewMoney cost"><div>もってる コイン</div><div>${balance}</div><div>${label}</div></div><button>とじる</button>`;
   document.body.append(dialog);
   if (item.cat === 3) {
     const sample = dialog.querySelector(".sample");
@@ -6990,6 +7007,12 @@ function validateLessons(data) {
     Array.isArray(data.plays)
   )
     throw Error("lessons");
+  if (data.hints !== undefined) {
+    if (!data.hints || typeof data.hints !== "object" || Array.isArray(data.hints)) throw Error("hints");
+    for (const [key, left] of Object.entries(data.hints)) {
+      if (!/^[0-3]-[01]-[1-8](-practice)?$/.test(key) || !natural(left) || left > 3) throw Error("hints");
+    }
+  }
   data.puzzles.forEach((p, r) => validateTrack(p, puzzleStages[r].length));
   for (const [key, v] of Object.entries(data.plays)) {
     if (
@@ -7197,8 +7220,11 @@ function begin(rehearsal = false) {
         data.puzzles[route].open,
       );
   if (list.length !== 10) return;
-  const hintsLeft = trackData().badges[level].stars >= gate.stars ? 3 : null;
-  game = { list, index: 0, ...newScore(), rehearsal, hintsLeft, results: [] };
+  // An interrupted set keeps its budget until ten questions are completed.
+  const hintKey = lessonKey(level) + (rehearsal ? "-practice" : "");
+  const hintsLeft = trackData().badges[level].stars >= gate.stars
+    ? (data.hints?.[hintKey] ?? 3) : null;
+  game = { list, index: 0, ...newScore(), rehearsal, hintKey, hintsLeft, results: [] };
   question();
   effect("startQuiz");
 }
@@ -7296,6 +7322,8 @@ function showHint() {
   if (!game.help && game.hintsLeft != null) {
     if (game.hintsLeft <= 0) return;
     game.hintsLeft--;
+    (lessonData(state).hints ??= {})[game.hintKey] = game.hintsLeft;
+    save();
   }
   game.help = true;
   renderQuestion(route === 1 && game.q.a <= 10 ? "いっしょに かぞえよう！" : hint());
@@ -7387,6 +7415,10 @@ function enter(k) {
       (remainder(g.q) ? " あまり " + remainder(g.q) : "") +
       (g.miss ? "　やりなおしで せいかい" : ""),
   );
+  if (g.answers === 10 && state.lessons?.hints) {
+    delete state.lessons.hints[g.hintKey];
+    if (g.rehearsal) save();
+  }
   if (g.rehearsal) {
     const text = studyLine("yes");
     renderQuestion(text);
@@ -11360,7 +11392,7 @@ function settings() {
  }
  <div id="sample" role="status"></div></section>
  ${btn("motion", "うごき " + (state.motion ? "ON" : "OFF"))}
- <small class="release">かめさんの さんすうランド　Ver.0.8「いきている せかい」</small>
+ <small class="release">かめさんの さんすうランド　Ver.0.8.1「いきている せかい」</small>
  <hr><p>おうちの ひとと いっしょに</p>
  <details class="parent"><summary>保護者用・穴埋めの割合</summary>「まぜる」で通常の10問に含める上限です。解放済みの穴埋めの範囲だけ出題します。0％なら通常計算のみです。<br>${[-1, 0, 2, 4, 5, 10].map((n) => btn("rate:" + n, n < 0 ? "おまかせ" : n * 10 + "%", state.blankRate === n ? "selected" : "")).join("")}</details>
  <details class="parent"><summary>保護者用・ひとやすみ</summary>

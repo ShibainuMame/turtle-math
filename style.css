@@ -3284,3 +3284,18 @@ header.shopping {
   .shopping .capacity {flex:1 1 310px;order:1}
   .shopping .gear {order:2}
 }
+.showcase .previewMoney {display:block;font-size:16px;margin:8px auto}
+.previewMoney > div {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.previewMoney .shortage {width:100%;color:#843c2c}
+.previewMoney .shortage span {margin-left:5px}
+@media (max-height:620px) and (min-width:700px) {
+  .showcase:has(.previewMoney) {width:min(92vw,760px);max-width:none}
+  .showcase:has(.previewMoney) .compare {float:left;width:45%;margin:0 12px 0 0}
+  .showcase:has(.previewMoney) .sample {width:76px;height:76px}
+}
+@media (min-width:700px) and (max-height:520px) {
+  .showcase:has(.previewMoney) {padding:6px;max-height:97vh}
+  .showcase:has(.previewMoney) h2 {margin:0;font-size:22px}
+  .showcase:has(.previewMoney) .sample {height:58px;width:58px;margin:3px auto}
+  .showcase:has(.previewMoney) .capacity {margin:4px auto}
+}

@@ -65,6 +65,10 @@ assert.equal(playStatus(data,id,5602000).left,3);
 assert.deepEqual(decode(JSON.stringify(s)),s);
 updateInterval(data,3,90,true,2003000);
 assert.equal(playStatus(data,id,2003000).seconds,5399);
+data.hints={"0-1-1":0,"2-0-1-practice":2};
+assert.deepEqual(decode(JSON.stringify(s)),s);
+data.hints["0-1-1"]=4;assert.throws(()=>decode(JSON.stringify(s)));
+delete data.hints;
 data.limit=-1;assert.throws(()=>decode(JSON.stringify(s)));
 console.log("OK",n,"questions, mixing, cooldown and save");
 `,

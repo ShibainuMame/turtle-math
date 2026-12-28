@@ -359,13 +359,15 @@ function previewItem(id) {
       : item.cat === 1
         ? turtle("happy", id)
         : svg(itemArt(id));
+  const costs = prices(item, pay);
   const label = state.items.includes(id)
     ? "もってる"
     : item.price === null
       ? "プレゼント"
-      : prices(item, pay)
-          .map((n, i) => (n ? token(i) + n : ""))
-          .join(" ");
+      : (state.bond < item.level ? "なかよし Lv." + item.level + "から" : "おねだん") +
+        costs.map((n, i) => n ? "<span>" + token(i) + n + "</span>" : "").join("") +
+        missingCoins(costs);
+  const balance = routes.map(({ wallet }, i) => "<span>" + token(i) + state[wallet] + "</span>").join("");
   const bg = item.cat === 4 ? id : state.tank.find((k) => lookup(k).cat === 4);
   const sky = bg
     ? "linear-gradient(" + seaColors[bg].join(",") + ")"
@@ -382,7 +384,7 @@ function previewItem(id) {
       : `<div class="compare" style="background:${sky}">${backdrop(bg)}${item.cost || item.cat === 4 ? turtle("happy", state.wear) : pic}${display}</div>`;
   const image =
     item.cat === 1 || item.cat === 5 ? "" : `<div class="sample kind${item.cat} ${id}">${pic}</div>`;
-  dialog.innerHTML = `<h2>${item.name}</h2>${image}${item.cost ? sizeTag(item) : ""}${scene}${item.cost ? tankGauges(item.cat) : ""}<p class="cost">${label}</p><button>とじる</button>`;
+  dialog.innerHTML = `<h2>${item.name}</h2>${image}${item.cost ? sizeTag(item) : ""}${scene}${item.cost ? tankGauges(item.cat) : ""}<div class="previewMoney cost"><div>もってる コイン</div><div>${balance}</div><div>${label}</div></div><button>とじる</button>`;
   document.body.append(dialog);
   if (item.cat === 3) {
     const sample = dialog.querySelector(".sample");
