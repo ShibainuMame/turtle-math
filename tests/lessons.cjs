@@ -53,6 +53,18 @@ assert.equal(playStatus(data,"0-0-1",5000).left,3);
 assert.deepEqual(decode(JSON.stringify(s)),s);
 updateInterval(data,1,5,false,5000);assert(!playStatus(data,id,6000).seconds);
 updateInterval(data,1,5,true,6000);assert.equal(playStatus(data,id,6000).seconds,298);
+updateInterval(data,3,15,true,1000000);
+completeSession(data,id,1000000,true);
+assert.equal(playStatus(data,id,1900000).left,3);
+completeSession(data,id,2000000);
+completeSession(data,id,2001000);
+completeSession(data,id,2002000,true);
+assert.equal(playStatus(data,id,2002000).seconds,3600);
+assert.equal(playStatus(data,id,5601999).seconds,1);
+assert.equal(playStatus(data,id,5602000).left,3);
+assert.deepEqual(decode(JSON.stringify(s)),s);
+updateInterval(data,3,90,true,2003000);
+assert.equal(playStatus(data,id,2003000).seconds,5399);
 data.limit=-1;assert.throws(()=>decode(JSON.stringify(s)));
 console.log("OK",n,"questions, mixing, cooldown and save");
 `,

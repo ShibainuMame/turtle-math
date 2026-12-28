@@ -3276,6 +3276,23 @@ body.still .delighted[data-gesture]>svg {animation:none!important}
   box-shadow:0 3px 8px #29638726;white-space:nowrap;
   font-size:clamp(13px,2vw,20px);
 }
+
+header.shopping {
+  position:sticky;top:0;flex-wrap:wrap;gap:6px;
+  padding:6px 3%;background:#d9f7f4;
+  border-radius:0 0 18px 18px;box-shadow:0 3px 8px #15516a22;
+}
+.shopping .capacity {flex:1 0 100%;margin:0 auto;gap:6px;text-align:center}
+.shopping .capacity label {padding:3px 4px;font-size:clamp(12px,3vw,16px)}
+.shopping .capacity progress {height:10px;margin:0}
+.shopping .balance {flex:1;justify-content:center;min-width:0}
+.shopping .profile {max-width:34%;overflow-wrap:anywhere}
+.shelf article .shortage {display:flex;flex-direction:column;gap:3px;align-items:center;
+  color:#843c2c;background:#fff0dc;border-radius:12px;padding:6px;font-size:14px}
+@media (min-width:900px) {
+  .shopping .capacity {flex:1 1 310px;order:1}
+  .shopping .gear {order:2}
+}
 </style>
   <body>
     <div id="sea"></div>
@@ -4430,16 +4447,22 @@ function playStatus(data, key, now = Date.now()) {
   const left = Math.max(0, data.limit - (active ? row.count : 0));
   return { left, seconds: left === 0 ? Math.ceil((row.until - now) / 1000) : 0 };
 }
-function completeSession(data, key, now = Date.now()) {
+function intervalEnd(data, row) {
+  const minutes = row.mastered && row.count >= data.limit ? Math.max(60, data.minutes) : data.minutes;
+  return row.last + minutes * 60000;
+}
+function completeSession(data, key, now = Date.now(), mastered = false) {
   if (!data.enabled) return;
   const { left } = playStatus(data, key, now);
-  if (left)
-    data.plays[key] = { count: data.limit - left + 1, last: now, until: now + data.minutes * 60000 };
+  if (left) {
+    const row = { count: data.limit - left + 1, last: now, mastered };
+    data.plays[key] = { ...row, until: intervalEnd(data, row) };
+  }
 }
 function updateInterval(data, limit, minutes, enabled, now = Date.now()) {
   for (const [key, row] of Object.entries(data.plays)) {
     if (row.until <= now) delete data.plays[key];
-    else row.until = row.last + minutes * 60000;
+    else row.until = intervalEnd({ limit, minutes }, row);
   }
   Object.assign(data, { limit, minutes, enabled });
 }
@@ -5560,7 +5583,7 @@ let ambientClip, ambientTimer, ambientPlace, lastAmbient, cueTimer;
 const between = (lo, hi) => 1000 * (lo + Math.random() * (hi - lo));
 function ambientGain() {
   if (!ambientClip) return;
-  const level = (state.volume.ambient / 100) * (wonderSpeaking() ? 0.17 : friendChannel ? 0.48 : 1);
+  const level = Math.pow(state.volume.ambient / 100, 0.7) * (wonderSpeaking() ? 0.17 : friendChannel ? 0.48 : 1);
   ambientClip.node.gain.setTargetAtTime(level, audio.currentTime, 0.065);
 }
 function silenceNature(immediate = false) {
@@ -6060,6 +6083,11 @@ function itemArt(id) {
 }
 let cat = 0,
   pay = 0;
+function missingCoins(costs) {
+  const needs = costs.map((n, i) => n - state[routes[i].wallet])
+    .map((n, i) => n > 0 ? "<span>" + token(i) + "あと " + n + "まい</span>" : "").join("");
+  return needs ? '<small class="cost shortage">コインが たりないよ' + needs + '</small>' : "";
+}
 function store(bag = false, message = "") {
   if (cat === 0) refreshMenu();
   const list =
@@ -6094,7 +6122,7 @@ function store(bag = false, message = "") {
             .join("") +
           "</div>"
         : "") +
-      (bag && ![2, 3].includes(cat) ? "" : tankGauges()) +
+      (bag && [2, 3].includes(cat) ? tankGauges() : "") +
       (cat === 0 ? menuBanner() : "") +
       '<p class="bubble" role="status">' +
       message +
@@ -6126,9 +6154,13 @@ function store(bag = false, message = "") {
               "</small>" +
               btn("use:" + id, largeDecor(id) ? "おく ばしょ" : verb, on ? "" : "primary");
           if (!own && !bag && price) {
-            if (!locked)
-              body += '<small class="cost">' + tag + "</small>" + btn("buy:" + id, "かう", "primary");
-            if (limited[id] !== undefined || costs.some((n, i) => n > state[routes[i].wallet]))
+            const missing = missingCoins(costs);
+            if (!locked) {
+              body += '<small class="cost">' + tag + "</small>";
+              if (!missing && !fitsTank(state, item)) body += "<small>おくには いれかえてね</small>";
+              body += missing || btn("buy:" + id, "かう", "primary");
+            }
+            if (limited[id] !== undefined || missing)
               body += links;
           }
           return `<article><button class="sample kind${lookup(id).cat} ${id}" data-do="preview:${id}" aria-label="${name}を みる">${dresses.includes(id) || id === "wizard" || id === "suit" ? turtle("", id) : svg(itemArt(id))}</button>${name}${sizeTag(lookup(id))}${body}</article>`;
@@ -6381,7 +6413,10 @@ function mealCard(item) {
   const free = state.items.includes(id);
   const stocked = free || state.stock[id] > 0;
   const cost = free ? "むりょう" : token(pay) + price;
-  const buyButton = !free && state.bond >= level ? btn("buy:" + id, cost + " かう", "mealBuy") : "";
+  const missing = missingCoins(prices(item, pay));
+  const buyButton = !free && state.bond >= level
+    ? missing ? '<small class="cost">' + cost + '</small>' + missing : btn("buy:" + id, cost + " かう", "mealBuy")
+    : "";
   return `<article data-meal="${id}" class="mealCard ${id === menu.id ? "wanted" : ""}">
  <div class="mealState">${id === menu.id ? "おすすめ" : triedMeal(state, id) ? "たべたよ" : "はじめて"}</div>
  <button class="sample kind0" data-do="preview:${id}" aria-label="${name}を みる">${svg(itemArt(id))}</button>
@@ -6664,7 +6699,7 @@ function upgrade(old) {
     bond: 1,
     music: old.sound,
     voice: old.sound,
-    volume: { ambient: 30, music: 30, sound: 55, voice: 75 },
+    volume: { ambient: 85, music: 30, sound: 55, voice: 75 },
   };
 }
 // Older saves have per-round results only for the three most recent sessions.
@@ -6706,7 +6741,7 @@ function readGame(raw) {
     model.lessons = data.lessons;
   }
   const s = { ...model, ...data };
-  if (s.volume && typeof s.volume === "object" && !Object.hasOwn(s.volume, "ambient")) s.volume.ambient = 30;
+  if (s.volume && typeof s.volume === "object" && !Object.hasOwn(s.volume, "ambient")) s.volume.ambient = 85;
   const all = [...catalog.keys()];
   const validList = (a, values) =>
     Array.isArray(a) && new Set(a).size === a.length && a.every((id) => values.includes(id));
@@ -6962,7 +6997,8 @@ function validateLessons(data) {
       !natural(v.count) ||
       v.count > 99 ||
       ![v.last, v.until].every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 8640000000000000) ||
-      v.until !== v.last + data.minutes * 60000
+      (v.mastered !== undefined && typeof v.mastered !== "boolean") ||
+      v.until !== intervalEnd(data, v)
     )
       throw Error("interval");
   }
@@ -7351,7 +7387,6 @@ function enter(k) {
   record.count++;
   record.first += Number(!g.miss);
   if (g.index === 9) {
-    completeSession(lessonData(state), lessonKey(level));
     memory(state, "route" + route);
     if (g.perfect) memory(state, "perfect");
     lastAction = "lesson";
@@ -7360,7 +7395,9 @@ function enter(k) {
     const before = trackData().badges[level].stars;
     g.record = trackData().badges[level].rounds > 0 && g.first > personalBest(trackData(), level);
     g.unlocked = finishRound(trackData(), level, g.first);
-    g.won = trackData().badges[level].stars > before;
+    const stars = trackData().badges[level].stars;
+    g.won = stars > before;
+    completeSession(lessonData(state), lessonKey(level), Date.now(), stars >= gate.stars);
   }
   save();
   const scene = bonus ? "combo" : g.index === 8 ? "one" : "yes";
@@ -7528,7 +7565,7 @@ const visitorArt = (() => {
   const turn = (n, f) => repeat(n, (i) => group("rotate(" + (i * 360) / n + " 40 40)", f(i)));
   const place = (x, y, s, body) => group("translate(" + x + " " + y + ") scale(" + s + ")", body);
   const shineUp = (body) => movingArt("twinkle", body);
-  const face = (x, y, k = 1) =>
+  const face = (x, y, k = 1, smile = true) =>
     place(
       x,
       y,
@@ -7540,7 +7577,7 @@ const visitorArt = (() => {
             dot(i * 10 - 1, -1, 1.2, white) +
             oval(i * 15, 5, 4, 2, pink),
         )
-        .join("") + line("M-4 4Q0 9 4 4", edge, 1.9),
+        .join("") + (smile ? line("M-4 4Q0 9 4 4", edge, 1.9) : ""),
     );
   const base = (c = "#75c985") => ball(40, 68, 36, 8, c) + oval(40, 67, 27, 4, "#28487638");
   const gate = (x, y, k) =>
@@ -7832,9 +7869,10 @@ const visitorArt = (() => {
         (pony
           ? p("M8 25Q18 6 41 19L48 36Q35 34 32 23Q22 31 8 25", lilac)
           : p("M14 20L26 10L23 18L34 13L32 23", gold)) +
-        face(24, 33, 0.86) +
+        face(24, 33, 0.86, !pony) +
         (pony
-          ? oval(23, 43, 8, 4, pink) + dot(19, 42, 1, edge) + dot(26, 42, 1, edge)
+          ? oval(24, 42, 9, 6, pink) + dot(20.5, 40, 1, edge) + dot(27.5, 40, 1, edge) +
+            line("M21 43Q24 47 27 43", edge, 1.7)
           : p("M18 38L25 35L32 38L24 45Z", gold)),
     );
   Object.assign(art, {
@@ -11173,6 +11211,7 @@ let state = load();
 let page = "home",
   timer;
 function header() {
+  $("header").classList.toggle("shopping", page === "shop");
   document.body.classList.toggle("still", !state.motion);
   $("header").innerHTML =
     btn(
@@ -11195,6 +11234,7 @@ function header() {
       .join("") +
     "</div>" +
     btn("settings", icon("gear") + '<span class="sr">せってい</span>', "gear");
+  if (page === "shop") $("header").insertAdjacentHTML("beforeend", tankGauges());
   $("#name").textContent = state.name;
 }
 function hungryNow() {
@@ -11310,6 +11350,7 @@ function settings() {
  <label><input type="checkbox" id="useBreak" ${prefs.enabled ? "checked" : ""}>インターバルを使う</label><br>
  <label>完了回数 <input id="times" type="number" min="1" max="99" value="${prefs.limit}"> 回</label>
  <label>休憩時間 <input id="minutes" type="number" min="1" max="1440" value="${prefs.minutes}"> 分</label><br>
+ 星3つのレベルは、設定回数に達すると最低60分休みます。<br>
  ${btn("applyBreak", "保存する", "primary")}<p id="breakResult" role="status"></p></details>
  ${[...state.routes, ...prefs.puzzles].every((p) => p.open === p.stats.length - 1) ? "すべての レベルが あいています" : btn("unlock", "全レベルを解放")}<br>
  ${btn("backup", "バックアップ")}${btn("restore", "ふくげん")}

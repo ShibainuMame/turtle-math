@@ -273,7 +273,7 @@ let ambientClip, ambientTimer, ambientPlace, lastAmbient, cueTimer;
 const between = (lo, hi) => 1000 * (lo + Math.random() * (hi - lo));
 function ambientGain() {
   if (!ambientClip) return;
-  const level = (state.volume.ambient / 100) * (wonderSpeaking() ? 0.17 : friendChannel ? 0.48 : 1);
+  const level = Math.pow(state.volume.ambient / 100, 0.7) * (wonderSpeaking() ? 0.17 : friendChannel ? 0.48 : 1);
   ambientClip.node.gain.setTargetAtTime(level, audio.currentTime, 0.065);
 }
 function silenceNature(immediate = false) {

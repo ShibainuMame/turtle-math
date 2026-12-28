@@ -28,7 +28,7 @@ function upgrade(old) {
     bond: 1,
     music: old.sound,
     voice: old.sound,
-    volume: { ambient: 30, music: 30, sound: 55, voice: 75 },
+    volume: { ambient: 85, music: 30, sound: 55, voice: 75 },
   };
 }
 // Older saves have per-round results only for the three most recent sessions.
@@ -70,7 +70,7 @@ function readGame(raw) {
     model.lessons = data.lessons;
   }
   const s = { ...model, ...data };
-  if (s.volume && typeof s.volume === "object" && !Object.hasOwn(s.volume, "ambient")) s.volume.ambient = 30;
+  if (s.volume && typeof s.volume === "object" && !Object.hasOwn(s.volume, "ambient")) s.volume.ambient = 85;
   const all = [...catalog.keys()];
   const validList = (a, values) =>
     Array.isArray(a) && new Set(a).size === a.length && a.every((id) => values.includes(id));
@@ -326,7 +326,8 @@ function validateLessons(data) {
       !natural(v.count) ||
       v.count > 99 ||
       ![v.last, v.until].every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 8640000000000000) ||
-      v.until !== v.last + data.minutes * 60000
+      (v.mastered !== undefined && typeof v.mastered !== "boolean") ||
+      v.until !== intervalEnd(data, v)
     )
       throw Error("interval");
   }

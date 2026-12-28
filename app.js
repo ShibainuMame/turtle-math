@@ -5,6 +5,7 @@ let state = load();
 let page = "home",
   timer;
 function header() {
+  $("header").classList.toggle("shopping", page === "shop");
   document.body.classList.toggle("still", !state.motion);
   $("header").innerHTML =
     btn(
@@ -27,6 +28,7 @@ function header() {
       .join("") +
     "</div>" +
     btn("settings", icon("gear") + '<span class="sr">せってい</span>', "gear");
+  if (page === "shop") $("header").insertAdjacentHTML("beforeend", tankGauges());
   $("#name").textContent = state.name;
 }
 function hungryNow() {
@@ -142,6 +144,7 @@ function settings() {
  <label><input type="checkbox" id="useBreak" ${prefs.enabled ? "checked" : ""}>インターバルを使う</label><br>
  <label>完了回数 <input id="times" type="number" min="1" max="99" value="${prefs.limit}"> 回</label>
  <label>休憩時間 <input id="minutes" type="number" min="1" max="1440" value="${prefs.minutes}"> 分</label><br>
+ 星3つのレベルは、設定回数に達すると最低60分休みます。<br>
  ${btn("applyBreak", "保存する", "primary")}<p id="breakResult" role="status"></p></details>
  ${[...state.routes, ...prefs.puzzles].every((p) => p.open === p.stats.length - 1) ? "すべての レベルが あいています" : btn("unlock", "全レベルを解放")}<br>
  ${btn("backup", "バックアップ")}${btn("restore", "ふくげん")}

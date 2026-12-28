@@ -171,16 +171,22 @@ function playStatus(data, key, now = Date.now()) {
   const left = Math.max(0, data.limit - (active ? row.count : 0));
   return { left, seconds: left === 0 ? Math.ceil((row.until - now) / 1000) : 0 };
 }
-function completeSession(data, key, now = Date.now()) {
+function intervalEnd(data, row) {
+  const minutes = row.mastered && row.count >= data.limit ? Math.max(60, data.minutes) : data.minutes;
+  return row.last + minutes * 60000;
+}
+function completeSession(data, key, now = Date.now(), mastered = false) {
   if (!data.enabled) return;
   const { left } = playStatus(data, key, now);
-  if (left)
-    data.plays[key] = { count: data.limit - left + 1, last: now, until: now + data.minutes * 60000 };
+  if (left) {
+    const row = { count: data.limit - left + 1, last: now, mastered };
+    data.plays[key] = { ...row, until: intervalEnd(data, row) };
+  }
 }
 function updateInterval(data, limit, minutes, enabled, now = Date.now()) {
   for (const [key, row] of Object.entries(data.plays)) {
     if (row.until <= now) delete data.plays[key];
-    else row.until = row.last + minutes * 60000;
+    else row.until = intervalEnd({ limit, minutes }, row);
   }
   Object.assign(data, { limit, minutes, enabled });
 }

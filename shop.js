@@ -198,6 +198,11 @@ function itemArt(id) {
 }
 let cat = 0,
   pay = 0;
+function missingCoins(costs) {
+  const needs = costs.map((n, i) => n - state[routes[i].wallet])
+    .map((n, i) => n > 0 ? "<span>" + token(i) + "あと " + n + "まい</span>" : "").join("");
+  return needs ? '<small class="cost shortage">コインが たりないよ' + needs + '</small>' : "";
+}
 function store(bag = false, message = "") {
   if (cat === 0) refreshMenu();
   const list =
@@ -232,7 +237,7 @@ function store(bag = false, message = "") {
             .join("") +
           "</div>"
         : "") +
-      (bag && ![2, 3].includes(cat) ? "" : tankGauges()) +
+      (bag && [2, 3].includes(cat) ? tankGauges() : "") +
       (cat === 0 ? menuBanner() : "") +
       '<p class="bubble" role="status">' +
       message +
@@ -264,9 +269,13 @@ function store(bag = false, message = "") {
               "</small>" +
               btn("use:" + id, largeDecor(id) ? "おく ばしょ" : verb, on ? "" : "primary");
           if (!own && !bag && price) {
-            if (!locked)
-              body += '<small class="cost">' + tag + "</small>" + btn("buy:" + id, "かう", "primary");
-            if (limited[id] !== undefined || costs.some((n, i) => n > state[routes[i].wallet]))
+            const missing = missingCoins(costs);
+            if (!locked) {
+              body += '<small class="cost">' + tag + "</small>";
+              if (!missing && !fitsTank(state, item)) body += "<small>おくには いれかえてね</small>";
+              body += missing || btn("buy:" + id, "かう", "primary");
+            }
+            if (limited[id] !== undefined || missing)
               body += links;
           }
           return `<article><button class="sample kind${lookup(id).cat} ${id}" data-do="preview:${id}" aria-label="${name}を みる">${dresses.includes(id) || id === "wizard" || id === "suit" ? turtle("", id) : svg(itemArt(id))}</button>${name}${sizeTag(lookup(id))}${body}</article>`;
@@ -519,7 +528,10 @@ function mealCard(item) {
   const free = state.items.includes(id);
   const stocked = free || state.stock[id] > 0;
   const cost = free ? "むりょう" : token(pay) + price;
-  const buyButton = !free && state.bond >= level ? btn("buy:" + id, cost + " かう", "mealBuy") : "";
+  const missing = missingCoins(prices(item, pay));
+  const buyButton = !free && state.bond >= level
+    ? missing ? '<small class="cost">' + cost + '</small>' + missing : btn("buy:" + id, cost + " かう", "mealBuy")
+    : "";
   return `<article data-meal="${id}" class="mealCard ${id === menu.id ? "wanted" : ""}">
  <div class="mealState">${id === menu.id ? "おすすめ" : triedMeal(state, id) ? "たべたよ" : "はじめて"}</div>
  <button class="sample kind0" data-do="preview:${id}" aria-label="${name}を みる">${svg(itemArt(id))}</button>

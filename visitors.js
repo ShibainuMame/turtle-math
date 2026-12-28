@@ -14,7 +14,7 @@ const visitorArt = (() => {
   const turn = (n, f) => repeat(n, (i) => group("rotate(" + (i * 360) / n + " 40 40)", f(i)));
   const place = (x, y, s, body) => group("translate(" + x + " " + y + ") scale(" + s + ")", body);
   const shineUp = (body) => movingArt("twinkle", body);
-  const face = (x, y, k = 1) =>
+  const face = (x, y, k = 1, smile = true) =>
     place(
       x,
       y,
@@ -26,7 +26,7 @@ const visitorArt = (() => {
             dot(i * 10 - 1, -1, 1.2, white) +
             oval(i * 15, 5, 4, 2, pink),
         )
-        .join("") + line("M-4 4Q0 9 4 4", edge, 1.9),
+        .join("") + (smile ? line("M-4 4Q0 9 4 4", edge, 1.9) : ""),
     );
   const base = (c = "#75c985") => ball(40, 68, 36, 8, c) + oval(40, 67, 27, 4, "#28487638");
   const gate = (x, y, k) =>
@@ -318,9 +318,10 @@ const visitorArt = (() => {
         (pony
           ? p("M8 25Q18 6 41 19L48 36Q35 34 32 23Q22 31 8 25", lilac)
           : p("M14 20L26 10L23 18L34 13L32 23", gold)) +
-        face(24, 33, 0.86) +
+        face(24, 33, 0.86, !pony) +
         (pony
-          ? oval(23, 43, 8, 4, pink) + dot(19, 42, 1, edge) + dot(26, 42, 1, edge)
+          ? oval(24, 42, 9, 6, pink) + dot(20.5, 40, 1, edge) + dot(27.5, 40, 1, edge) +
+            line("M21 43Q24 47 27 43", edge, 1.7)
           : p("M18 38L25 35L32 38L24 45Z", gold)),
     );
   Object.assign(art, {

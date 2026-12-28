@@ -122,7 +122,7 @@ vm.runInContext(`
  delete original.volume.ambient;
  original.volume.sound=42;
  const migrated=decode(JSON.stringify(original));
- assert.equal(migrated.volume.ambient,30);
+ assert.equal(migrated.volume.ambient,85);
  delete migrated.volume.ambient;
  assert.deepEqual(migrated,original);
  original.volume.ambient=101;

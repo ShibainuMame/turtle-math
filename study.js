@@ -381,7 +381,6 @@ function enter(k) {
   record.count++;
   record.first += Number(!g.miss);
   if (g.index === 9) {
-    completeSession(lessonData(state), lessonKey(level));
     memory(state, "route" + route);
     if (g.perfect) memory(state, "perfect");
     lastAction = "lesson";
@@ -390,7 +389,9 @@ function enter(k) {
     const before = trackData().badges[level].stars;
     g.record = trackData().badges[level].rounds > 0 && g.first > personalBest(trackData(), level);
     g.unlocked = finishRound(trackData(), level, g.first);
-    g.won = trackData().badges[level].stars > before;
+    const stars = trackData().badges[level].stars;
+    g.won = stars > before;
+    completeSession(lessonData(state), lessonKey(level), Date.now(), stars >= gate.stars);
   }
   save();
   const scene = bonus ? "combo" : g.index === 8 ? "one" : "yes";

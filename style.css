@@ -3267,3 +3267,20 @@ body.still .delighted[data-gesture]>svg {animation:none!important}
   box-shadow:0 3px 8px #29638726;white-space:nowrap;
   font-size:clamp(13px,2vw,20px);
 }
+
+header.shopping {
+  position:sticky;top:0;flex-wrap:wrap;gap:6px;
+  padding:6px 3%;background:#d9f7f4;
+  border-radius:0 0 18px 18px;box-shadow:0 3px 8px #15516a22;
+}
+.shopping .capacity {flex:1 0 100%;margin:0 auto;gap:6px;text-align:center}
+.shopping .capacity label {padding:3px 4px;font-size:clamp(12px,3vw,16px)}
+.shopping .capacity progress {height:10px;margin:0}
+.shopping .balance {flex:1;justify-content:center;min-width:0}
+.shopping .profile {max-width:34%;overflow-wrap:anywhere}
+.shelf article .shortage {display:flex;flex-direction:column;gap:3px;align-items:center;
+  color:#843c2c;background:#fff0dc;border-radius:12px;padding:6px;font-size:14px}
+@media (min-width:900px) {
+  .shopping .capacity {flex:1 1 310px;order:1}
+  .shopping .gear {order:2}
+}
