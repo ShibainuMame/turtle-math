@@ -3308,6 +3308,21 @@ header.shopping {
   .showcase:has(.previewMoney) .sample {height:58px;width:58px;margin:3px auto}
   .showcase:has(.previewMoney) .capacity {margin:4px auto}
 }
+
+/* Keep the aquarium visible, but let only the explicit skip control receive taps. */
+.wonderGuard {
+  position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;
+  justify-content:center;padding:0 2vw max(2vh,env(safe-area-inset-bottom));
+  touch-action:manipulation;
+}
+.wonderGuard > div {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 12px 14px 20px;background:#f2fffc;width:min(96vw,580px);
+  box-shadow:0 4px 18px #16446540;border-radius:24px;color:#175471;
+  font-size:clamp(15px,2.3vw,21px);font-weight:bold;
+}
+.wonderGuard button {flex:none;min-height:48px;background:#ffdf74;font-size:18px;padding:8px 14px}
+main[inert] .home nav {visibility:hidden}
 </style>
   <body>
     <div id="sea"></div>
@@ -9740,7 +9755,31 @@ function checkDiscoveries(book, record, stamp, list=wonders) {
 const wonderTrial = false;
 const wonderKey = storageKey + ".visitDraw";
 let wonderWait, wonderEnd, wonderScene;
+let wonderGuard;
+function guardWonder(waiting) {
+  if (!wonderGuard) {
+    wonderGuard = document.createElement("div");
+    wonderGuard.className = "wonderGuard";
+    wonderGuard.innerHTML = '<div><span role="status"></span><button type="button" data-do="skipWonder">スキップ</button></div>';
+    document.body.append(wonderGuard);
+    for (const el of document.querySelectorAll("header,main")) el.setAttribute("inert", "");
+  }
+  wonderGuard.querySelector("span").textContent = waiting ? "もうすぐ なにか おこるよ！" : "ふしぎな できごと";
+}
+function skipWonder() {
+  if (wonderScene) {
+    stopVoice();
+    resetPose(pool);
+    pool.say.textContent = "また あそぼうね！";
+  }
+  stopWonder();
+}
 function stopWonder() {
+  if (wonderGuard) {
+    wonderGuard.remove();
+    wonderGuard = null;
+    for (const el of document.querySelectorAll("header,main")) el.removeAttribute("inert");
+  }
   stopCue();
   clearTimeout(wonderWait);
   wonderWait = undefined;
@@ -9765,7 +9804,7 @@ function scheduleWonder(callback, delay) {
   }, delay);
 }
 function wonderVisit(completed = false) {
-  if (wonderTrial || document.hidden || page !== "home" || locked || wonderScene || wonderWait != null)
+  if (wonderTrial || pool?.activity || document.hidden || page !== "home" || locked || wonderScene || wonderWait != null)
     return;
   // A lesson replaces the ordinary roll on this return, without changing its clock.
   if (!completed) {
@@ -9781,6 +9820,7 @@ function wonderVisit(completed = false) {
   const bg = state.tank.find((id) => lookup(id).cat === 4);
   const w = drawWonder(bg);
   if (!w) return;
+  guardWonder(true);
   const delay = 5000 + Math.random() * (completed ? 10000 : 25000);
   function waitForPraise() {
     if (completed && wonderSpeaking()) scheduleWonder(waitForPraise, 200);
@@ -9818,11 +9858,14 @@ function wonderLine(w) {
   return address("pet", lines.wonder[w.index * 3 + bag.last]);
 }
 function showWonder(w, replay = false) {
-  if (page !== "home" || !pool || document.hidden || wonderScene || $("dialog[open]")) return;
-  if (pool.food || pool.activity || (!replay && (wonderSpeaking() || pool.mode === "react"))) {
-    if (!pool.activity) scheduleWonder(() => showWonder(w, replay), 800);
+  if (wonderScene) return;
+  if (page !== "home" || !pool || document.hidden || pool.activity) return stopWonder();
+  if ($("dialog[open]")) return scheduleWonder(() => showWonder(w, replay), 800);
+  if (pool.food || (!replay && (wonderSpeaking() || pool.mode === "react"))) {
+    scheduleWonder(() => showWonder(w, replay), 800);
     return;
   }
+  guardWonder(false);
   const seconds = [7, 10, 13][w.rank];
   const el = (wonderScene = document.createElement("div"));
   el.className = "wonderScene tier" + w.rank;
@@ -11319,7 +11362,7 @@ function home(message = "", mood = "", food = "", replay = false, layout=state, 
   meters();
   clearTimeout(timer);
   startPool(finishing ? "" : message, finishing ? "" : mood, food);
-  if (!food && !replay) wonderVisit(completed);
+  if (!food && !replay && !activityMode) wonderVisit(completed);
   if (!replay) planSecret();
   if (completed) {
     playCheerUntil = 0;
@@ -11469,7 +11512,7 @@ setInterval(() => {
   if (!document.hidden) updateMealBoard();
   if (document.hidden || page !== "home") return;
   meters();
-  if (secretScene || wonderScene || pool.activity || currentVoice || pool.food || pool.mode === "react") return;
+  if (secretScene || wonderGuard || pool.activity || currentVoice || pool.food || pool.mode === "react") return;
   if (!pool.food && !pool.activity && !currentVoice && hungryNow()) {
     const text = address("pet", appetiteLine(belly(state)));
     respond(text, bellyMood(text));
@@ -11504,7 +11547,7 @@ document.oninput = (e) => {
 };
 document.onclick = (e) => {
   const action = e.target.closest("button")?.dataset.do;
-  if (!action) return;
+  if (!action || (wonderGuard && action !== "skipWonder")) return;
   const [a, v] = action.split(":");
   if (
     !["friend", "preview", "nature", "song", "start", "rehearse", "pet"].includes(a) &&
@@ -11514,6 +11557,7 @@ document.onclick = (e) => {
   const actions = {
     secrets: secretBook,
     keepsakes: giftBook,
+    skipWonder,
     skipSecret: interruptSecret,
     secret: ()=>replaySecret(v),
     wonders: wonderBook,

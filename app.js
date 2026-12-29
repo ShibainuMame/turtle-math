@@ -64,7 +64,7 @@ function home(message = "", mood = "", food = "", replay = false, layout=state, 
   meters();
   clearTimeout(timer);
   startPool(finishing ? "" : message, finishing ? "" : mood, food);
-  if (!food && !replay) wonderVisit(completed);
+  if (!food && !replay && !activityMode) wonderVisit(completed);
   if (!replay) planSecret();
   if (completed) {
     playCheerUntil = 0;
@@ -214,7 +214,7 @@ setInterval(() => {
   if (!document.hidden) updateMealBoard();
   if (document.hidden || page !== "home") return;
   meters();
-  if (secretScene || wonderScene || pool.activity || currentVoice || pool.food || pool.mode === "react") return;
+  if (secretScene || wonderGuard || pool.activity || currentVoice || pool.food || pool.mode === "react") return;
   if (!pool.food && !pool.activity && !currentVoice && hungryNow()) {
     const text = address("pet", appetiteLine(belly(state)));
     respond(text, bellyMood(text));
@@ -249,7 +249,7 @@ document.oninput = (e) => {
 };
 document.onclick = (e) => {
   const action = e.target.closest("button")?.dataset.do;
-  if (!action) return;
+  if (!action || (wonderGuard && action !== "skipWonder")) return;
   const [a, v] = action.split(":");
   if (
     !["friend", "preview", "nature", "song", "start", "rehearse", "pet"].includes(a) &&
@@ -259,6 +259,7 @@ document.onclick = (e) => {
   const actions = {
     secrets: secretBook,
     keepsakes: giftBook,
+    skipWonder,
     skipSecret: interruptSecret,
     secret: ()=>replaySecret(v),
     wonders: wonderBook,

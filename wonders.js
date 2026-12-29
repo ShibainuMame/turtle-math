@@ -76,7 +76,31 @@ function checkDiscoveries(book, record, stamp, list=wonders) {
 const wonderTrial = false;
 const wonderKey = storageKey + ".visitDraw";
 let wonderWait, wonderEnd, wonderScene;
+let wonderGuard;
+function guardWonder(waiting) {
+  if (!wonderGuard) {
+    wonderGuard = document.createElement("div");
+    wonderGuard.className = "wonderGuard";
+    wonderGuard.innerHTML = '<div><span role="status"></span><button type="button" data-do="skipWonder">スキップ</button></div>';
+    document.body.append(wonderGuard);
+    for (const el of document.querySelectorAll("header,main")) el.setAttribute("inert", "");
+  }
+  wonderGuard.querySelector("span").textContent = waiting ? "もうすぐ なにか おこるよ！" : "ふしぎな できごと";
+}
+function skipWonder() {
+  if (wonderScene) {
+    stopVoice();
+    resetPose(pool);
+    pool.say.textContent = "また あそぼうね！";
+  }
+  stopWonder();
+}
 function stopWonder() {
+  if (wonderGuard) {
+    wonderGuard.remove();
+    wonderGuard = null;
+    for (const el of document.querySelectorAll("header,main")) el.removeAttribute("inert");
+  }
   stopCue();
   clearTimeout(wonderWait);
   wonderWait = undefined;
@@ -101,7 +125,7 @@ function scheduleWonder(callback, delay) {
   }, delay);
 }
 function wonderVisit(completed = false) {
-  if (wonderTrial || document.hidden || page !== "home" || locked || wonderScene || wonderWait != null)
+  if (wonderTrial || pool?.activity || document.hidden || page !== "home" || locked || wonderScene || wonderWait != null)
     return;
   // A lesson replaces the ordinary roll on this return, without changing its clock.
   if (!completed) {
@@ -117,6 +141,7 @@ function wonderVisit(completed = false) {
   const bg = state.tank.find((id) => lookup(id).cat === 4);
   const w = drawWonder(bg);
   if (!w) return;
+  guardWonder(true);
   const delay = 5000 + Math.random() * (completed ? 10000 : 25000);
   function waitForPraise() {
     if (completed && wonderSpeaking()) scheduleWonder(waitForPraise, 200);
@@ -154,11 +179,14 @@ function wonderLine(w) {
   return address("pet", lines.wonder[w.index * 3 + bag.last]);
 }
 function showWonder(w, replay = false) {
-  if (page !== "home" || !pool || document.hidden || wonderScene || $("dialog[open]")) return;
-  if (pool.food || pool.activity || (!replay && (wonderSpeaking() || pool.mode === "react"))) {
-    if (!pool.activity) scheduleWonder(() => showWonder(w, replay), 800);
+  if (wonderScene) return;
+  if (page !== "home" || !pool || document.hidden || pool.activity) return stopWonder();
+  if ($("dialog[open]")) return scheduleWonder(() => showWonder(w, replay), 800);
+  if (pool.food || (!replay && (wonderSpeaking() || pool.mode === "react"))) {
+    scheduleWonder(() => showWonder(w, replay), 800);
     return;
   }
+  guardWonder(false);
   const seconds = [7, 10, 13][w.rank];
   const el = (wonderScene = document.createElement("div"));
   el.className = "wonderScene tier" + w.rank;

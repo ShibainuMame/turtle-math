@@ -3299,3 +3299,18 @@ header.shopping {
   .showcase:has(.previewMoney) .sample {height:58px;width:58px;margin:3px auto}
   .showcase:has(.previewMoney) .capacity {margin:4px auto}
 }
+
+/* Keep the aquarium visible, but let only the explicit skip control receive taps. */
+.wonderGuard {
+  position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;
+  justify-content:center;padding:0 2vw max(2vh,env(safe-area-inset-bottom));
+  touch-action:manipulation;
+}
+.wonderGuard > div {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 12px 14px 20px;background:#f2fffc;width:min(96vw,580px);
+  box-shadow:0 4px 18px #16446540;border-radius:24px;color:#175471;
+  font-size:clamp(15px,2.3vw,21px);font-weight:bold;
+}
+.wonderGuard button {flex:none;min-height:48px;background:#ffdf74;font-size:18px;padding:8px 14px}
+main[inert] .home nav {visibility:hidden}

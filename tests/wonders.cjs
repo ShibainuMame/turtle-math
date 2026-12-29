@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const context = vm.createContext({
   assert,
   console,
-  document: { addEventListener() {} },
+  document: { addEventListener() {}, body: { append() {} }, querySelectorAll: () => [], createElement: () => ({querySelector: () => ({}),remove() {}}) },
   window: { addEventListener() {} },
   address: (_, s) => s,
 });
@@ -53,7 +53,7 @@ for(const w of wonders){
  assert.equal(new Set(bag.slice(0,3)).size,3);assert.notEqual(bag[2],bag[3]);
  assert(bag.every(s=>clips.has(s)));
 }
-let state=fresh(),page="home",now=10000000,draws=0,claim;
+let pool=null,state=fresh(),page="home",now=10000000,draws=0,claim;
 const localStorage={getItem:()=>claim??null,setItem:(k,v)=>claim=v};
 Date.now=()=>now;
 Math.random=()=>{draws++;return .7};
@@ -98,7 +98,7 @@ assert.equal(pending.ms,200);
 advance();assert.equal(pending.ms,200);
 currentVoice=null;advance();assert.equal(pending.ms,5000);
 wonderVisit(true);assert.equal(pending.ms,5000);
-stopWonder();assert(!pending);
+assert(wonderGuard);skipWonder();assert(!pending && !wonderGuard);
 sample.push(0,.99,0,.99999);
 wonderVisit(true);assert(pending.ms>14999&&pending.ms<=15000);
 stopWonder();
