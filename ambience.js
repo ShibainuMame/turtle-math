@@ -41,10 +41,10 @@ const soundscapes = {
   jurassic: [2, 12, 13, 14, 25, 26, 27],
 };
 const soundIntervals = [
-  [15, 40, [0, 1, 2, 9, 15, 18, 20, 23]],
-  [30, 90, [3, 4, 5, 6, 11, 12, 13, 16, 17, 19, 21, 22, 24, 27]],
-  [60, 180, [7, 10, 14, 26]],
-  [180, 300, [8, 25]],
+  [5, 15, [0, 1, 2, 9, 15, 18, 20, 23]],
+  [15, 35, [3, 4, 5, 6, 11, 12, 13, 16, 17, 19, 21, 22, 24, 27]],
+  [25, 60, [7, 10, 14, 26]],
+  [60, 120, [8, 25]],
 ];
 const sceneCues = {
   whale: 8,
@@ -273,7 +273,9 @@ let ambientClip, ambientTimer, ambientPlace, lastAmbient, cueTimer;
 const between = (lo, hi) => 1000 * (lo + Math.random() * (hi - lo));
 function ambientGain() {
   if (!ambientClip) return;
-  const level = Math.pow(state.volume.ambient / 100, 0.7) * (wonderSpeaking() ? 0.17 : friendChannel ? 0.48 : 1);
+  const boost = ambientClip.kind === "event" ? 1 : 1.5;
+  const level = boost * Math.pow(state.volume.ambient / 100, 0.7) *
+    (wonderSpeaking() ? 0.17 : friendChannel ? 0.48 : 1);
   ambientClip.node.gain.setTargetAtTime(level, audio.currentTime, 0.065);
 }
 function silenceNature(immediate = false) {
@@ -321,36 +323,50 @@ function sceneSound(id) {
     ["shoot", "shower"].includes(id) ? 280 : 1350,
   );
 }
+// Pause each background's clocks outside the visible home screen.
+const natureClocks = new Map();
+function pauseNature() {
+  clearTimeout(ambientTimer);
+  const groups = natureClocks.get(ambientPlace);
+  if (!groups) return;
+  const now = Date.now();
+  for (const g of groups) g.remaining = g.due - now;
+}
 function planNature(place) {
   const pool = soundscapes[place] || seaSounds;
-  const groups = soundIntervals
+  const groups = natureClocks.get(place) || soundIntervals
     .map(([lo, hi, ids]) => ({
-      lo,
-      hi,
-      ids: ids.filter((id) => pool.includes(id)),
-      due: Date.now() + between(lo, hi),
+      lo, hi, ids: ids.filter((id) => pool.includes(id)), remaining: between(lo, hi),
     }))
     .filter((g) => g.ids.length);
+  natureClocks.set(place, groups);
+  const start = Date.now();
+  for (const g of groups) g.due = start + g.remaining;
+  let welcome = true;
   function tick() {
+    if (secretScene || wonderScene || wonderSpeaking() || ambientClip || document.hidden ||
+        friendChannel) {
+      ambientTimer = setTimeout(tick, 1000);
+      return;
+    }
     const now = Date.now();
     groups.sort((a, b) => a.due - b.due);
-    let gap = 0;
-    if (groups[0].due <= now) {
-      if (secretScene || wonderScene || wonderSpeaking() || ambientClip || document.hidden) gap = 2500;
-      else {
-        const g = groups.find((g) => g.due <= now && g.ids.some((id) => id !== lastAmbient));
-        if (g) {
-          const choices = g.ids.filter((id) => id !== lastAmbient);
-          lastAmbient = choices[Math.floor(Math.random() * choices.length)];
-          playNature(lastAmbient, "home");
-          g.due = now + between(g.lo, g.hi);
-          gap = between(8, 12);
-        } else groups[0].due = now + between(6, 10);
-      }
+    const available = (g) => g.ids.some((id) => id !== lastAmbient);
+    // Give overdue sounds priority. Otherwise greet with a short, familiar sound.
+    let g = groups.find((g) => g.due <= now && available(g));
+    if (!g && welcome) g = groups.find((g) => g.lo === 5 && available(g)) ||
+      groups.find((g) => g.lo === 15 && available(g)) || groups.find(available);
+    welcome = false;
+    if (g) {
+      const choices = g.ids.filter((id) => id !== lastAmbient);
+      lastAmbient = choices[Math.floor(Math.random() * choices.length)];
+      playNature(lastAmbient, "home");
+      g.due = now + between(g.lo, g.hi);
     }
-    ambientTimer = setTimeout(tick, Math.max(gap, Math.min(...groups.map((g) => g.due - now))));
+    const next = Math.min(...groups.filter(available).map((g) => g.due));
+    ambientTimer = setTimeout(tick, Math.max(5000, next - now));
   }
-  tick();
+  ambientTimer = setTimeout(tick, between(2, 5));
 }
 function syncNature() {
   if (!audio) return;
@@ -358,7 +374,7 @@ function syncNature() {
   const place =
     on && page === "home" ? state.tank.find((id) => lookup(id).cat === 4) || "initial" : null;
   if (!on || ambientPlace !== place) {
-    clearTimeout(ambientTimer);
+    pauseNature();
     clearTimeout(cueTimer);
     silenceNature(!on);
     ambientPlace = place;

@@ -139,8 +139,7 @@ vm.runInContext(`
   assert(choices.every(i=>soundNames[i]));
   played=[];pending=undefined;
   planNature(bg);
-  const [min,max]=soundIntervals.find(row=>row[2].some(id=>choices.includes(id)));
-  assert(pending.ms>=min*1000 && pending.ms<=max*1000);
+  assert(pending.ms>=2000 && pending.ms<=5000);
   for(let i=0;i<500;i++){
    const {fn,ms}=pending;pending=undefined;
    assert(ms>0);
@@ -148,6 +147,18 @@ vm.runInContext(`
   }
   assert.deepEqual(new Set(played),new Set(choices));
  }
+ pending=undefined;
+ ambientPlace="initial";
+ planNature(ambientPlace);
+ now+=1000;
+ pauseNature();
+ assert(!pending);
+ const remaining=natureClocks.get(ambientPlace).map(g=>g.remaining);
+ now+=90000;
+ planNature(ambientPlace);
+ assert.deepEqual(natureClocks.get(ambientPlace).map(g=>g.due-now),remaining);
+ assert(pending.ms>=2000 && pending.ms<=5000);
+ pauseNature();
  console.log("OK ambient timers, coverage, cues, non-repetition and migrated volume");
 }
 `,context);
