@@ -14,11 +14,16 @@ function newScore() {
     answers: 0,
   };
 }
-function scoreAnswer(g, l) {
+function scoreAnswer(g, l, passed = false) {
   // Only settle the next unanswered position, never on rendering or navigation.
   if (g.done || g.index !== g.answers || g.index >= 10) return null;
   g.done = true;
   g.answers++;
+  if (passed) {
+    g.passed = g.miss = true;
+    g.streak = 0;
+    return { base: 0, bonus: 0, amount: 0 };
+  }
   if (g.rehearsal) {
     if (!g.miss) g.first++;
     return { base: 0, bonus: 0, amount: 0 };

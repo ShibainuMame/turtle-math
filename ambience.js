@@ -69,6 +69,59 @@ const sceneCues = {
   prismWhale: 8,
 };
 
+// A shared voiced source with moving vowel resonances, from open "a" to rounded "o".
+const lastRoar = new Map();
+function dinosaurVoice(ctx, out, start, kind, variation) {
+  const far = kind === 25;
+  const previous = lastRoar.get(kind);
+  const index = previous === undefined ? Math.floor(Math.random()*3) :
+    (previous + 1 + Math.floor(Math.random()*2)) % 3;
+  lastRoar.set(kind, index);
+  const [duration, contour] = [
+    [1.55, [134, 208, 224, 215, 198, 185, 151, 128]],
+    [1.32, [125, 162, 145, 175, 151, 165, 132, 115]],
+    [0.93, [142, 220, 247, 205, 149]],
+  ][index];
+  const d = duration * (far ? 1 : 0.55);
+  const t = start + (far ? 0.76 : 0.045);
+  const pitch = variation * (kind === "baby" ? 1.42 : kind === "trike" ? 1.12 : 1);
+  const throat = ctx.createOscillator();
+  const harmonics = Float32Array.from([0,1,.65,.47,.36,.29,.21,.16,.12,.09,.07,.05,.03]);
+  throat.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(harmonics.length), harmonics));
+  const level = ctx.createGain();
+  level.connect(out);
+  const peak = far ? .105 : .145;
+  level.gain.setValueAtTime(0,t);
+  for (let i=0; i<=40; i++) {
+    const u = i/40, x = u*(contour.length-1), j = Math.floor(x);
+    const hz = contour[j] + ((contour[j+1] ?? contour[j])-contour[j])*(x-j);
+    const trill = Math.sin(2*Math.PI*u*(index===1 ? 11 : 6.3));
+    throat.frequency.linearRampToValueAtTime(pitch*hz*(1+.025*trill), t+d*u);
+    const envelope = Math.min(1,u*8,(1-u)*(index===2 ? 5 : 2.2));
+    level.gain.linearRampToValueAtTime(peak*envelope*(1+trill*(index===1 ? .26 : .07)),t+d*u);
+  }
+  for (const [open, closed, q] of [[790,430,2],[1260,820,3.5]]) {
+    const vowel = ctx.createBiquadFilter();
+    vowel.type = "bandpass";
+    vowel.Q.value = q;
+    const scale = kind === "baby" ? 1.23 : 1;
+    vowel.frequency.setValueAtTime(closed*scale,t);
+    vowel.frequency.linearRampToValueAtTime((index===1 ? open*.72 : open)*scale,t+d*.18);
+    vowel.frequency.exponentialRampToValueAtTime(closed*scale,t+d*.76);
+    throat.connect(vowel).connect(level);
+  }
+  if (far) {
+    const echo = ctx.createDelay();
+    const tail = ctx.createGain();
+    echo.delayTime.value = .19;
+    tail.gain.value = .24;
+    level.connect(echo).connect(tail).connect(out);
+  }
+  throat.start(t);
+  throat.stop(t+d);
+  return t+d+(far ? .2 : 0);
+}
+
 // One shared noise buffer. Swept resonances model water, air and foliage.
 let airBuffer;
 function soundTexture(ctx, out, id, shift = 1) {
@@ -143,6 +196,14 @@ function soundTexture(ctx, out, id, shift = 1) {
       d * 0.34,
     );
   };
+  if (id === 25 || id === "baby" || id === "trike") {
+    if (id === 25 || id === "trike") {
+      air(0, .56, [220, 105], .18, .065);
+      if (id === 25) air(.47, .55, [195, 90], .16, .075);
+    }
+    air(id === 25 ? .76 : .04, .25, [380, 930, 530], .056, .054);
+    return Math.max(end, dinosaurVoice(ctx, out, start, id, variation));
+  }
   if (id === "inkBubbles") {
     drops(8, 1.05, 355);
     air(0, 0.55, [240, 950, 490], 0.09, 0.12);
@@ -207,7 +268,16 @@ function soundTexture(ctx, out, id, shift = 1) {
       breeze(760, 3, 1);
       break;
     case 12:
-      breeze(3000, 10, 0.21);
+      // A gust moves the branch first, then turns individual leaves.
+      for (const t of [0, 1.3 + Math.random() * .6]) {
+        const strength = .68 + Math.random() * .32;
+        air(t, 1.65, [340, 970, 480], .098 * strength, .55);
+        for (let i = 0; i < 6; i++) {
+          const hz = 1400 + Math.random() * 2300;
+          layer(t + .25 + Math.random() * .88, .16 + Math.random() * .31,
+            [hz * .5, hz, hz * .72], (.023 + Math.random() * .046) * strength, .04, 1.45);
+        }
+      }
       break;
     case 13:
       breeze(1420, 5, 0.65);
@@ -221,8 +291,16 @@ function soundTexture(ctx, out, id, shift = 1) {
       bells([880, 1320], 0.43, 2.2, 2.4);
       break;
     case 16:
-      breeze(2100, 12, 0.095);
-      bells([1046, 1318], 0.63, 0.9, 2);
+      for (const t of [0, .62 + Math.random() * .23]) {
+        for (let i = 0; i < 4; i++) {
+          air(t + i * .086, .18, [460, 1380, 660], .049 - i * .006, .035);
+        }
+      }
+      for (const [t, f] of [[.12, 784], [.33, 1175], [.86, 1568], [1.14, 1976]]) {
+        layer(t, 1.65, [f], .034, .016);
+        layer(t, .65, [f * 2.68], .007, .009);
+        layer(t + .09, 1.24, [f * 1.006], .012, .025);
+      }
       break;
     case 17:
       bells([392, 494, 587, 784, 988], 0.18, 1.6, 2);
@@ -251,19 +329,19 @@ function soundTexture(ctx, out, id, shift = 1) {
     case 24:
       bells([988, 1480], 0.65, 3, 3);
       break;
-    case 25:
-      air(0, 1, [150, 95], 0.2, 0.11);
-      air(0.63, 1, [160, 95], 0.2, 0.11);
-      call(0.88, 2.75, [186, 272, 247, 197, 188]);
-      break;
     case 26:
       call(0, 0.65, [780, 1220, 970]);
       call(0.74, 0.53, [896, 740, 1120]);
       call(1.51, 0.59, [1140, 820, 755]);
       break;
     case 27:
-      breeze(430, 4, 0.82);
-      breeze(2400, 7, 0.47);
+      air(0, 4.5, [180, 510, 320], .15, 1.45);
+      air(.85, 3.8, [410, 930, 360], .069, 1.42);
+      for (const t of [.62, 2.65 + Math.random() * .4]) {
+        const f = 1270 + Math.random() * 390;
+        layer(t, .38, [f, f * 1.43, f * .9], .024, .11);
+        layer(t + .34, .49, [f * 1.12, f * .81, f], .017, .14);
+      }
       break;
   }
   return end;

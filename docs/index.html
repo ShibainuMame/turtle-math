@@ -3323,6 +3323,18 @@ header.shopping {
 }
 .wonderGuard button {flex:none;min-height:48px;background:#ffdf74;font-size:18px;padding:8px 14px}
 main[inert] .home nav {visibility:hidden}
+
+.quiz .pass-question {
+  background: #d5ecff;
+  min-height: 48px;
+  min-width: 86px;
+}
+.pass-note p {
+  background: #fff5dd;
+  padding: 1em;
+  border-radius: 20px;
+  line-height: 1.8;
+}
 </style>
   <body>
     <div id="sea"></div>
@@ -4320,11 +4332,16 @@ function newScore() {
     answers: 0,
   };
 }
-function scoreAnswer(g, l) {
+function scoreAnswer(g, l, passed = false) {
   // Only settle the next unanswered position, never on rendering or navigation.
   if (g.done || g.index !== g.answers || g.index >= 10) return null;
   g.done = true;
   g.answers++;
+  if (passed) {
+    g.passed = g.miss = true;
+    g.streak = 0;
+    return { base: 0, bonus: 0, amount: 0 };
+  }
   if (g.rehearsal) {
     if (!g.miss) g.first++;
     return { base: 0, bonus: 0, amount: 0 };
@@ -5409,6 +5426,59 @@ const sceneCues = {
   prismWhale: 8,
 };
 
+// A shared voiced source with moving vowel resonances, from open "a" to rounded "o".
+const lastRoar = new Map();
+function dinosaurVoice(ctx, out, start, kind, variation) {
+  const far = kind === 25;
+  const previous = lastRoar.get(kind);
+  const index = previous === undefined ? Math.floor(Math.random()*3) :
+    (previous + 1 + Math.floor(Math.random()*2)) % 3;
+  lastRoar.set(kind, index);
+  const [duration, contour] = [
+    [1.55, [134, 208, 224, 215, 198, 185, 151, 128]],
+    [1.32, [125, 162, 145, 175, 151, 165, 132, 115]],
+    [0.93, [142, 220, 247, 205, 149]],
+  ][index];
+  const d = duration * (far ? 1 : 0.55);
+  const t = start + (far ? 0.76 : 0.045);
+  const pitch = variation * (kind === "baby" ? 1.42 : kind === "trike" ? 1.12 : 1);
+  const throat = ctx.createOscillator();
+  const harmonics = Float32Array.from([0,1,.65,.47,.36,.29,.21,.16,.12,.09,.07,.05,.03]);
+  throat.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(harmonics.length), harmonics));
+  const level = ctx.createGain();
+  level.connect(out);
+  const peak = far ? .105 : .145;
+  level.gain.setValueAtTime(0,t);
+  for (let i=0; i<=40; i++) {
+    const u = i/40, x = u*(contour.length-1), j = Math.floor(x);
+    const hz = contour[j] + ((contour[j+1] ?? contour[j])-contour[j])*(x-j);
+    const trill = Math.sin(2*Math.PI*u*(index===1 ? 11 : 6.3));
+    throat.frequency.linearRampToValueAtTime(pitch*hz*(1+.025*trill), t+d*u);
+    const envelope = Math.min(1,u*8,(1-u)*(index===2 ? 5 : 2.2));
+    level.gain.linearRampToValueAtTime(peak*envelope*(1+trill*(index===1 ? .26 : .07)),t+d*u);
+  }
+  for (const [open, closed, q] of [[790,430,2],[1260,820,3.5]]) {
+    const vowel = ctx.createBiquadFilter();
+    vowel.type = "bandpass";
+    vowel.Q.value = q;
+    const scale = kind === "baby" ? 1.23 : 1;
+    vowel.frequency.setValueAtTime(closed*scale,t);
+    vowel.frequency.linearRampToValueAtTime((index===1 ? open*.72 : open)*scale,t+d*.18);
+    vowel.frequency.exponentialRampToValueAtTime(closed*scale,t+d*.76);
+    throat.connect(vowel).connect(level);
+  }
+  if (far) {
+    const echo = ctx.createDelay();
+    const tail = ctx.createGain();
+    echo.delayTime.value = .19;
+    tail.gain.value = .24;
+    level.connect(echo).connect(tail).connect(out);
+  }
+  throat.start(t);
+  throat.stop(t+d);
+  return t+d+(far ? .2 : 0);
+}
+
 // One shared noise buffer. Swept resonances model water, air and foliage.
 let airBuffer;
 function soundTexture(ctx, out, id, shift = 1) {
@@ -5483,6 +5553,14 @@ function soundTexture(ctx, out, id, shift = 1) {
       d * 0.34,
     );
   };
+  if (id === 25 || id === "baby" || id === "trike") {
+    if (id === 25 || id === "trike") {
+      air(0, .56, [220, 105], .18, .065);
+      if (id === 25) air(.47, .55, [195, 90], .16, .075);
+    }
+    air(id === 25 ? .76 : .04, .25, [380, 930, 530], .056, .054);
+    return Math.max(end, dinosaurVoice(ctx, out, start, id, variation));
+  }
   if (id === "inkBubbles") {
     drops(8, 1.05, 355);
     air(0, 0.55, [240, 950, 490], 0.09, 0.12);
@@ -5547,7 +5625,16 @@ function soundTexture(ctx, out, id, shift = 1) {
       breeze(760, 3, 1);
       break;
     case 12:
-      breeze(3000, 10, 0.21);
+      // A gust moves the branch first, then turns individual leaves.
+      for (const t of [0, 1.3 + Math.random() * .6]) {
+        const strength = .68 + Math.random() * .32;
+        air(t, 1.65, [340, 970, 480], .098 * strength, .55);
+        for (let i = 0; i < 6; i++) {
+          const hz = 1400 + Math.random() * 2300;
+          layer(t + .25 + Math.random() * .88, .16 + Math.random() * .31,
+            [hz * .5, hz, hz * .72], (.023 + Math.random() * .046) * strength, .04, 1.45);
+        }
+      }
       break;
     case 13:
       breeze(1420, 5, 0.65);
@@ -5561,8 +5648,16 @@ function soundTexture(ctx, out, id, shift = 1) {
       bells([880, 1320], 0.43, 2.2, 2.4);
       break;
     case 16:
-      breeze(2100, 12, 0.095);
-      bells([1046, 1318], 0.63, 0.9, 2);
+      for (const t of [0, .62 + Math.random() * .23]) {
+        for (let i = 0; i < 4; i++) {
+          air(t + i * .086, .18, [460, 1380, 660], .049 - i * .006, .035);
+        }
+      }
+      for (const [t, f] of [[.12, 784], [.33, 1175], [.86, 1568], [1.14, 1976]]) {
+        layer(t, 1.65, [f], .034, .016);
+        layer(t, .65, [f * 2.68], .007, .009);
+        layer(t + .09, 1.24, [f * 1.006], .012, .025);
+      }
       break;
     case 17:
       bells([392, 494, 587, 784, 988], 0.18, 1.6, 2);
@@ -5591,19 +5686,19 @@ function soundTexture(ctx, out, id, shift = 1) {
     case 24:
       bells([988, 1480], 0.65, 3, 3);
       break;
-    case 25:
-      air(0, 1, [150, 95], 0.2, 0.11);
-      air(0.63, 1, [160, 95], 0.2, 0.11);
-      call(0.88, 2.75, [186, 272, 247, 197, 188]);
-      break;
     case 26:
       call(0, 0.65, [780, 1220, 970]);
       call(0.74, 0.53, [896, 740, 1120]);
       call(1.51, 0.59, [1140, 820, 755]);
       break;
     case 27:
-      breeze(430, 4, 0.82);
-      breeze(2400, 7, 0.47);
+      air(0, 4.5, [180, 510, 320], .15, 1.45);
+      air(.85, 3.8, [410, 930, 360], .069, 1.42);
+      for (const t of [.62, 2.65 + Math.random() * .4]) {
+        const f = 1270 + Math.random() * 390;
+        layer(t, .38, [f, f * 1.43, f * .9], .024, .11);
+        layer(t + .34, .49, [f * 1.12, f * .81, f], .017, .14);
+      }
       break;
   }
   return end;
@@ -6999,6 +7094,8 @@ function validateTrack(p, size) {
       (b.best ?? 0) > 10 ||
       !natural(t.count) ||
       !natural(t.first) ||
+      !natural(t.passes ?? 0) ||
+      (t.passes ?? 0) > t.count - t.first ||
       t.first > t.count ||
       b.rounds * 10 > t.count ||
       !Array.isArray(a) ||
@@ -7277,7 +7374,7 @@ function question() {
     if (steps && course()[level][1] >= 3 && c.out) fields.push({ i: i + 1, carry: true, expected: 1 });
   });
   if (!q.hole && remainder(q)) fields.push({ expected: answer(q) }, { expected: remainder(q) });
-  Object.assign(game, { q, cols, fields, active: 0, input: "", help: false, miss: false, done: false });
+  Object.assign(game, { q, cols, fields, wrong: new Set(), passed: false, active: 0, input: "", help: false, miss: false, done: false });
   stopVoice();
   const scene = { 0: "begin", 5: "half", 7: "three", 8: "two", 9: "last" }[game.index];
   const text = scene ? address(scene, studyLine(scene)) : "ゆっくり どうぞ！";
@@ -7338,7 +7435,7 @@ function renderQuestion(message, bonus = 0) {
  <div class="coach">${turtle(mood, state.wear)}<div role="status">${message}</div></div>
  ${bonus ? `<div class="combo-win">コンボ！ ${token(route)} +${bonus}</div>` : ""}
  ${fishHint()}${learningAid(game)}${cols.length ? verticalSum() : flatEquation(game)}
- ${done ? "" : (prompt || (cols.length && fields.every((f) => f.value == null) ? "みぎから かこう" : "")) + hintButton(game)}
+ ${done ? "" : (prompt || (cols.length && fields.every((f) => f.value == null) ? "みぎから かこう" : "")) + hintButton(game) + (game.wrong.size >= 3 ? btn("pass", "パス", "pass-question") : "")}
  </div><div class="pad">${done ? btn("next", index === 9 ? "けっかを みる" : "つぎへ", "primary wide") : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "消", "0", "OK"].map((k) => btn("key:" + k, k === "消" ? "けす" : k === "OK" ? "けってい" : k, k === "OK" ? "primary" : "")).join("")}</div></div>`,
   );
 }
@@ -7396,10 +7493,48 @@ function hint() {
     (c.out && q.op === "+" ? " の いちのくらい" : " は？")
   );
 }
+function explainPass(q) {
+  const n = answer(q), r = remainder(q);
+  if (q.hole) return "ぎゃくに かんがえよう。<br>" + inverse(q) + " = " + expectedNumber(q);
+  if (q.op === "÷") return q.a + "こを " + q.b + "にんで わけると ひとり " + n +
+    "こ。<br>" + q.b + " × " + n + (r ? " ＋ " + r : "") + " = " + q.a;
+  if (q.op === "×") return q.a + "が " + q.b + "こ あるよ。<br>" +
+    Array(q.b).fill(q.a).join(" ＋ ") + " = " + n;
+  if (game.cols.length) {
+    return "みぎから じゅんに みよう。<br>" + game.cols.map((c, i) => {
+      const label = ["一", "十", "百"][i] + "の くらい　";
+      if (q.op === "+") return label + c.a + " ＋ " + c.b + (c.incoming ? " ＋ 1" : "") +
+        " = " + (c.d + 10*c.out) + (c.out ? "（1 くりあげ）" : "");
+      return label + (c.out ? "10 かりて " : "") + (c.a + 10*c.out) +
+        (c.incoming ? " − 1" : "") + " − " + c.b + " = " + c.d;
+    }).join("<br>");
+  }
+  return q.a + "こから " + q.b + (q.op === "+" ? "こ ふえると " : "こ へると ") + n + "こだよ。";
+}
+function showPassAnswer(g) {
+  const text = ["いっぱい がんばったね！", "ゆっくりで いいよ。",
+    "いっしょに かんがえよ？"][g.index % 3];
+  const q = g.q;
+  g.input = String(expectedNumber(q));
+  g.nextAt = performance.now() + 800;
+  panel("quiz", trail(), `<div class="quiz"><div>
+    <div class="coach">${turtle("cheer", state.wear)}<div role="status">${text}</div></div>
+    <h2>こたえを みてみよう</h2>${flatEquation(g)}
+    </div><div class="pass-note"><p>${explainPass(q)}</p>
+    <button class="primary" data-do="next" disabled>つぎへ</button></div></div>`);
+  const next = main.querySelector('[data-do="next"]');
+  setTimeout(() => { next.disabled = false; }, 810);
+  speak(text);
+}
+function passQuestion() {
+  if (page !== "quiz" || game.done || game.wrong.size < 3 || performance.now() < game.passAt) return;
+  settleQuestion(game, true);
+}
 function enter(k) {
   const g = game;
   if (page !== "quiz") return;
   if (g.done) {
+    if (g.passed && performance.now() < g.nextAt) return;
     if (k === "OK" && ++g.index === 10) results();
     else if (k === "OK") question();
     return;
@@ -7427,8 +7562,12 @@ function enter(k) {
   if (fs.length ? bad >= 0 : Number(g.input) !== expectedNumber(g.q)) {
     g.miss = true;
     g.streak = 0;
-    g.active = Math.max(0, bad);
-    if (remainder(g.q)) for (const f of fs) if (f.value !== f.expected) delete f.value;
+    if (g.wrong.size < 3) {
+      g.wrong.add(fs.length ? fs.map(f => f.value).join(",") : Number(g.input));
+      if (g.wrong.size === 3) g.passAt = performance.now() + 500;
+    }
+    g.active = 0;
+    for (const f of fs) delete f.value;
     g.input = "";
     effect("retry");
     const text = address("retry", studyLine("retry"));
@@ -7436,7 +7575,10 @@ function enter(k) {
     speak(text);
     return;
   }
-  const earned = scoreAnswer(g, course()[level][2]);
+  settleQuestion(g, false);
+}
+function settleQuestion(g, passed) {
+  const earned = scoreAnswer(g, course()[level][2], passed);
   if (!earned) return;
   const { base, bonus, amount } = earned;
   g.results.push(
@@ -7444,13 +7586,14 @@ function enter(k) {
       " = " +
       answer(g.q) +
       (remainder(g.q) ? " あまり " + remainder(g.q) : "") +
-      (g.miss ? "　やりなおしで せいかい" : ""),
+      (passed ? "　パス" : g.miss ? "　やりなおしで せいかい" : ""),
   );
   if (g.answers === 10 && state.lessons?.hints) {
     delete state.lessons.hints[g.hintKey];
     if (g.rehearsal) save();
   }
   if (g.rehearsal) {
+    if (passed) return showPassAnswer(g);
     const text = studyLine("yes");
     renderQuestion(text);
     speak(text);
@@ -7459,12 +7602,13 @@ function enter(k) {
   }
   state[routes[route].wallet] += amount;
   state.total += amount;
-  state.love++;
+  if (!passed) state.love++;
   if (!state.history.some((p) => key(p) === key(g.q)))
     state.history.push({ a: g.q.a, b: g.q.b, op: g.q.op });
   if (state.history.length > 2000) state.history.shift();
   const record = trackData().stats[level];
   record.count++;
+  if (passed) record.passes = (record.passes ?? 0) + 1;
   record.first += Number(!g.miss);
   if (g.index === 9) {
     memory(state, "route" + route);
@@ -7480,6 +7624,7 @@ function enter(k) {
     completeSession(lessonData(state), lessonKey(level), Date.now(), stars >= gate.stars);
   }
   save();
+  if (passed) return showPassAnswer(g);
   const scene = bonus ? "combo" : g.index === 8 ? "one" : "yes";
   const text = address(scene, studyLine(scene));
   renderQuestion(text + (base ? `<span class="pop"> ${token(route)} +${base}</span>` : ""), bonus);
@@ -8086,7 +8231,7 @@ const friendVoices = {
   cosmic: ["swirl", "glow", 20, "ほしのおと"],
   alien: ["glow", "swirl", [420, 840, 420, 1260], "ピポポ"],
   dragon: ["puff", "flare", [364, 501, 412, 298], "ぷうっ"],
-  baby: ["hop", "nod", [218, 357, 318, 260, 202], "がおー"],
+  baby: ["hop", "nod", "baby", "がおー"],
   frog: ["hop", "skip", [540, 330, 245, 420, 205], "ケロケロ"],
   chameleon: ["flash", "nod", 16, "さらさら"],
   bird: ["sail", "hop", 10, "ピヨピヨ"],
@@ -8100,7 +8245,7 @@ const friendVoices = {
   calf: ["float", "sail", 8, "とおくの クジラ"],
   fox: ["swirl", "hop", [720, 1140, 782, 532], "コンコン"],
   squirrel: ["skip", "nod", [1340, 1850, 1320], "チチッ"],
-  trike: ["nod", "hop", 25, "あしおとと ガオー"],
+  trike: ["nod", "hop", "trike", "あしおとと ガオー"],
   pegasus: ["sail", "flash", [620, 960, 790, 880, 523], "いななき"],
   griffin: ["puff", "sail", [782, 1030, 544, 372], "キュルル"],
   bot: ["glow", "nod", [560, 1120, 840], "ピコッ"],
@@ -11451,7 +11596,7 @@ function settings() {
  }
  <div id="sample" role="status"></div></section>
  ${btn("motion", "うごき " + (state.motion ? "ON" : "OFF"))}
- <small class="release">かめさんの さんすうランド　Ver.0.8.2「いきている せかい」</small>
+ <small class="release">かめさんの さんすうランド　Ver.0.8.3「いきている せかい」</small>
  <hr><p>おうちの ひとと いっしょに</p>
  <details class="parent"><summary>保護者用・穴埋めの割合</summary>「まぜる」で通常の10問に含める上限です。解放済みの穴埋めの範囲だけ出題します。0％なら通常計算のみです。<br>${[-1, 0, 2, 4, 5, 10].map((n) => btn("rate:" + n, n < 0 ? "おまかせ" : n * 10 + "%", state.blankRate === n ? "selected" : "")).join("")}</details>
  <details class="parent"><summary>保護者用・ひとやすみ</summary>
@@ -11469,13 +11614,13 @@ function settings() {
   $("#file").onchange = (e) => restore(e.target.files[0]);
 }
 function report(data, names) {
-  return ` <table class="report"><thead><tr><th>レベル</th><th>学習回数</th><th>初回正解<br>／全問</th><th>正解率</th><th>星</th><th>ベスト</th></tr></thead><tbody>
+  return ` <table class="report"><thead><tr><th>レベル</th><th>学習回数</th><th>初回正解<br>／全問</th><th>正解率</th><th>パス</th><th>星</th><th>ベスト</th></tr></thead><tbody>
  ${names
    .map((name, i) => {
      if (!i) return "";
      const { rounds, stars, incomplete } = data.badges[i];
      const { count, first } = data.stats[i];
-     return `<tr><td>${i}. ${name}</td><td>${rounds}${incomplete ? "※" : ""}</td><td>${first} / ${count}</td><td>${count ? ((100 * first) / count).toFixed(1) + "%" : "−"}</td><td>${stars}</td><td>${rounds ? personalBest(data, i) : "−"}</td></tr>`;
+     return `<tr><td>${i}. ${name}</td><td>${rounds}${incomplete ? "※" : ""}</td><td>${first} / ${count}</td><td>${count ? ((100 * first) / count).toFixed(1) + "%" : "−"}</td><td>${data.stats[i].passes ?? 0}</td><td>${stars}</td><td>${rounds ? personalBest(data, i) : "−"}</td></tr>`;
    })
    .join("")}</tbody></table>
 `;
@@ -11761,6 +11906,7 @@ document.onclick = (e) => {
     key: () => enter(v),
     next: () => enter("OK"),
     hint: showHint,
+    pass: passQuestion,
     field: () => {
       if (!game.done) {
         game.active = +v;

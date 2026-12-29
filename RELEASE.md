@@ -1,4 +1,4 @@
-# Ver.0.8.2 公開と復旧
+# Ver.0.8.3 公開と復旧
 
 公開URL　https://shibainumame.github.io/turtle-math/
 GitHub Pages は main の / (root) を使用します。docs/index.html は別途生成する単体版です。
@@ -17,7 +17,7 @@ GitHub Pages は main の / (root) を使用します。docs/index.html は別�
 
 ## 切り戻す場合
 
-復元元は v0.8.1（3bc2fdd）。設定からJSONをバックアップし、最新のmainから復旧用ブランチを作成。v0.8.1 のファイルを復元して動作確認後、復旧コミットをmainへ反映します。保存形式・商品IDは同一です。サイトデータの消去は不要です。
+復元元は v0.8.2（fb6d0de）。設定からJSONをバックアップし、最新のmainから復旧用ブランチを作成。v0.8.2 のファイルを復元して動作確認後、復旧コミットをmainへ反映します。保存形式・商品IDは同一です。サイトデータの消去は不要です。
 
 ## 4　Amazon Fire タブレットで開く
 

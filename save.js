@@ -280,6 +280,8 @@ function validateTrack(p, size) {
       (b.best ?? 0) > 10 ||
       !natural(t.count) ||
       !natural(t.first) ||
+      !natural(t.passes ?? 0) ||
+      (t.passes ?? 0) > t.count - t.first ||
       t.first > t.count ||
       b.rounds * 10 > t.count ||
       !Array.isArray(a) ||

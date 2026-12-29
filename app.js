@@ -137,7 +137,7 @@ function settings() {
  }
  <div id="sample" role="status"></div></section>
  ${btn("motion", "うごき " + (state.motion ? "ON" : "OFF"))}
- <small class="release">かめさんの さんすうランド　Ver.0.8.2「いきている せかい」</small>
+ <small class="release">かめさんの さんすうランド　Ver.0.8.3「いきている せかい」</small>
  <hr><p>おうちの ひとと いっしょに</p>
  <details class="parent"><summary>保護者用・穴埋めの割合</summary>「まぜる」で通常の10問に含める上限です。解放済みの穴埋めの範囲だけ出題します。0％なら通常計算のみです。<br>${[-1, 0, 2, 4, 5, 10].map((n) => btn("rate:" + n, n < 0 ? "おまかせ" : n * 10 + "%", state.blankRate === n ? "selected" : "")).join("")}</details>
  <details class="parent"><summary>保護者用・ひとやすみ</summary>
@@ -155,13 +155,13 @@ function settings() {
   $("#file").onchange = (e) => restore(e.target.files[0]);
 }
 function report(data, names) {
-  return ` <table class="report"><thead><tr><th>レベル</th><th>学習回数</th><th>初回正解<br>／全問</th><th>正解率</th><th>星</th><th>ベスト</th></tr></thead><tbody>
+  return ` <table class="report"><thead><tr><th>レベル</th><th>学習回数</th><th>初回正解<br>／全問</th><th>正解率</th><th>パス</th><th>星</th><th>ベスト</th></tr></thead><tbody>
  ${names
    .map((name, i) => {
      if (!i) return "";
      const { rounds, stars, incomplete } = data.badges[i];
      const { count, first } = data.stats[i];
-     return `<tr><td>${i}. ${name}</td><td>${rounds}${incomplete ? "※" : ""}</td><td>${first} / ${count}</td><td>${count ? ((100 * first) / count).toFixed(1) + "%" : "−"}</td><td>${stars}</td><td>${rounds ? personalBest(data, i) : "−"}</td></tr>`;
+     return `<tr><td>${i}. ${name}</td><td>${rounds}${incomplete ? "※" : ""}</td><td>${first} / ${count}</td><td>${count ? ((100 * first) / count).toFixed(1) + "%" : "−"}</td><td>${data.stats[i].passes ?? 0}</td><td>${stars}</td><td>${rounds ? personalBest(data, i) : "−"}</td></tr>`;
    })
    .join("")}</tbody></table>
 `;
@@ -447,6 +447,7 @@ document.onclick = (e) => {
     key: () => enter(v),
     next: () => enter("OK"),
     hint: showHint,
+    pass: passQuestion,
     field: () => {
       if (!game.done) {
         game.active = +v;

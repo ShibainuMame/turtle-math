@@ -217,7 +217,7 @@ function question() {
     if (steps && course()[level][1] >= 3 && c.out) fields.push({ i: i + 1, carry: true, expected: 1 });
   });
   if (!q.hole && remainder(q)) fields.push({ expected: answer(q) }, { expected: remainder(q) });
-  Object.assign(game, { q, cols, fields, active: 0, input: "", help: false, miss: false, done: false });
+  Object.assign(game, { q, cols, fields, wrong: new Set(), passed: false, active: 0, input: "", help: false, miss: false, done: false });
   stopVoice();
   const scene = { 0: "begin", 5: "half", 7: "three", 8: "two", 9: "last" }[game.index];
   const text = scene ? address(scene, studyLine(scene)) : "ゆっくり どうぞ！";
@@ -278,7 +278,7 @@ function renderQuestion(message, bonus = 0) {
  <div class="coach">${turtle(mood, state.wear)}<div role="status">${message}</div></div>
  ${bonus ? `<div class="combo-win">コンボ！ ${token(route)} +${bonus}</div>` : ""}
  ${fishHint()}${learningAid(game)}${cols.length ? verticalSum() : flatEquation(game)}
- ${done ? "" : (prompt || (cols.length && fields.every((f) => f.value == null) ? "みぎから かこう" : "")) + hintButton(game)}
+ ${done ? "" : (prompt || (cols.length && fields.every((f) => f.value == null) ? "みぎから かこう" : "")) + hintButton(game) + (game.wrong.size >= 3 ? btn("pass", "パス", "pass-question") : "")}
  </div><div class="pad">${done ? btn("next", index === 9 ? "けっかを みる" : "つぎへ", "primary wide") : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "消", "0", "OK"].map((k) => btn("key:" + k, k === "消" ? "けす" : k === "OK" ? "けってい" : k, k === "OK" ? "primary" : "")).join("")}</div></div>`,
   );
 }
@@ -336,10 +336,48 @@ function hint() {
     (c.out && q.op === "+" ? " の いちのくらい" : " は？")
   );
 }
+function explainPass(q) {
+  const n = answer(q), r = remainder(q);
+  if (q.hole) return "ぎゃくに かんがえよう。<br>" + inverse(q) + " = " + expectedNumber(q);
+  if (q.op === "÷") return q.a + "こを " + q.b + "にんで わけると ひとり " + n +
+    "こ。<br>" + q.b + " × " + n + (r ? " ＋ " + r : "") + " = " + q.a;
+  if (q.op === "×") return q.a + "が " + q.b + "こ あるよ。<br>" +
+    Array(q.b).fill(q.a).join(" ＋ ") + " = " + n;
+  if (game.cols.length) {
+    return "みぎから じゅんに みよう。<br>" + game.cols.map((c, i) => {
+      const label = ["一", "十", "百"][i] + "の くらい　";
+      if (q.op === "+") return label + c.a + " ＋ " + c.b + (c.incoming ? " ＋ 1" : "") +
+        " = " + (c.d + 10*c.out) + (c.out ? "（1 くりあげ）" : "");
+      return label + (c.out ? "10 かりて " : "") + (c.a + 10*c.out) +
+        (c.incoming ? " − 1" : "") + " − " + c.b + " = " + c.d;
+    }).join("<br>");
+  }
+  return q.a + "こから " + q.b + (q.op === "+" ? "こ ふえると " : "こ へると ") + n + "こだよ。";
+}
+function showPassAnswer(g) {
+  const text = ["いっぱい がんばったね！", "ゆっくりで いいよ。",
+    "いっしょに かんがえよ？"][g.index % 3];
+  const q = g.q;
+  g.input = String(expectedNumber(q));
+  g.nextAt = performance.now() + 800;
+  panel("quiz", trail(), `<div class="quiz"><div>
+    <div class="coach">${turtle("cheer", state.wear)}<div role="status">${text}</div></div>
+    <h2>こたえを みてみよう</h2>${flatEquation(g)}
+    </div><div class="pass-note"><p>${explainPass(q)}</p>
+    <button class="primary" data-do="next" disabled>つぎへ</button></div></div>`);
+  const next = main.querySelector('[data-do="next"]');
+  setTimeout(() => { next.disabled = false; }, 810);
+  speak(text);
+}
+function passQuestion() {
+  if (page !== "quiz" || game.done || game.wrong.size < 3 || performance.now() < game.passAt) return;
+  settleQuestion(game, true);
+}
 function enter(k) {
   const g = game;
   if (page !== "quiz") return;
   if (g.done) {
+    if (g.passed && performance.now() < g.nextAt) return;
     if (k === "OK" && ++g.index === 10) results();
     else if (k === "OK") question();
     return;
@@ -367,8 +405,12 @@ function enter(k) {
   if (fs.length ? bad >= 0 : Number(g.input) !== expectedNumber(g.q)) {
     g.miss = true;
     g.streak = 0;
-    g.active = Math.max(0, bad);
-    if (remainder(g.q)) for (const f of fs) if (f.value !== f.expected) delete f.value;
+    if (g.wrong.size < 3) {
+      g.wrong.add(fs.length ? fs.map(f => f.value).join(",") : Number(g.input));
+      if (g.wrong.size === 3) g.passAt = performance.now() + 500;
+    }
+    g.active = 0;
+    for (const f of fs) delete f.value;
     g.input = "";
     effect("retry");
     const text = address("retry", studyLine("retry"));
@@ -376,7 +418,10 @@ function enter(k) {
     speak(text);
     return;
   }
-  const earned = scoreAnswer(g, course()[level][2]);
+  settleQuestion(g, false);
+}
+function settleQuestion(g, passed) {
+  const earned = scoreAnswer(g, course()[level][2], passed);
   if (!earned) return;
   const { base, bonus, amount } = earned;
   g.results.push(
@@ -384,13 +429,14 @@ function enter(k) {
       " = " +
       answer(g.q) +
       (remainder(g.q) ? " あまり " + remainder(g.q) : "") +
-      (g.miss ? "　やりなおしで せいかい" : ""),
+      (passed ? "　パス" : g.miss ? "　やりなおしで せいかい" : ""),
   );
   if (g.answers === 10 && state.lessons?.hints) {
     delete state.lessons.hints[g.hintKey];
     if (g.rehearsal) save();
   }
   if (g.rehearsal) {
+    if (passed) return showPassAnswer(g);
     const text = studyLine("yes");
     renderQuestion(text);
     speak(text);
@@ -399,12 +445,13 @@ function enter(k) {
   }
   state[routes[route].wallet] += amount;
   state.total += amount;
-  state.love++;
+  if (!passed) state.love++;
   if (!state.history.some((p) => key(p) === key(g.q)))
     state.history.push({ a: g.q.a, b: g.q.b, op: g.q.op });
   if (state.history.length > 2000) state.history.shift();
   const record = trackData().stats[level];
   record.count++;
+  if (passed) record.passes = (record.passes ?? 0) + 1;
   record.first += Number(!g.miss);
   if (g.index === 9) {
     memory(state, "route" + route);
@@ -420,6 +467,7 @@ function enter(k) {
     completeSession(lessonData(state), lessonKey(level), Date.now(), stars >= gate.stars);
   }
   save();
+  if (passed) return showPassAnswer(g);
   const scene = bonus ? "combo" : g.index === 8 ? "one" : "yes";
   const text = address(scene, studyLine(scene));
   renderQuestion(text + (base ? `<span class="pop"> ${token(route)} +${base}</span>` : ""), bonus);

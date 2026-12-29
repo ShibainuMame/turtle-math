@@ -3314,3 +3314,15 @@ header.shopping {
 }
 .wonderGuard button {flex:none;min-height:48px;background:#ffdf74;font-size:18px;padding:8px 14px}
 main[inert] .home nav {visibility:hidden}
+
+.quiz .pass-question {
+  background: #d5ecff;
+  min-height: 48px;
+  min-width: 86px;
+}
+.pass-note p {
+  background: #fff5dd;
+  padding: 1em;
+  border-radius: 20px;
+  line-height: 1.8;
+}
