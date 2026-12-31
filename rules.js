@@ -16,7 +16,7 @@ function newScore() {
 }
 function scoreAnswer(g, l, passed = false) {
   // Only settle the next unanswered position, never on rendering or navigation.
-  if (g.done || g.index !== g.answers || g.index >= 10) return null;
+  if (g.done || g.index !== g.answers || g.index >= (g.mini ? 3 : 10)) return null;
   g.done = true;
   g.answers++;
   if (passed) {
@@ -39,12 +39,12 @@ function scoreAnswer(g, l, passed = false) {
   if (!g.miss) g.first++;
   g.streak = g.miss ? 0 : g.streak + 1;
   let bonus = 0;
-  if (comboRates[g.streak] && !g.milestones.has(g.streak)) {
+  if (!g.mini && comboRates[g.streak] && !g.milestones.has(g.streak)) {
     bonus = comboRates[g.streak];
     g.milestones.add(g.streak);
     g.combo += bonus;
   }
-  if (g.first === 10) g.perfect = Math.round(g.base / 2);
+  if (!g.mini && g.first === 10) g.perfect = Math.round(g.base / 2);
   return { base, bonus, amount: base + bonus + g.perfect };
 }
 function personalBest(s, l) {
@@ -162,6 +162,7 @@ function purchase(s, id, pay = 0) {
   routes.forEach(({ wallet }, i) => (s[wallet] -= amounts[i]));
   if (lookup(id)?.restore) s.stock[id]++;
   else s.items.push(id);
+  if (s.lessons?.wishes) s.lessons.wishes = s.lessons.wishes.filter(key => key !== id);
   if (!Object.hasOwn(s.friendship.log, "purchase")) {
     memory(s, "purchase");
     s.friendship.firstItem = id;

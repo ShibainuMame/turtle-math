@@ -1,3 +1,5 @@
+let miniMode = false;
+const lastMini = new Map();
 let training = false,
   mixed = false;
 let level = 0,
@@ -85,7 +87,7 @@ function choose(keep = false) {
       : rest
         ? studyLine("pausestudy")
         : level
-          ? "ほしを 3つ あつめよう！"
+          ? miniMode ? "3もんごに せいかいぶん ゲット！" : "ほしを 3つ あつめよう！"
           : "レベルを えらぼう！";
   const tabs = routes
     .map(({ name }, r) => btn("route:" + r, token(r) + name, r === route ? "selected" : ""))
@@ -98,7 +100,7 @@ function choose(keep = false) {
       const status = rowStatus(i);
       return btn(
         "level:" + i,
-        `<span class="lessonNumber">${i}</span><span class="lessonName">${s[0]}<small>${puzzleExample(i)}</small></span><span class="lessonGain">${locked ? lockIcon() : stars}<small>${token(route)}${roundRates[s[2]]}</small></span><span class="lessonState" data-left="${i}">${status}</span>`,
+        `<span class="lessonNumber">${i}</span><span class="lessonName">${s[0]}<small>${puzzleExample(i)}</small></span><span class="lessonGain">${locked ? lockIcon() : miniMode ? "" : stars}<small>${token(route)}${miniMode ? Math.floor(roundRates[s[2]] * .3) : roundRates[s[2]]}</small></span><span class="lessonState" data-left="${i}">${status}</span>`,
         (i === level ? "selected " : "") + (locked ? "sealed" : ""),
       );
     })
@@ -123,12 +125,12 @@ function choose(keep = false) {
         : "");
   panel(
     "learn",
-    "さんすう",
+    '<div class="length-mode">'+btn("lengthMode:3","ちょこっと <span>3もん</span>",miniMode?"selected":"")+btn("lengthMode:10","いつもの <span>10もん</span>",miniMode?"":"selected")+'</div>',
     `
  <div class="routes">${tabs}</div>
- <div class="lessonModes">${btn("mode:0", "いつもの", training || mixed ? "" : "selected")}${btn("mode:1", "？ あなうめ", training ? "selected" : "")}${data.puzzles[route].open >= 2 && state.blankRate ? btn("mode:2", "まぜる", mixed ? "selected" : "") : ""}</div>
+ <div class="lessonModes">${btn("mode:0", "けいさん", training || mixed ? "" : "selected")}${btn("mode:1", "？ あなうめ", training ? "selected" : "")}${data.puzzles[route].open >= 2 && state.blankRate ? btn("mode:2", "まぜる", mixed ? "selected" : "") : ""}</div>
  <div class="launch"><div role="status"><strong>${level ? "Lv." + level + "　" + stage[0] : ""}</strong><small>${rest ? '<span class="pauseTime" data-left="' + level + '">' + rowStatus(level) + "</span>　" : ""}${note}</small></div>
- <button class="primary" data-do="${rest ? "rehearse" : "start"}" ${disabled ? "disabled" : ""}>${rest ? "れんしゅう<small>ごほうび なし</small>" : "10もん スタート"}</button></div>
+ <button class="primary" data-do="${rest ? "rehearse" : "start"}" ${disabled ? "disabled" : ""}>${rest ? "れんしゅう<small>ごほうび なし</small>" : miniMode ? "3もん スタート" : "10もん スタート"}</button></div>
  <div class="lessonList">${options ? '<div class="lessonOptions">' + options + "</div>" : ""}${cards}</div>`,
   );
   document.body.classList.add("choosing");
@@ -191,11 +193,21 @@ function begin(rehearsal = false) {
         data.puzzles[route].open,
       );
   if (list.length !== 10) return;
-  // An interrupted set keeps its budget until ten questions are completed.
-  const hintKey = lessonKey(level) + (rehearsal ? "-practice" : "");
-  const hintsLeft = trackData().badges[level].stars >= gate.stars
+  const mini = miniMode;
+  if (mini) {
+    // Prefer different equations even when reviewing a very small pool.
+    const unique = [...new Map(list.map(q=>[key(q),q])).values()];
+    const last = lastMini.get(lessonKey(level)) || [];
+    unique.sort((a,b) => Number(last.includes(key(a))) - Number(last.includes(key(b))));
+    list.splice(0,10,...unique.concat(list).slice(0,3));
+    lastMini.set(lessonKey(level),list.map(key));
+  }
+  // An interrupted set keeps its hint budget until the session ends.
+  const hintKey = lessonKey(level) + (mini ? "-mini" : "") + (rehearsal ? "-practice" : "");
+  const hintsLeft = mini ? (data.hints?.[hintKey] ?? 1) : trackData().badges[level].stars >= gate.stars
     ? (data.hints?.[hintKey] ?? 3) : null;
-  game = { list, index: 0, ...newScore(), rehearsal, hintKey, hintsLeft, results: [] };
+  const host = hosts[acceptedHost]?.[0] === route ? acceptedHost : null;
+  game = { startedAt:Date.now(), suggested:voyageRoute(), mini, host: mini ? null : host, list, index: 0, ...newScore(), rehearsal, hintKey, hintsLeft, results: [] };
   question();
   effect("startQuiz");
 }
@@ -258,7 +270,7 @@ function particles(size) {
 function trail() {
   const g = game;
   const streak = g.streak > 0 ? `<strong class="count-badge">${g.streak} れんぞく！</strong>` : "";
-  return `<div class="road" aria-label="${g.answers}もん できたよ">${repeat(10, (i) => `<span class="${i === g.index ? "current" : ""}">${starIcon(i < g.answers)}</span>`)}</div>${streak}`;
+  return `<div class="road" aria-label="${g.answers}もん できたよ">${repeat(g.list.length, (i) => `<span class="${i === g.index ? "current" : ""}">${starIcon(i < g.answers)}</span>`)}</div>${streak}`;
 }
 function renderQuestion(message, bonus = 0) {
   const { q, cols, done, index, input, fields, active } = game;
@@ -279,7 +291,7 @@ function renderQuestion(message, bonus = 0) {
  ${bonus ? `<div class="combo-win">コンボ！ ${token(route)} +${bonus}</div>` : ""}
  ${fishHint()}${learningAid(game)}${cols.length ? verticalSum() : flatEquation(game)}
  ${done ? "" : (prompt || (cols.length && fields.every((f) => f.value == null) ? "みぎから かこう" : "")) + hintButton(game) + (game.wrong.size >= 3 ? btn("pass", "パス", "pass-question") : "")}
- </div><div class="pad">${done ? btn("next", index === 9 ? "けっかを みる" : "つぎへ", "primary wide") : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "消", "0", "OK"].map((k) => btn("key:" + k, k === "消" ? "けす" : k === "OK" ? "けってい" : k, k === "OK" ? "primary" : "")).join("")}</div></div>`,
+ </div><div class="pad">${done ? btn("next", index === game.list.length - 1 ? "けっかを みる" : "つぎへ", "primary wide") : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "消", "0", "OK"].map((k) => btn("key:" + k, k === "消" ? "けす" : k === "OK" ? "けってい" : k, k === "OK" ? "primary" : "")).join("")}</div></div>`,
   );
 }
 function hintButton({ hintsLeft, help }) {
@@ -378,7 +390,7 @@ function enter(k) {
   if (page !== "quiz") return;
   if (g.done) {
     if (g.passed && performance.now() < g.nextAt) return;
-    if (k === "OK" && ++g.index === 10) results();
+    if (k === "OK" && ++g.index === g.list.length) results();
     else if (k === "OK") question();
     return;
   }
@@ -431,7 +443,7 @@ function settleQuestion(g, passed) {
       (remainder(g.q) ? " あまり " + remainder(g.q) : "") +
       (passed ? "　パス" : g.miss ? "　やりなおしで せいかい" : ""),
   );
-  if (g.answers === 10 && state.lessons?.hints) {
+  if (g.answers === g.list.length && state.lessons?.hints) {
     delete state.lessons.hints[g.hintKey];
     if (g.rehearsal) save();
   }
@@ -443,37 +455,47 @@ function settleQuestion(g, passed) {
     effect("yes");
     return;
   }
-  state[routes[route].wallet] += amount;
-  state.total += amount;
+  // Settle the short run together, including a final pass, to prevent restart farming.
+  const credit = g.mini ? (g.answers === 3 ? g.base : 0) : amount;
+  state[routes[route].wallet] += credit;
+  state.total += credit;
   if (!passed) state.love++;
   if (!state.history.some((p) => key(p) === key(g.q)))
     state.history.push({ a: g.q.a, b: g.q.b, op: g.q.op });
   if (state.history.length > 2000) state.history.shift();
-  const record = trackData().stats[level];
+  const record = g.mini
+    ? (treasure(state).stats[lessonKey(level)] ??= {count:0,first:0,passes:0,rounds:0})
+    : trackData().stats[level];
   record.count++;
   if (passed) record.passes = (record.passes ?? 0) + 1;
   record.first += Number(!g.miss);
-  if (g.index === 9) {
-    memory(state, "route" + route);
-    if (g.perfect) memory(state, "perfect");
+  if (g.answers === g.list.length) {
+    stampLesson(g,record);
+    visitPlace(g);
     lastAction = "lesson";
-    g.bondUp = grow(state, "lesson");
+    g.bondUp = grow(state, "lesson", Date.now(), 1, g.mini);
     g.stepPrize = recentStep.get(state);
-    const before = trackData().badges[level].stars;
-    g.record = trackData().badges[level].rounds > 0 && g.first > personalBest(trackData(), level);
-    g.unlocked = finishRound(trackData(), level, g.first);
-    const stars = trackData().badges[level].stars;
-    g.won = stars > before;
-    completeSession(lessonData(state), lessonKey(level), Date.now(), stars >= gate.stars);
+    (lessonData(state).lastPlayed ??= [0,0,0,0])[route] = Date.now();
+    if (!g.mini) finishFullLesson(g);
+    completeSession(lessonData(state), lessonKey(level), Date.now(), trackData().badges[level].stars >= gate.stars);
   }
   save();
   if (passed) return showPassAnswer(g);
-  const scene = bonus ? "combo" : g.index === 8 ? "one" : "yes";
+  const scene = bonus ? "combo" : g.index === g.list.length - 2 ? "one" : "yes";
   const text = address(scene, studyLine(scene));
   renderQuestion(text + (base ? `<span class="pop"> ${token(route)} +${base}</span>` : ""), bonus);
   speak(text);
   effect(bonus ? "streak" + g.streak : "yes");
   if (!bonus && base) effect("coin", 0.23);
+}
+function finishFullLesson(g) {
+    memory(state, "route" + route);
+    if (g.perfect) memory(state, "perfect");
+    const before = trackData().badges[level].stars;
+    g.record = trackData().badges[level].rounds > 0 && g.first > personalBest(trackData(), level);
+    g.unlocked = finishRound(trackData(), level, g.first);
+    const stars = trackData().badges[level].stars;
+    g.won = stars > before;
 }
 function results() {
   const g = game;
@@ -481,13 +503,14 @@ function results() {
     panel(
       "result",
       "れんしゅう おしまい！",
-      `<h2>さいごまで がんばったね！</h2><p>10もんの うち はじめに ${g.first}もん せいかい</p>${btn("learn", "レベルを えらぶ", "primary")}<details><summary>こたえを みる</summary>${g.results.join("<br>")}</details>`,
+      `<h2>さいごまで がんばったね！</h2><p>${g.list.length}もんの うち はじめに ${g.first}もん せいかい</p>${btn("learn", "レベルを えらぶ", "primary")}<details><summary>こたえを みる</summary>${g.results.join("<br>")}</details>`,
       "happy",
     );
     effect("finishQuiz");
     speak(studyLine("finish"));
     return;
   }
+  if (g.mini) return miniResults(g);
   const total = g.base + g.combo + g.perfect;
   const scenes = [g.perfect ? "perfect" : "finish"];
   if (g.bondUp) scenes.push("bond");
@@ -508,6 +531,7 @@ function results() {
  <div class="summary ${g.perfect ? "flawless" : ""}">
  ${g.bondUp ? unlockMessage(state.bond) : g.stepPrize ? stepAward(g.stepPrize) : ""}
  ${progress(level, g.won)}
+ ${journeyResult(g)}<p>スタンプ 1こ ゲット！　たからばこ ${stampLabel(treasure(state))}</p>
  <div class="bubble" role="status" id="praise"></div>
  ${g.unlocked ? `<div class="new-level">レベル ${trackData().open} ・ ${course()[trackData().open][0]}</div>` : ""}
  ${g.record ? '<div class="best">じこベスト こうしん！</div>' : ""}

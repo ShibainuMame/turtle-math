@@ -10,8 +10,13 @@ function fitPool() {
     h = p.home.clientHeight,
     portrait = h > w;
   fitTank(p, w, h, feed);
+  const badge = $(".chest-badge");
+  if (portrait && badge && w <= 750)
+    badge.style.top = $(".meters").getBoundingClientRect().bottom + 6 + "px";
+  else if (badge) badge.style.top = "";
   const top =
-    Math.max($("header").getBoundingClientRect().bottom, $(".meters").getBoundingClientRect().bottom) +
+    Math.max($("header").getBoundingClientRect().bottom, $(".meters").getBoundingClientRect().bottom,
+      portrait && badge ? badge.getBoundingClientRect().bottom : 0) +
     Math.max(h < 480 ? 8 : 18, p.say.offsetHeight - 6);
   const bottom = Math.min(
     h * 0.765,
@@ -56,6 +61,7 @@ function drawSwimmer(p) {
   }
 }
 function depart() {
+  stopAdventure();
   clearTimeout(cheerTimer);
   stopSecret();
   hushFriend();

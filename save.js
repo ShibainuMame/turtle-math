@@ -190,6 +190,7 @@ function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
     warning("");
+    return true;
   } catch {
     warning("ほぞん できません。せっていで バックアップしてね。");
   }
@@ -321,10 +322,36 @@ function validateLessons(data) {
     Array.isArray(data.plays)
   )
     throw Error("lessons");
+  if (data.journey !== undefined) {
+    const j=data.journey, validTime=t=>Number.isSafeInteger(t) && t>=0 && t<=8640000000000000;
+    if (!j || !Array.isArray(j.starts) || j.starts.length>voyages.length ||
+        !j.starts.every(validTime) || !Array.isArray(j.visits) || j.visits.length>itinerary.length ||
+        !j.visits.every((v,i)=>v && validTime(v.at) && natural(v.r) && v.r<4 &&
+          typeof v.bonus==="boolean" && worldAt(i)<j.starts.length)) throw Error("journey");
+  }
+  if (data.treasure !== undefined) {
+    const t = data.treasure;
+    if (!t || !natural(t.stamps) || !natural(t.mini) || t.mini>2 ||
+        !natural(t.opened) || t.opened*3>t.stamps || !Array.isArray(t.dates) ||
+        t.dates.length!==Math.min(chestPrizes.length,t.opened) ||
+        !t.dates.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000) ||
+        !t.stats || typeof t.stats!=="object" || Array.isArray(t.stats)) throw Error("treasure");
+    for (const [k,v] of Object.entries(t.stats)) {
+      if (!/^[0-3]-[01]-[1-8]$/.test(k) || !v ||
+          ![v.count,v.first,v.rounds,v.passes].every(natural) ||
+          v.first+v.passes>v.count || v.rounds*3>v.count) throw Error("mini");
+    }
+  }
+  const { wishes, invitePace, lastPlayed } = data;
+  if (wishes !== undefined && (!Array.isArray(wishes) || wishes.length > 3 ||
+      new Set(wishes).size !== wishes.length || !wishes.every(id => lookup(id)?.price))) throw Error("wishes");
+  if (invitePace !== undefined && ![0,1,2].includes(invitePace)) throw Error("invitePace");
+  if (lastPlayed !== undefined && (!Array.isArray(lastPlayed) || lastPlayed.length !== 4 ||
+      !lastPlayed.every(n => Number.isSafeInteger(n) && n >= 0))) throw Error("lastPlayed");
   if (data.hints !== undefined) {
     if (!data.hints || typeof data.hints !== "object" || Array.isArray(data.hints)) throw Error("hints");
     for (const [key, left] of Object.entries(data.hints)) {
-      if (!/^[0-3]-[01]-[1-8](-practice)?$/.test(key) || !natural(left) || left > 3) throw Error("hints");
+      if (!/^[0-3]-[01]-[1-8](-mini)?(-practice)?$/.test(key) || !natural(left) || left > (key.includes("-mini") ? 1 : 3)) throw Error("hints");
     }
   }
   data.puzzles.forEach((p, r) => validateTrack(p, puzzleStages[r].length));

@@ -203,15 +203,15 @@ nav button {
   padding: 12px 3px;
   border-width: 4px;
 }
-nav button:nth-child(2) {
+nav > button:nth-child(2) {
   background: #ffb1bc;
   box-shadow: 0 7px #df7882;
 }
-nav button:nth-child(3) {
+nav > button:nth-child(3) {
   background: #92edd0;
   box-shadow: 0 7px #4bb59c;
 }
-nav button:last-child {
+nav > button:nth-child(5) {
   background: #b0dfff;
   box-shadow: 0 7px #729edb;
 }
@@ -2016,15 +2016,15 @@ nav button {
   font-size: clamp(13px, 1.7vw, 22px);
   padding: 9px 2px;
 }
-nav button:nth-child(2) {
+nav > button:nth-child(2) {
   background: #d4bcff;
   box-shadow: 0 7px #9984ce;
 }
-nav button:nth-child(3) {
+nav > button:nth-child(3) {
   background: #ffb1bc;
   box-shadow: 0 7px #df7882;
 }
-nav button:nth-child(4) {
+nav > button:nth-child(4) {
   background: #92edd0;
   box-shadow: 0 7px #4bb59c;
 }
@@ -3325,4 +3325,221 @@ main[inert] .home nav {visibility:hidden}
   padding: 1em;
   border-radius: 20px;
   line-height: 1.8;
+}
+
+/* Adventure dock sits above the existing row, outside its grid flow. */
+nav > button:first-child {
+  position: relative;
+  background: linear-gradient(#fff098,#ffce54);
+  line-height: 1.16;
+}
+nav > button:first-child::after {
+  content: "✦";
+  position: absolute;
+  right: 1%;
+  top: -14px;
+  color: #fff9b6;
+  text-shadow: 0 1px 3px #d77c15;
+  font-size: 27px;
+  animation: goal-star 6s ease infinite;
+}
+@keyframes goal-star {
+  0%, 60%, 100% { transform: scale(.65); opacity: .4 }
+  74%, 91% { transform: scale(1.12) rotate(20deg); opacity: 1 }
+}
+.goals {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 12px);
+  display: flex;
+  gap: 6px;
+  max-width: 75vw;
+}
+.goals button, .cards button.wish {
+  display:inline-flex;align-items:center;justify-content:center;
+  background: #fff;
+  color: #21556a;
+  margin: 2px;
+  padding: 5px 9px;
+  border: 2px solid #b0e6e0;
+  box-shadow: 0 3px #89c7cd;
+  min-height: 44px;
+  font-size: clamp(14px,1.6vw,18px);
+  flex-direction: row;
+}
+.goals .goal-mini {flex-direction:column;gap:2px;padding:3px 6px}
+.goal-mini svg {width:34px;height:34px}
+.goals progress {display:block;width:100%;height:11px;accent-color:#078679}
+.goal-mini progress {width:48px}
+.offer {
+  background: #fffef4;
+  border: 3px solid white;
+  box-shadow: 0 5px 15px #10476038;
+  border-radius: 22px;
+  width:min(314px,75vw);
+  max-height:54vh;
+  overflow:auto;
+  padding:9px;
+  font-size:clamp(14px,1.6vw,18px);
+  text-align:center;
+}
+.goal-title,.needs {display:flex;align-items:center;justify-content:center;gap:6px}
+.goal-title {padding-right:38px}
+.goal-title strong {display:block}
+.goal-title svg {width:54px;height:54px;flex:none}
+.needs {flex-wrap:wrap;margin:4px;font-size:.91em}
+.needs svg,.offer button svg {width:24px;vertical-align:middle}
+.goals .close-goal {position:absolute;top:3px;right:3px;width:44px;font-size:22px}
+.goals .primary {background:#ffdf72;border-color:#fff3c2;box-shadow:0 3px #e6a745}
+.cards button.wish,.goals .wish {color:#a23560;background:#fff1f6;border-color:#ffcddd}
+.wish.saved {background:#ffd9e5}
+@media(max-height:480px) {
+  nav > button:first-child svg {display:none}
+  .goals {bottom:calc(100% + 6px)}
+  .goal-mini svg {width:24px;height:24px}
+}
+.goal-title small {display:block;color:#337462}
+.home:has(.secretFx) .goals {visibility:hidden}
+@media (max-height:480px) {
+  nav > button:first-child span {font-size:12px}
+}
+.goal-title strong {text-wrap:balance}
+.goals .close-goal {background:#e0f5f9}
+@media (max-width:420px) {
+  .offer {width:69vw;padding:6px}
+  .goal-title svg {width:42px;height:42px}
+  .goals .goal-mini {padding:3px}
+}
+
+/* Stamp card and lesson length */
+.home .chest-badge {
+  position:absolute;top:clamp(119px,14vh,146px);right:4%;z-index:2;
+  display:flex;align-items:center;gap:6px;background:#fff7dc;
+  font-size:15px;line-height:1.4;padding:5px 12px 5px 6px;
+  border:3px solid white;box-shadow:0 4px #dfaa56;
+}
+.chest-badge strong { display:block;color:#954713 }
+.chest-badge svg {width:54px}
+.choosing .heading {grid-template-columns:auto 1fr auto}
+.length-mode {display:flex;justify-content:center;gap:8px}
+.length-mode button {line-height:1.14}
+.choosing .length-mode .selected {background:#ffe38d;border-color:#e6ad39}
+@media (max-height:540px), (max-width:850px) {
+  .home .chest-badge {top:83px;font-size:13px;padding:4px;right:2%}
+  .chest-badge svg {width:40px}
+}
+@media (orientation:portrait) and (max-width:750px) {
+  .home .chest-badge {top:163px}
+}
+@media (max-width:600px) {
+  .choosing .heading > svg {display:none}
+  .choosing .heading {grid-template-columns:72px 1fr}
+  .choosing .length-mode button {font-size:14px}
+  .length-mode {gap:4px}
+}
+@media (max-height:450px) and (min-width:540px) {
+  .choosing .heading {position:static;display:grid}
+  .choosing .heading h1 {display:block}
+  .choosing .routes {margin-left:0}
+  .home .chest-badge {top:65px}
+}
+.treasure {font-size:clamp(16px,2.1vw,22px);line-height:1.35}
+.big-box {width:min(28vw,18vh,165px);margin:auto}
+.seals svg {width:min(14vw,64px)}
+.treasure p,.treasure h2 {margin:10px auto}
+.show-prize svg {width:min(42vw,25vh,225px);max-height:24vh}
+.show-prize {background:radial-gradient(closest-side,#fff6a4,transparent);margin:auto;width:min(70vw,400px)}
+.mini-pay svg {width:36px;vertical-align:middle}
+.opening .lid {transform-origin:40px 35px;animation:lift-lid 1.25s ease-out both}
+.opening .reveal {animation:treasure-rise .8s .75s both}
+.opening .big-box {animation:treasure-glow 1.3s both}
+@keyframes lift-lid {to{transform:translateY(-11px) rotate(-12deg)}}
+@keyframes treasure-rise {from{transform:translateY(-36px) scale(.45);opacity:0}to{transform:none;opacity:1}}
+@keyframes treasure-glow {60%{filter:drop-shadow(0 0 15px #ffce45)}}
+.opening .big-box {position:relative}
+.box-stars {position:absolute;inset:0;animation:box-stars 1.5s ease-out both}
+.box-stars svg {position:absolute;width:32%;left:-36%;top:17%;transform:rotate(-15deg)}
+.box-stars svg+svg {left:107%;top:0;transform:rotate(20deg)}
+@keyframes box-stars {0%,25%{opacity:0;transform:scale(.2)} 78%{transform:scale(1.15)} 100%{opacity:1}}
+@media(max-width:420px) {
+  .choosing .length-mode button {font-size:13px;padding:4px 1px;min-width:0}
+}
+.length-mode span {display:inline-block}
+
+/* Adventure book */
+.goals .atlas-link {background:#fff6c9;color:#70411b;border-color:#ffd57a;line-height:1.25}
+.goals .atlas-link svg {width:39px;height:39px}
+.atlas-title,.atlas-gift,.atlas-next,.encounter {display:flex;align-items:center;justify-content:center;gap:10px}
+.atlas-title {font-size:clamp(16px,2.4vw,25px);margin:6px auto 12px}
+.atlas-title button {min-width:48px;font-size:26px;padding:2px}
+.atlas-layout {display:grid;grid-template-columns:minmax(0,1fr) 31%;gap:12px;align-items:center}
+.atlas-board {position:relative;height:clamp(334px,58vh,510px);border-radius:26px;overflow:hidden;border:4px solid #fff;box-shadow:0 4px #acd9db}
+.realm0 {background:linear-gradient(#96f7ef,#3ca3d5 67%,#246ca1)}
+.realm1 {background:linear-gradient(#ffde99,#9dd599,#217264)}
+.realm2 {background:linear-gradient(#252455,#684d9c,#da95bf)}
+.realm3 {background:linear-gradient(#ffb8dc,#fff2cf,#83c794)}
+.realm4 {background:linear-gradient(#294281,#3da9ca,#bdefff)}
+.realm5 {background:linear-gradient(#8cc4ff,#efd7fa,#ffc6cb)}
+.atlas-board .terrain {width:100%;height:100%;position:absolute;inset:0}
+.atlas-board .stop {position:absolute;transform:translate(-50%,-50%);width:clamp(46px,6vw,72px);height:clamp(46px,6vw,72px);min-height:0;border-radius:50%;background:#fffae8;padding:3px;opacity:1;border:3px solid white;box-shadow:0 4px #183e6766}
+.atlas-board .stop svg {width:100%;height:100%;display:block}
+.stop b {position:absolute;right:-5px;bottom:-6px;background:#275369;color:white;border-radius:18px;min-width:21px;font-size:14px;padding:1px 3px}
+.atlas-board .future {filter:saturate(.32);opacity:.82}
+.atlas-board .visited b {background:#087968}
+.atlas-board .here,.atlas-board .next-stop {border-color:#ffbe32;box-shadow:0 0 0 4px #fff8af}
+.atlas-board .here {background:#fff19d;padding:0}
+.atlas-board .here svg {transform:scale(1.35)}
+.atlas-info,.journey-result {background:white;border-radius:20px;padding:10px;font-size:clamp(15px,1.7vw,19px);text-align:center}
+.atlas-info small,.arrival small {display:block;color:#436067}
+.atlas-info button {margin:4px auto;display:block;padding:6px 10px}
+.atlas-info button svg {width:26px;vertical-align:middle}
+.atlas-gift,.atlas-next {margin:7px auto;border-radius:16px;background:#fff3cc;padding:5px;font-size:.88em}
+.atlas-next {background:#e2f9f4;font-size:1em}
+.atlas-gift svg,.atlas-next svg,.encounter svg,.crossing svg {width:60px;height:54px;flex:none}
+.journey-result {max-width:480px;margin:auto}
+.crossing {display:flex;justify-content:space-between;max-width:205px;margin:auto;border-bottom:4px dotted #72c9be}
+.crossing svg:first-child {animation:trek 1.7s ease-in-out forwards}
+@keyframes trek {to {transform:translateX(110%)}}
+.encounter {background:linear-gradient(120deg,#a7e8ee,#ffdeec);border-radius:22px;overflow:hidden}
+.encounter svg {animation:rising 1.5s ease-in-out 2 alternate}
+.encounter svg+svg {animation-delay:.45s}
+.encounter.veil {background:#323870}
+.encounter.veil svg {width:100%;animation:shimmerSky 3s ease}
+.encounter.hatch svg+svg {animation:emerge 3s ease}
+.encounter.shoot svg,.encounter.saucer svg {animation:glideAcross 2.4s ease}
+.encounter.duet svg {animation:circlePair 2.5s ease}
+@keyframes rising {50%{transform:translateY(-8px) rotate(-16deg)}}
+@keyframes emerge {0%,30%{transform:translate(-60px,35px) scale(.1)}65%{transform:translateY(-6px)}}
+@keyframes shimmerSky {from{opacity:0;transform:scaleX(.3)}}
+@keyframes glideAcross {from{transform:translate(140px,-30px)}}
+@keyframes circlePair {50%{transform:rotate(360deg)}}
+@media(max-width:760px),(orientation:portrait){
+ .atlas-layout {grid-template-columns:1fr}
+ .atlas-board {height:clamp(310px,42vh,475px)}
+ .atlas-info button {display:inline-block;margin:4px}
+}
+@media(max-width:520px){
+ .goals:has(.goal-mini) .atlas-link span {display:none}
+ .goals .atlas-link {font-size:12px;padding:2px}
+ .atlas-title {gap:2px}
+ .atlas-board .stop {width:42px;height:42px}
+}
+.atlas-board button.stop {margin:0}
+.atlas-info strong {color:#136152}
+@media (orientation:landscape) and (min-width:761px) and (max-height:700px) {
+  .panel:has(.atlas-layout) {margin-bottom:5px;padding:6px 15px 10px}
+  .panel:has(.atlas-layout) .heading {margin-bottom:0}
+  .panel:has(.atlas-layout) .heading>svg {width:55px}
+  .atlas-title {margin:0 auto 6px;font-size:19px}
+  .atlas-title button {margin:1px}
+  .atlas-info {font-size:15px;padding:6px}
+  .atlas-info button {font-size:16px;display:inline-block}
+  .atlas-gift,.atlas-next {margin:4px auto}
+  .atlas-board {height:clamp(305px,55vh,380px)}
+  .atlas-board .stop {width:50px;height:50px}
+}
+@media (orientation:landscape) and (min-width:761px) and (max-height:700px) {
+  .atlas-info small {font-size:13px}
+  .atlas-info .atlas-next svg,.atlas-info .atlas-gift svg {width:46px;height:40px}
+  .atlas-board {height:52vh;min-height:300px}
 }

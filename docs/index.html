@@ -212,15 +212,15 @@ nav button {
   padding: 12px 3px;
   border-width: 4px;
 }
-nav button:nth-child(2) {
+nav > button:nth-child(2) {
   background: #ffb1bc;
   box-shadow: 0 7px #df7882;
 }
-nav button:nth-child(3) {
+nav > button:nth-child(3) {
   background: #92edd0;
   box-shadow: 0 7px #4bb59c;
 }
-nav button:last-child {
+nav > button:nth-child(5) {
   background: #b0dfff;
   box-shadow: 0 7px #729edb;
 }
@@ -2025,15 +2025,15 @@ nav button {
   font-size: clamp(13px, 1.7vw, 22px);
   padding: 9px 2px;
 }
-nav button:nth-child(2) {
+nav > button:nth-child(2) {
   background: #d4bcff;
   box-shadow: 0 7px #9984ce;
 }
-nav button:nth-child(3) {
+nav > button:nth-child(3) {
   background: #ffb1bc;
   box-shadow: 0 7px #df7882;
 }
-nav button:nth-child(4) {
+nav > button:nth-child(4) {
   background: #92edd0;
   box-shadow: 0 7px #4bb59c;
 }
@@ -3335,6 +3335,223 @@ main[inert] .home nav {visibility:hidden}
   border-radius: 20px;
   line-height: 1.8;
 }
+
+/* Adventure dock sits above the existing row, outside its grid flow. */
+nav > button:first-child {
+  position: relative;
+  background: linear-gradient(#fff098,#ffce54);
+  line-height: 1.16;
+}
+nav > button:first-child::after {
+  content: "✦";
+  position: absolute;
+  right: 1%;
+  top: -14px;
+  color: #fff9b6;
+  text-shadow: 0 1px 3px #d77c15;
+  font-size: 27px;
+  animation: goal-star 6s ease infinite;
+}
+@keyframes goal-star {
+  0%, 60%, 100% { transform: scale(.65); opacity: .4 }
+  74%, 91% { transform: scale(1.12) rotate(20deg); opacity: 1 }
+}
+.goals {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 12px);
+  display: flex;
+  gap: 6px;
+  max-width: 75vw;
+}
+.goals button, .cards button.wish {
+  display:inline-flex;align-items:center;justify-content:center;
+  background: #fff;
+  color: #21556a;
+  margin: 2px;
+  padding: 5px 9px;
+  border: 2px solid #b0e6e0;
+  box-shadow: 0 3px #89c7cd;
+  min-height: 44px;
+  font-size: clamp(14px,1.6vw,18px);
+  flex-direction: row;
+}
+.goals .goal-mini {flex-direction:column;gap:2px;padding:3px 6px}
+.goal-mini svg {width:34px;height:34px}
+.goals progress {display:block;width:100%;height:11px;accent-color:#078679}
+.goal-mini progress {width:48px}
+.offer {
+  background: #fffef4;
+  border: 3px solid white;
+  box-shadow: 0 5px 15px #10476038;
+  border-radius: 22px;
+  width:min(314px,75vw);
+  max-height:54vh;
+  overflow:auto;
+  padding:9px;
+  font-size:clamp(14px,1.6vw,18px);
+  text-align:center;
+}
+.goal-title,.needs {display:flex;align-items:center;justify-content:center;gap:6px}
+.goal-title {padding-right:38px}
+.goal-title strong {display:block}
+.goal-title svg {width:54px;height:54px;flex:none}
+.needs {flex-wrap:wrap;margin:4px;font-size:.91em}
+.needs svg,.offer button svg {width:24px;vertical-align:middle}
+.goals .close-goal {position:absolute;top:3px;right:3px;width:44px;font-size:22px}
+.goals .primary {background:#ffdf72;border-color:#fff3c2;box-shadow:0 3px #e6a745}
+.cards button.wish,.goals .wish {color:#a23560;background:#fff1f6;border-color:#ffcddd}
+.wish.saved {background:#ffd9e5}
+@media(max-height:480px) {
+  nav > button:first-child svg {display:none}
+  .goals {bottom:calc(100% + 6px)}
+  .goal-mini svg {width:24px;height:24px}
+}
+.goal-title small {display:block;color:#337462}
+.home:has(.secretFx) .goals {visibility:hidden}
+@media (max-height:480px) {
+  nav > button:first-child span {font-size:12px}
+}
+.goal-title strong {text-wrap:balance}
+.goals .close-goal {background:#e0f5f9}
+@media (max-width:420px) {
+  .offer {width:69vw;padding:6px}
+  .goal-title svg {width:42px;height:42px}
+  .goals .goal-mini {padding:3px}
+}
+
+/* Stamp card and lesson length */
+.home .chest-badge {
+  position:absolute;top:clamp(119px,14vh,146px);right:4%;z-index:2;
+  display:flex;align-items:center;gap:6px;background:#fff7dc;
+  font-size:15px;line-height:1.4;padding:5px 12px 5px 6px;
+  border:3px solid white;box-shadow:0 4px #dfaa56;
+}
+.chest-badge strong { display:block;color:#954713 }
+.chest-badge svg {width:54px}
+.choosing .heading {grid-template-columns:auto 1fr auto}
+.length-mode {display:flex;justify-content:center;gap:8px}
+.length-mode button {line-height:1.14}
+.choosing .length-mode .selected {background:#ffe38d;border-color:#e6ad39}
+@media (max-height:540px), (max-width:850px) {
+  .home .chest-badge {top:83px;font-size:13px;padding:4px;right:2%}
+  .chest-badge svg {width:40px}
+}
+@media (orientation:portrait) and (max-width:750px) {
+  .home .chest-badge {top:163px}
+}
+@media (max-width:600px) {
+  .choosing .heading > svg {display:none}
+  .choosing .heading {grid-template-columns:72px 1fr}
+  .choosing .length-mode button {font-size:14px}
+  .length-mode {gap:4px}
+}
+@media (max-height:450px) and (min-width:540px) {
+  .choosing .heading {position:static;display:grid}
+  .choosing .heading h1 {display:block}
+  .choosing .routes {margin-left:0}
+  .home .chest-badge {top:65px}
+}
+.treasure {font-size:clamp(16px,2.1vw,22px);line-height:1.35}
+.big-box {width:min(28vw,18vh,165px);margin:auto}
+.seals svg {width:min(14vw,64px)}
+.treasure p,.treasure h2 {margin:10px auto}
+.show-prize svg {width:min(42vw,25vh,225px);max-height:24vh}
+.show-prize {background:radial-gradient(closest-side,#fff6a4,transparent);margin:auto;width:min(70vw,400px)}
+.mini-pay svg {width:36px;vertical-align:middle}
+.opening .lid {transform-origin:40px 35px;animation:lift-lid 1.25s ease-out both}
+.opening .reveal {animation:treasure-rise .8s .75s both}
+.opening .big-box {animation:treasure-glow 1.3s both}
+@keyframes lift-lid {to{transform:translateY(-11px) rotate(-12deg)}}
+@keyframes treasure-rise {from{transform:translateY(-36px) scale(.45);opacity:0}to{transform:none;opacity:1}}
+@keyframes treasure-glow {60%{filter:drop-shadow(0 0 15px #ffce45)}}
+.opening .big-box {position:relative}
+.box-stars {position:absolute;inset:0;animation:box-stars 1.5s ease-out both}
+.box-stars svg {position:absolute;width:32%;left:-36%;top:17%;transform:rotate(-15deg)}
+.box-stars svg+svg {left:107%;top:0;transform:rotate(20deg)}
+@keyframes box-stars {0%,25%{opacity:0;transform:scale(.2)} 78%{transform:scale(1.15)} 100%{opacity:1}}
+@media(max-width:420px) {
+  .choosing .length-mode button {font-size:13px;padding:4px 1px;min-width:0}
+}
+.length-mode span {display:inline-block}
+
+/* Adventure book */
+.goals .atlas-link {background:#fff6c9;color:#70411b;border-color:#ffd57a;line-height:1.25}
+.goals .atlas-link svg {width:39px;height:39px}
+.atlas-title,.atlas-gift,.atlas-next,.encounter {display:flex;align-items:center;justify-content:center;gap:10px}
+.atlas-title {font-size:clamp(16px,2.4vw,25px);margin:6px auto 12px}
+.atlas-title button {min-width:48px;font-size:26px;padding:2px}
+.atlas-layout {display:grid;grid-template-columns:minmax(0,1fr) 31%;gap:12px;align-items:center}
+.atlas-board {position:relative;height:clamp(334px,58vh,510px);border-radius:26px;overflow:hidden;border:4px solid #fff;box-shadow:0 4px #acd9db}
+.realm0 {background:linear-gradient(#96f7ef,#3ca3d5 67%,#246ca1)}
+.realm1 {background:linear-gradient(#ffde99,#9dd599,#217264)}
+.realm2 {background:linear-gradient(#252455,#684d9c,#da95bf)}
+.realm3 {background:linear-gradient(#ffb8dc,#fff2cf,#83c794)}
+.realm4 {background:linear-gradient(#294281,#3da9ca,#bdefff)}
+.realm5 {background:linear-gradient(#8cc4ff,#efd7fa,#ffc6cb)}
+.atlas-board .terrain {width:100%;height:100%;position:absolute;inset:0}
+.atlas-board .stop {position:absolute;transform:translate(-50%,-50%);width:clamp(46px,6vw,72px);height:clamp(46px,6vw,72px);min-height:0;border-radius:50%;background:#fffae8;padding:3px;opacity:1;border:3px solid white;box-shadow:0 4px #183e6766}
+.atlas-board .stop svg {width:100%;height:100%;display:block}
+.stop b {position:absolute;right:-5px;bottom:-6px;background:#275369;color:white;border-radius:18px;min-width:21px;font-size:14px;padding:1px 3px}
+.atlas-board .future {filter:saturate(.32);opacity:.82}
+.atlas-board .visited b {background:#087968}
+.atlas-board .here,.atlas-board .next-stop {border-color:#ffbe32;box-shadow:0 0 0 4px #fff8af}
+.atlas-board .here {background:#fff19d;padding:0}
+.atlas-board .here svg {transform:scale(1.35)}
+.atlas-info,.journey-result {background:white;border-radius:20px;padding:10px;font-size:clamp(15px,1.7vw,19px);text-align:center}
+.atlas-info small,.arrival small {display:block;color:#436067}
+.atlas-info button {margin:4px auto;display:block;padding:6px 10px}
+.atlas-info button svg {width:26px;vertical-align:middle}
+.atlas-gift,.atlas-next {margin:7px auto;border-radius:16px;background:#fff3cc;padding:5px;font-size:.88em}
+.atlas-next {background:#e2f9f4;font-size:1em}
+.atlas-gift svg,.atlas-next svg,.encounter svg,.crossing svg {width:60px;height:54px;flex:none}
+.journey-result {max-width:480px;margin:auto}
+.crossing {display:flex;justify-content:space-between;max-width:205px;margin:auto;border-bottom:4px dotted #72c9be}
+.crossing svg:first-child {animation:trek 1.7s ease-in-out forwards}
+@keyframes trek {to {transform:translateX(110%)}}
+.encounter {background:linear-gradient(120deg,#a7e8ee,#ffdeec);border-radius:22px;overflow:hidden}
+.encounter svg {animation:rising 1.5s ease-in-out 2 alternate}
+.encounter svg+svg {animation-delay:.45s}
+.encounter.veil {background:#323870}
+.encounter.veil svg {width:100%;animation:shimmerSky 3s ease}
+.encounter.hatch svg+svg {animation:emerge 3s ease}
+.encounter.shoot svg,.encounter.saucer svg {animation:glideAcross 2.4s ease}
+.encounter.duet svg {animation:circlePair 2.5s ease}
+@keyframes rising {50%{transform:translateY(-8px) rotate(-16deg)}}
+@keyframes emerge {0%,30%{transform:translate(-60px,35px) scale(.1)}65%{transform:translateY(-6px)}}
+@keyframes shimmerSky {from{opacity:0;transform:scaleX(.3)}}
+@keyframes glideAcross {from{transform:translate(140px,-30px)}}
+@keyframes circlePair {50%{transform:rotate(360deg)}}
+@media(max-width:760px),(orientation:portrait){
+ .atlas-layout {grid-template-columns:1fr}
+ .atlas-board {height:clamp(310px,42vh,475px)}
+ .atlas-info button {display:inline-block;margin:4px}
+}
+@media(max-width:520px){
+ .goals:has(.goal-mini) .atlas-link span {display:none}
+ .goals .atlas-link {font-size:12px;padding:2px}
+ .atlas-title {gap:2px}
+ .atlas-board .stop {width:42px;height:42px}
+}
+.atlas-board button.stop {margin:0}
+.atlas-info strong {color:#136152}
+@media (orientation:landscape) and (min-width:761px) and (max-height:700px) {
+  .panel:has(.atlas-layout) {margin-bottom:5px;padding:6px 15px 10px}
+  .panel:has(.atlas-layout) .heading {margin-bottom:0}
+  .panel:has(.atlas-layout) .heading>svg {width:55px}
+  .atlas-title {margin:0 auto 6px;font-size:19px}
+  .atlas-title button {margin:1px}
+  .atlas-info {font-size:15px;padding:6px}
+  .atlas-info button {font-size:16px;display:inline-block}
+  .atlas-gift,.atlas-next {margin:4px auto}
+  .atlas-board {height:clamp(305px,55vh,380px)}
+  .atlas-board .stop {width:50px;height:50px}
+}
+@media (orientation:landscape) and (min-width:761px) and (max-height:700px) {
+  .atlas-info small {font-size:13px}
+  .atlas-info .atlas-next svg,.atlas-info .atlas-gift svg {width:46px;height:40px}
+  .atlas-board {height:52vh;min-height:300px}
+}
 </style>
   <body>
     <div id="sea"></div>
@@ -3361,6 +3578,10 @@ function shellTile(id, x = 0) {
   const c = id === "rainbowShell" ? ["#f47d85", "#e9ad46", "#41bfa2", "#799afe"][x] : base;
   const tile = path("M0 -29L26 -15V15L0 29L-26 15V-15Z", c, edge, 5);
   switch (id) {
+    case "atlasShell":
+      return tile + path("M-15 9L0 -7L14 7","none","#aeefff",2) + shine(0,-7,1) + oval(-15,9,3,3,white)+oval(14,7,3,3,white);
+    case "twinkleShell":
+      return tile + shine(-6,-4,1.14) + shine(10,7,.56) + oval(9,-10,3,3,pink);
     case "plain":
       return tile;
     case "loveShell":
@@ -4114,6 +4335,7 @@ for (const [cat, id, name, level, cost] of [
 goods[3].find((i) => i.id === "rainbow").price = 70;
 for (const id of [...Object.keys(combinations), "star", "royal"]) limited[id] = "mix";
 function shelf(id) {
+  if (lookup(id)?.journey || lookup(id)?.chest) return -1;
   return limited[id] === "mix" ? 5 : (limited[id] ?? -1) + 1;
 }
 function prices(item, pay = 0) {
@@ -4174,6 +4396,42 @@ for (const [cat, rows] of [
     limited[id] = route;
   }
 }
+// Permanent order: save files refer to the position of each prize.
+const chestPrizes = [
+  ["novaCap","ほしの ベレーぼう",1],
+  ["dewGem","しずくの ほうせき",2,"S"],
+  ["skyBalloons","にじの ふうせん",2,"M"],
+  ["pearlComb","かいがらの かんむり",1],
+  ["moonPillow","おつきさま クッション",2,"M"],
+  ["glowLamp","まほうの ランタン",2,"S"],
+  ["toyRex","ちびきょうりゅうの おきもの",2,"M"],
+  ["flowerCup","おはなの ティーカップ",2,"S"],
+  ["twinkleShell","きらきらの こうら",5],
+  ["starGlobe","ほしの スノードーム",2,"M"],
+  ["musicBox","ことりの オルゴール",2,"S"],
+  ["mintCake","いちごの ケーキハウス",2,"M"],
+  ["sproutCap","ふたばの ぼうし",1],
+  ["dreamBoat","ゆめの ヨット",2,"M"],
+  ["planetRing","わくせいの モビール",2,"M"],
+  ["tinyWell","にじの いど",2,"M"],
+  ["sunClock","おひさまどけい",2,"S"],
+  ["seaHarp","うみの ハープ",2,"M"],
+  ["wingKey","つばさの かぎ",2,"S"],
+  ["mintCup","さんすう トロフィー",2,"M"],
+];
+for (const [id,name,cat] of chestPrizes)
+  goods[cat].push(product(id,name,0,1,{chest:true}));
+const voyagePrizes = [
+  ["sunCoffer","おうごんの たからばこ",2,"M"],
+  ["fernEgg","もりの きょうりゅうの たまご",2,"M"],
+  ["atlasShell","せいざの ほしぞらこうら",5],
+  ["dewWand","ようせいの まほうの つえ",2,"M"],
+  ["frostDiadem","こおりの おうかん",1],
+  ["skyFort","にじの そらのおしろ",2,"XL"],
+  ["worldCup","ぼうけんの トロフィー",2,"M"],
+];
+for (const [id,name,cat] of voyagePrizes)
+  goods[cat].push(product(id,name,0,1,{journey:true}));
 const catalog = new Map(goods.flatMap((list, cat) => list.map((item) => [item.id, { ...item, cat }])));
 const ids = (cat) => goods[cat].map((g) => g.id);
 const lookup = (id) => catalog.get(id);
@@ -4237,6 +4495,7 @@ const tankSizes = {
   XL: { legend: 1.08, prism: 1.05, shrine: 1, ruins: 1.07 },
 };
 for (const [id, , , , , size, adjust] of [...newScenery, ...newFriends]) tankSizes[size][id] = adjust;
+for (const [id,,,size] of [...chestPrizes,...voyagePrizes]) if (size) tankSizes[size][id] = 1.06;
 for (const [size, entries] of Object.entries(tankSizes)) {
   const [cost, scale] = tankUnits[size];
   for (const [id, adjust] of Object.entries(entries))
@@ -4334,7 +4593,7 @@ function newScore() {
 }
 function scoreAnswer(g, l, passed = false) {
   // Only settle the next unanswered position, never on rendering or navigation.
-  if (g.done || g.index !== g.answers || g.index >= 10) return null;
+  if (g.done || g.index !== g.answers || g.index >= (g.mini ? 3 : 10)) return null;
   g.done = true;
   g.answers++;
   if (passed) {
@@ -4357,12 +4616,12 @@ function scoreAnswer(g, l, passed = false) {
   if (!g.miss) g.first++;
   g.streak = g.miss ? 0 : g.streak + 1;
   let bonus = 0;
-  if (comboRates[g.streak] && !g.milestones.has(g.streak)) {
+  if (!g.mini && comboRates[g.streak] && !g.milestones.has(g.streak)) {
     bonus = comboRates[g.streak];
     g.milestones.add(g.streak);
     g.combo += bonus;
   }
-  if (g.first === 10) g.perfect = Math.round(g.base / 2);
+  if (!g.mini && g.first === 10) g.perfect = Math.round(g.base / 2);
   return { base, bonus, amount: base + bonus + g.perfect };
 }
 function personalBest(s, l) {
@@ -4480,6 +4739,7 @@ function purchase(s, id, pay = 0) {
   routes.forEach(({ wallet }, i) => (s[wallet] -= amounts[i]));
   if (lookup(id)?.restore) s.stock[id]++;
   else s.items.push(id);
+  if (s.lessons?.wishes) s.lessons.wishes = s.lessons.wishes.filter(key => key !== id);
   if (!Object.hasOwn(s.friendship.log, "purchase")) {
     memory(s, "purchase");
     s.friendship.firstItem = id;
@@ -6053,6 +6313,8 @@ function cape() {
 }
 function itemArt(id) {
   if (lookup(id)?.cat === 5) return group("translate(40 40) scale(1.25)", shellTile(id));
+  if (lookup(id)?.journey) return journeyArt(id);
+  if (lookup(id)?.chest) return prizeArt(id);
   const red = "#ff7693",
     gold = "#ffd356";
   switch (id) {
@@ -6303,6 +6565,7 @@ function store(bag = false, message = "") {
             }
             if (limited[id] !== undefined || missing)
               body += links;
+            body += wishButton(id);
           }
           return `<article><button class="sample kind${lookup(id).cat} ${id}" data-do="preview:${id}" aria-label="${name}を みる">${dresses.includes(id) || id === "wizard" || id === "suit" ? turtle("", id) : svg(itemArt(id))}</button>${name}${sizeTag(lookup(id))}${body}</article>`;
         })
@@ -6570,13 +6833,93 @@ function mealCard(item) {
  ${stocked ? (recover ? btn("use:" + id, "あげる", "primary") : "<small>おなか いっぱい</small>") : ""}
  ${buyButton && state[routes[pay].wallet] < price ? btn("route:" + pay, token(pay) + routes[pay].name + "へ", "earn") : ""}
  ${buyButton || (!free ? `<small>${cost}　Lv.${level}から</small>` : "")}
+ ${page === "shop" && !free && price ? wishButton(id) : ""}
  </article>`;
+}
+
+// Tiny enamel keepsakes, drawn in the same 80-unit space as shop goods.
+function prizeArt(id) {
+  const gold="#ffca54", honey="#d68640", lilac="#b2a0f6", sea="#64d5d9", rose="#f87ca2";
+  const bead=(x,y,r,c)=>oval(x,y,r,r,c,'stroke="#31596b" stroke-width="2.6"')+
+    oval(x-r*.3,y-r*.36,r*.26,r*.18,white);
+  const star=(x,y,k)=>group(`translate(${x} ${y}) scale(${k})`,
+    paint("M0 -17L5 -6L18 -5L9 4L11 16L0 10L-11 16L-9 4L-18 -5L-5 -6Z",gold)+shine(-4,-4,.45));
+  const plinth=box(12,56,56,16,lilac,ink,7)+box(18,58,44,5,cream,"none")+bead(40,65,5,gold);
+  const leaves=paint("M40 32Q14 33 15 11Q36 9 40 32Q42 5 65 9Q65 30 40 32",mint)+
+    path("M25 19L40 32L55 16M40 32V41","none",ink,2);
+  switch(id){
+    case "novaCap": return paint("M11 55Q-2 36 27 26Q55 15 73 41Q79 55 61 59Z",lilac)+
+      box(11,52,57,12,"#7660c6",ink)+path("M15 41Q19 34 30 33","none",cream,4)+star(49,39,.94);
+    case "pearlComb": return paint("M15 58Q-3 31 16 29Q19 13 32 21Q40 5 49 21Q63 15 64 30Q82 29 65 58Z",pink)+
+      path("M18 34L34 54L28 25M40 20V53M54 25L46 54L63 35","none",white,3)+
+      repeat(7,i=>bead(10+10*i,57-Math.sin(i*Math.PI/6)*5,5,cream))+bead(40,48,10,sea);
+    case "sproutCap": return leaves+paint("M9 56Q13 25 40 31Q65 27 71 56",mint)+
+      box(5,51,70,15,sea,ink,7)+repeat(5,i=>oval(18+i*11,58,2,4,cream))+star(44,42,.5);
+    case "dewGem": return plinth+paint("M40 6Q81 50 40 58Q0 50 40 6",sea)+
+      path("M40 9L33 39L40 56L54 38Z","#7a9fee")+path("M40 9L43 38L27 36Z","#d8ffff")+shine(30,31,.72)+shine(56,18,.7);
+    case "skyBalloons": return path("M17 34Q19 55 40 63L61 32M40 64V28","none",ink,2)+
+      [rose,sea,gold].map((c,i)=>bead([19,61,40][i],[33,33,21][i],16,c)).join("")+star(40,62,.8);
+    case "moonPillow": return paint("M52 9Q5 -2 9 44Q15 84 62 64Q74 58 70 42Q34 62 33 27Q35 16 52 9",gold)+
+      path("M13 45Q22 75 59 59","none",honey,4)+path("M16 35Q20 41 25 35","none",ink)+oval(24,44,6,3,pink)+star(56,26,.77);
+    case "glowLamp": return path("M26 25Q40 -13 54 25","none",ink,5)+
+      paint("M17 30L40 13L63 30L57 63H23Z",lilac)+box(24,29,32,30,gold,ink)+shine(40,44,1)+box(18,61,44,10,sea,ink);
+    case "toyRex": return plinth+group("translate(7 1) scale(.83)",itemArt("baby"))+star(62,22,.47);
+    case "flowerCup": return paint("M49 41Q85 28 67 54L55 58","none")+
+      paint("M10 37H62Q61 74 36 69Q12 70 10 37",sea)+group("translate(14 0) scale(.61)",itemArt("flower"))+
+      group("translate(24 39) scale(.32)",heart)+box(8,66,57,7,cream,ink);
+    case "starGlobe": return bead(40,34,30,"#99cdfb")+path("M14 44Q33 31 68 46Q40 78 14 44",cream)+star(41,30,1)+shine(61,30,.47)+plinth;
+    case "musicBox": return box(12,43,56,28,pink,ink)+group("translate(14 -3) scale(.66)",itemArt("bird"))+
+      box(8,43,64,10,gold,ink)+bead(40,61,6,cream)+path("M62 29V12L72 9","none",ink)+oval(58,29,6,4,ink);
+    case "mintCake": return box(11,32,58,39,pink,ink)+paint("M8 34Q10 16 40 20Q71 17 72 34Q68 48 57 37Q44 52 34 36Q25 46 19 36Q7 46 8 34",cream)+
+      bead(40,16,11,rose)+paint("M29 70V59Q39 39 51 59V70Z",lilac)+bead(44,62,3,gold);
+    case "dreamBoat": return paint("M6 49H74L58 67H23Z",rose)+paint("M36 6V45H9Z",cream)+paint("M42 16V45H69Z",sea)+
+      star(48,13,.5)+repeat(3,i=>bead(26+14*i,57,4,cream))+path("M7 70Q23 63 39 70T73 70","none",sea,5);
+    case "planetRing": return path("M40 6V45M12 19Q38 10 68 19M12 19V37M68 19V52","none",ink,2)+
+      star(12,40,.56)+bead(68,56,8,pink)+bead(39,48,18,lilac)+
+      path("M21 45Q-7 70 41 53Q76 40 56 38","none",gold,5)+shine(46,44,.55);
+    case "tinyWell": return box(17,24,46,36,honey,ink)+box(25,28,30,26,sea,ink)+
+      paint("M6 29Q39 -14 74 29Z",pink)+star(40,19,.64)+box(11,48,58,22,lilac,ink)+
+      path("M13 59H67M28 50V58M47 60V68","none",cream,2)+box(8,44,64,9,gold,ink);
+    case "sunClock": return repeat(10,i=>group("rotate("+36*i+" 40 40)",paint("M30 20L40 3L50 20Z",gold)))+
+      bead(40,40,26,gold)+bead(40,40,20,cream)+path("M40 25V40L51 46","none",ink,4)+bead(40,40,4,rose);
+    case "seaHarp": return repeat(5,i=>path("M"+(23+i*7)+" 24v38","none",ink,2))+
+      paint("M7 17Q29 -1 50 18Q62 25 68 10Q78 59 22 70L11 26H21L28 57Q58 52 59 31Q20 18 7 30Z",gold)+
+      bead(16,18,9,sea)+star(55,53,.68);
+    case "wingKey": return paint("M39 30Q4 6 5 21Q6 44 34 42M41 30Q76 6 75 21Q74 44 46 42",cream)+
+      paint("M35 33V71H59V62H51V55H45V33Z",gold)+bead(40,25,19,gold)+bead(40,25,10,lilac)+shine(40,25,.6);
+    case "mintCup": return paint("M20 19Q-7 12 13 37L31 44M60 19Q87 12 67 37L49 44",gold)+
+      paint("M17 12H63Q63 41 46 46V59H34V46Q17 41 17 12",gold)+box(13,7,54,10,cream,ink)+
+      star(40,30,.73)+plinth;
+  }
+}
+
+function journeyArt(id) {
+  const gem=paint("M40 23L51 36L40 49L29 36Z","#64e6ff")+shine(38,33,.66);
+  switch(id){
+    case "sunCoffer":
+      return box(6,14,68,54,"#ea8b28",ink,12)+box(9,16,62,20,"#ffe873","none",8)+
+        repeat(2,i=>box(14+i*43,16,9,50,"#fff3a1",ink,3))+box(4,32,72,9,"#ffc533",ink,4)+gem+shine(66,13,1);
+    case "fernEgg":
+      return stamp("plant",0,4,.88)+paint("M17 50C15 26 34 -6 47 8S79 69 40 69Q17 69 17 50","#d5ffc0")+
+        oval(37,23,6,8,"#79c682")+oval(25,46,6,8,"#56b18d")+oval(52,44,9,11,"#56b18d")+shine(44,14,.6)+path("M8 61Q40 86 72 61","none","#98603a",6);
+    case "dewWand":
+      return path("M44 30L17 70","none",ink,10)+path("M44 30L17 70","none","#ffd776",5)+
+        repeat(5,i=>group("rotate("+72*i+" 46 27)",oval(46,14,9,12,pink,'stroke="#275e58" stroke-width="2"')))+group("translate(6 -9)",gem)+shine(14,20,.9)+shine(65,56,1);
+    case "frostDiadem":
+      return paint("M7 25L24 40L40 8L56 40L73 25L65 61H15Z","#91dbff")+box(11,51,58,12,"#e2ffff",ink,5)+gem+shine(12,23,.85)+shine(68,23,.85);
+    case "skyFort":
+      return arch()+stamp("fairyKeep",10,8,.77)+repeat(5,i=>oval(12+i*14,66-i%2*4,11,7,"#fff",'stroke="#90bde1" stroke-width="2"'))+shine(39,12,1);
+    case "worldCup":
+      return oval(40,28,34,17,"none",'stroke="#cb8429" stroke-width="7"')+box(34,40,12,26,"#f4ad38",ink,4)+paint("M15 12H65Q63 52 40 52Q17 52 15 12","#ffe270")+box(17,60,46,13,"#96583d",ink,4)+group("translate(0 -5)",gem)+shine(21,14,1);
+  }
 }
 </script>
     <script>// Feeding counts and earned hearts are independent. Keep historic feeds intact.
 const activities = { stroke: [1, 60000], ball: [2, 60000], lesson: [3, 30000] };
 const letters = [10, 20, 30];
 const shellStyles = {
+  atlasShell: ["せいざ",0,"#352975","#7aaefa"],
+  twinkleShell: ["きらきら", 0, "#4664ad", "#8feae5"],
   plain: ["いつもの", 1, "#4b8b65", "#92d485"],
   petal: ["おはな", 5, "#368965", "#b6ee97"],
   loveShell: ["ハート", 0, "#c5527c", "#ffcede"],
@@ -6715,7 +7058,7 @@ function stepEvent(l, stage) {
         : "きらきら ハート",
   };
 }
-function grow(s, action, now = Date.now(), mealGain = 1) {
+function grow(s, action, now = Date.now(), mealGain = 1, mini = false) {
   recentStep.delete(s);
   const f = s.friendship,
     old = s.bond;
@@ -6730,7 +7073,7 @@ function grow(s, action, now = Date.now(), mealGain = 1) {
     if (f.last[action] && now - f.last[action] < wait) return false;
     const variety = old >= 10 && f.last[action] < pace.start ? 6 : 0;
     f.last[action] = now;
-    f.extra += Math.min(gain + variety, Math.max(1, regularHearts - pace.earned));
+    f.extra += Math.min(mini ? 1 : gain + variety, Math.max(1, regularHearts - pace.earned));
   } else {
     memory(s, "feed", now);
     s.feeds++;
@@ -7004,6 +7347,7 @@ function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
     warning("");
+    return true;
   } catch {
     warning("ほぞん できません。せっていで バックアップしてね。");
   }
@@ -7135,10 +7479,36 @@ function validateLessons(data) {
     Array.isArray(data.plays)
   )
     throw Error("lessons");
+  if (data.journey !== undefined) {
+    const j=data.journey, validTime=t=>Number.isSafeInteger(t) && t>=0 && t<=8640000000000000;
+    if (!j || !Array.isArray(j.starts) || j.starts.length>voyages.length ||
+        !j.starts.every(validTime) || !Array.isArray(j.visits) || j.visits.length>itinerary.length ||
+        !j.visits.every((v,i)=>v && validTime(v.at) && natural(v.r) && v.r<4 &&
+          typeof v.bonus==="boolean" && worldAt(i)<j.starts.length)) throw Error("journey");
+  }
+  if (data.treasure !== undefined) {
+    const t = data.treasure;
+    if (!t || !natural(t.stamps) || !natural(t.mini) || t.mini>2 ||
+        !natural(t.opened) || t.opened*3>t.stamps || !Array.isArray(t.dates) ||
+        t.dates.length!==Math.min(chestPrizes.length,t.opened) ||
+        !t.dates.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000) ||
+        !t.stats || typeof t.stats!=="object" || Array.isArray(t.stats)) throw Error("treasure");
+    for (const [k,v] of Object.entries(t.stats)) {
+      if (!/^[0-3]-[01]-[1-8]$/.test(k) || !v ||
+          ![v.count,v.first,v.rounds,v.passes].every(natural) ||
+          v.first+v.passes>v.count || v.rounds*3>v.count) throw Error("mini");
+    }
+  }
+  const { wishes, invitePace, lastPlayed } = data;
+  if (wishes !== undefined && (!Array.isArray(wishes) || wishes.length > 3 ||
+      new Set(wishes).size !== wishes.length || !wishes.every(id => lookup(id)?.price))) throw Error("wishes");
+  if (invitePace !== undefined && ![0,1,2].includes(invitePace)) throw Error("invitePace");
+  if (lastPlayed !== undefined && (!Array.isArray(lastPlayed) || lastPlayed.length !== 4 ||
+      !lastPlayed.every(n => Number.isSafeInteger(n) && n >= 0))) throw Error("lastPlayed");
   if (data.hints !== undefined) {
     if (!data.hints || typeof data.hints !== "object" || Array.isArray(data.hints)) throw Error("hints");
     for (const [key, left] of Object.entries(data.hints)) {
-      if (!/^[0-3]-[01]-[1-8](-practice)?$/.test(key) || !natural(left) || left > 3) throw Error("hints");
+      if (!/^[0-3]-[01]-[1-8](-mini)?(-practice)?$/.test(key) || !natural(left) || left > (key.includes("-mini") ? 1 : 3)) throw Error("hints");
     }
   }
   data.puzzles.forEach((p, r) => validateTrack(p, puzzleStages[r].length));
@@ -7155,7 +7525,9 @@ function validateLessons(data) {
   }
 }
 </script>
-    <script>let training = false,
+    <script>let miniMode = false;
+const lastMini = new Map();
+let training = false,
   mixed = false;
 let level = 0,
   route = 0,
@@ -7242,7 +7614,7 @@ function choose(keep = false) {
       : rest
         ? studyLine("pausestudy")
         : level
-          ? "ほしを 3つ あつめよう！"
+          ? miniMode ? "3もんごに せいかいぶん ゲット！" : "ほしを 3つ あつめよう！"
           : "レベルを えらぼう！";
   const tabs = routes
     .map(({ name }, r) => btn("route:" + r, token(r) + name, r === route ? "selected" : ""))
@@ -7255,7 +7627,7 @@ function choose(keep = false) {
       const status = rowStatus(i);
       return btn(
         "level:" + i,
-        `<span class="lessonNumber">${i}</span><span class="lessonName">${s[0]}<small>${puzzleExample(i)}</small></span><span class="lessonGain">${locked ? lockIcon() : stars}<small>${token(route)}${roundRates[s[2]]}</small></span><span class="lessonState" data-left="${i}">${status}</span>`,
+        `<span class="lessonNumber">${i}</span><span class="lessonName">${s[0]}<small>${puzzleExample(i)}</small></span><span class="lessonGain">${locked ? lockIcon() : miniMode ? "" : stars}<small>${token(route)}${miniMode ? Math.floor(roundRates[s[2]] * .3) : roundRates[s[2]]}</small></span><span class="lessonState" data-left="${i}">${status}</span>`,
         (i === level ? "selected " : "") + (locked ? "sealed" : ""),
       );
     })
@@ -7280,12 +7652,12 @@ function choose(keep = false) {
         : "");
   panel(
     "learn",
-    "さんすう",
+    '<div class="length-mode">'+btn("lengthMode:3","ちょこっと <span>3もん</span>",miniMode?"selected":"")+btn("lengthMode:10","いつもの <span>10もん</span>",miniMode?"":"selected")+'</div>',
     `
  <div class="routes">${tabs}</div>
- <div class="lessonModes">${btn("mode:0", "いつもの", training || mixed ? "" : "selected")}${btn("mode:1", "？ あなうめ", training ? "selected" : "")}${data.puzzles[route].open >= 2 && state.blankRate ? btn("mode:2", "まぜる", mixed ? "selected" : "") : ""}</div>
+ <div class="lessonModes">${btn("mode:0", "けいさん", training || mixed ? "" : "selected")}${btn("mode:1", "？ あなうめ", training ? "selected" : "")}${data.puzzles[route].open >= 2 && state.blankRate ? btn("mode:2", "まぜる", mixed ? "selected" : "") : ""}</div>
  <div class="launch"><div role="status"><strong>${level ? "Lv." + level + "　" + stage[0] : ""}</strong><small>${rest ? '<span class="pauseTime" data-left="' + level + '">' + rowStatus(level) + "</span>　" : ""}${note}</small></div>
- <button class="primary" data-do="${rest ? "rehearse" : "start"}" ${disabled ? "disabled" : ""}>${rest ? "れんしゅう<small>ごほうび なし</small>" : "10もん スタート"}</button></div>
+ <button class="primary" data-do="${rest ? "rehearse" : "start"}" ${disabled ? "disabled" : ""}>${rest ? "れんしゅう<small>ごほうび なし</small>" : miniMode ? "3もん スタート" : "10もん スタート"}</button></div>
  <div class="lessonList">${options ? '<div class="lessonOptions">' + options + "</div>" : ""}${cards}</div>`,
   );
   document.body.classList.add("choosing");
@@ -7348,11 +7720,21 @@ function begin(rehearsal = false) {
         data.puzzles[route].open,
       );
   if (list.length !== 10) return;
-  // An interrupted set keeps its budget until ten questions are completed.
-  const hintKey = lessonKey(level) + (rehearsal ? "-practice" : "");
-  const hintsLeft = trackData().badges[level].stars >= gate.stars
+  const mini = miniMode;
+  if (mini) {
+    // Prefer different equations even when reviewing a very small pool.
+    const unique = [...new Map(list.map(q=>[key(q),q])).values()];
+    const last = lastMini.get(lessonKey(level)) || [];
+    unique.sort((a,b) => Number(last.includes(key(a))) - Number(last.includes(key(b))));
+    list.splice(0,10,...unique.concat(list).slice(0,3));
+    lastMini.set(lessonKey(level),list.map(key));
+  }
+  // An interrupted set keeps its hint budget until the session ends.
+  const hintKey = lessonKey(level) + (mini ? "-mini" : "") + (rehearsal ? "-practice" : "");
+  const hintsLeft = mini ? (data.hints?.[hintKey] ?? 1) : trackData().badges[level].stars >= gate.stars
     ? (data.hints?.[hintKey] ?? 3) : null;
-  game = { list, index: 0, ...newScore(), rehearsal, hintKey, hintsLeft, results: [] };
+  const host = hosts[acceptedHost]?.[0] === route ? acceptedHost : null;
+  game = { startedAt:Date.now(), suggested:voyageRoute(), mini, host: mini ? null : host, list, index: 0, ...newScore(), rehearsal, hintKey, hintsLeft, results: [] };
   question();
   effect("startQuiz");
 }
@@ -7415,7 +7797,7 @@ function particles(size) {
 function trail() {
   const g = game;
   const streak = g.streak > 0 ? `<strong class="count-badge">${g.streak} れんぞく！</strong>` : "";
-  return `<div class="road" aria-label="${g.answers}もん できたよ">${repeat(10, (i) => `<span class="${i === g.index ? "current" : ""}">${starIcon(i < g.answers)}</span>`)}</div>${streak}`;
+  return `<div class="road" aria-label="${g.answers}もん できたよ">${repeat(g.list.length, (i) => `<span class="${i === g.index ? "current" : ""}">${starIcon(i < g.answers)}</span>`)}</div>${streak}`;
 }
 function renderQuestion(message, bonus = 0) {
   const { q, cols, done, index, input, fields, active } = game;
@@ -7436,7 +7818,7 @@ function renderQuestion(message, bonus = 0) {
  ${bonus ? `<div class="combo-win">コンボ！ ${token(route)} +${bonus}</div>` : ""}
  ${fishHint()}${learningAid(game)}${cols.length ? verticalSum() : flatEquation(game)}
  ${done ? "" : (prompt || (cols.length && fields.every((f) => f.value == null) ? "みぎから かこう" : "")) + hintButton(game) + (game.wrong.size >= 3 ? btn("pass", "パス", "pass-question") : "")}
- </div><div class="pad">${done ? btn("next", index === 9 ? "けっかを みる" : "つぎへ", "primary wide") : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "消", "0", "OK"].map((k) => btn("key:" + k, k === "消" ? "けす" : k === "OK" ? "けってい" : k, k === "OK" ? "primary" : "")).join("")}</div></div>`,
+ </div><div class="pad">${done ? btn("next", index === game.list.length - 1 ? "けっかを みる" : "つぎへ", "primary wide") : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "消", "0", "OK"].map((k) => btn("key:" + k, k === "消" ? "けす" : k === "OK" ? "けってい" : k, k === "OK" ? "primary" : "")).join("")}</div></div>`,
   );
 }
 function hintButton({ hintsLeft, help }) {
@@ -7535,7 +7917,7 @@ function enter(k) {
   if (page !== "quiz") return;
   if (g.done) {
     if (g.passed && performance.now() < g.nextAt) return;
-    if (k === "OK" && ++g.index === 10) results();
+    if (k === "OK" && ++g.index === g.list.length) results();
     else if (k === "OK") question();
     return;
   }
@@ -7588,7 +7970,7 @@ function settleQuestion(g, passed) {
       (remainder(g.q) ? " あまり " + remainder(g.q) : "") +
       (passed ? "　パス" : g.miss ? "　やりなおしで せいかい" : ""),
   );
-  if (g.answers === 10 && state.lessons?.hints) {
+  if (g.answers === g.list.length && state.lessons?.hints) {
     delete state.lessons.hints[g.hintKey];
     if (g.rehearsal) save();
   }
@@ -7600,37 +7982,47 @@ function settleQuestion(g, passed) {
     effect("yes");
     return;
   }
-  state[routes[route].wallet] += amount;
-  state.total += amount;
+  // Settle the short run together, including a final pass, to prevent restart farming.
+  const credit = g.mini ? (g.answers === 3 ? g.base : 0) : amount;
+  state[routes[route].wallet] += credit;
+  state.total += credit;
   if (!passed) state.love++;
   if (!state.history.some((p) => key(p) === key(g.q)))
     state.history.push({ a: g.q.a, b: g.q.b, op: g.q.op });
   if (state.history.length > 2000) state.history.shift();
-  const record = trackData().stats[level];
+  const record = g.mini
+    ? (treasure(state).stats[lessonKey(level)] ??= {count:0,first:0,passes:0,rounds:0})
+    : trackData().stats[level];
   record.count++;
   if (passed) record.passes = (record.passes ?? 0) + 1;
   record.first += Number(!g.miss);
-  if (g.index === 9) {
-    memory(state, "route" + route);
-    if (g.perfect) memory(state, "perfect");
+  if (g.answers === g.list.length) {
+    stampLesson(g,record);
+    visitPlace(g);
     lastAction = "lesson";
-    g.bondUp = grow(state, "lesson");
+    g.bondUp = grow(state, "lesson", Date.now(), 1, g.mini);
     g.stepPrize = recentStep.get(state);
-    const before = trackData().badges[level].stars;
-    g.record = trackData().badges[level].rounds > 0 && g.first > personalBest(trackData(), level);
-    g.unlocked = finishRound(trackData(), level, g.first);
-    const stars = trackData().badges[level].stars;
-    g.won = stars > before;
-    completeSession(lessonData(state), lessonKey(level), Date.now(), stars >= gate.stars);
+    (lessonData(state).lastPlayed ??= [0,0,0,0])[route] = Date.now();
+    if (!g.mini) finishFullLesson(g);
+    completeSession(lessonData(state), lessonKey(level), Date.now(), trackData().badges[level].stars >= gate.stars);
   }
   save();
   if (passed) return showPassAnswer(g);
-  const scene = bonus ? "combo" : g.index === 8 ? "one" : "yes";
+  const scene = bonus ? "combo" : g.index === g.list.length - 2 ? "one" : "yes";
   const text = address(scene, studyLine(scene));
   renderQuestion(text + (base ? `<span class="pop"> ${token(route)} +${base}</span>` : ""), bonus);
   speak(text);
   effect(bonus ? "streak" + g.streak : "yes");
   if (!bonus && base) effect("coin", 0.23);
+}
+function finishFullLesson(g) {
+    memory(state, "route" + route);
+    if (g.perfect) memory(state, "perfect");
+    const before = trackData().badges[level].stars;
+    g.record = trackData().badges[level].rounds > 0 && g.first > personalBest(trackData(), level);
+    g.unlocked = finishRound(trackData(), level, g.first);
+    const stars = trackData().badges[level].stars;
+    g.won = stars > before;
 }
 function results() {
   const g = game;
@@ -7638,13 +8030,14 @@ function results() {
     panel(
       "result",
       "れんしゅう おしまい！",
-      `<h2>さいごまで がんばったね！</h2><p>10もんの うち はじめに ${g.first}もん せいかい</p>${btn("learn", "レベルを えらぶ", "primary")}<details><summary>こたえを みる</summary>${g.results.join("<br>")}</details>`,
+      `<h2>さいごまで がんばったね！</h2><p>${g.list.length}もんの うち はじめに ${g.first}もん せいかい</p>${btn("learn", "レベルを えらぶ", "primary")}<details><summary>こたえを みる</summary>${g.results.join("<br>")}</details>`,
       "happy",
     );
     effect("finishQuiz");
     speak(studyLine("finish"));
     return;
   }
+  if (g.mini) return miniResults(g);
   const total = g.base + g.combo + g.perfect;
   const scenes = [g.perfect ? "perfect" : "finish"];
   if (g.bondUp) scenes.push("bond");
@@ -7665,6 +8058,7 @@ function results() {
  <div class="summary ${g.perfect ? "flawless" : ""}">
  ${g.bondUp ? unlockMessage(state.bond) : g.stepPrize ? stepAward(g.stepPrize) : ""}
  ${progress(level, g.won)}
+ ${journeyResult(g)}<p>スタンプ 1こ ゲット！　たからばこ ${stampLabel(treasure(state))}</p>
  <div class="bubble" role="status" id="praise"></div>
  ${g.unlocked ? `<div class="new-level">レベル ${trackData().open} ・ ${course()[trackData().open][0]}</div>` : ""}
  ${g.record ? '<div class="best">じこベスト こうしん！</div>' : ""}
@@ -9088,8 +9482,13 @@ function fitPool() {
     h = p.home.clientHeight,
     portrait = h > w;
   fitTank(p, w, h, feed);
+  const badge = $(".chest-badge");
+  if (portrait && badge && w <= 750)
+    badge.style.top = $(".meters").getBoundingClientRect().bottom + 6 + "px";
+  else if (badge) badge.style.top = "";
   const top =
-    Math.max($("header").getBoundingClientRect().bottom, $(".meters").getBoundingClientRect().bottom) +
+    Math.max($("header").getBoundingClientRect().bottom, $(".meters").getBoundingClientRect().bottom,
+      portrait && badge ? badge.getBoundingClientRect().bottom : 0) +
     Math.max(h < 480 ? 8 : 18, p.say.offsetHeight - 6);
   const bottom = Math.min(
     h * 0.765,
@@ -9134,6 +9533,7 @@ function drawSwimmer(p) {
   }
 }
 function depart() {
+  stopAdventure();
   clearTimeout(cheerTimer);
   stopSecret();
   hushFriend();
@@ -9746,6 +10146,8 @@ function wardrobe() {
           body + (state.friendship.shell === id ? "<small>つかってる</small>" : ""),
           state.friendship.shell === id ? "selected" : "",
         );
+      if (lookup(id)?.journey) return btn("atlas:2",body+"<small>ぼうけん</small>");
+      if (lookup(id)?.chest) return btn("chest",body+"<small>たからばこ</small>");
       if (l) return "<button disabled>" + body + "<small>なかよし Lv." + l + "</small></button>";
       return btn("shopShell:" + id, body + "<small>" + themes[shelf(id)] + " の おみせへ</small>");
     })
@@ -9779,6 +10181,8 @@ function album() {
     .map((n) => btn("mail:" + n, "おてがみ " + n))
     .join("");
   const rows = Object.entries(f.log)
+    .concat((state.lessons?.journey?.visits || []).map((v,i)=>["voyage_"+i,v.at]))
+    .concat((state.lessons?.treasure?.dates || []).map((date,i)=>["chest_"+i,date]))
     .concat(Object.entries(f.discoveries || {}).map(([id, d]) => ["wonder_" + id, d.first]))
     .concat(Object.entries(f.secrets || {}).map(([id,d]) => ["secret_"+id,d.first]))
     .reverse()
@@ -9786,6 +10190,11 @@ function album() {
     .map(([k, t]) => {
       const date = t === null ? "ひづけの きろくなし" : new Date(t).toLocaleDateString("ja-JP");
       const snap = f.photos[k];
+      if (k.startsWith("voyage_")) return voyageMemory(+k.slice(7),date);
+      if (k.startsWith("chest_")) {
+        const item = lookup(chestPrizes[Number(k.slice(6))][0]);
+        return `<article class="memory">${goalArt(item)}<div><small>${date}</small>たからばこから ${item.name}</div></article>`;
+      }
       if (k.startsWith("secret_")) {
         const event = secrets.find(s=>s.id===k.slice(7));
         return `<article class="memory">${secretIcon(event)}<div><small>${date}</small>${event.name} を みつけたよ</div>${btn("secret:"+event.id,"みる","primary")}</article>`;
@@ -10569,7 +10978,7 @@ function meetPath(c, el, points) {
   const r = rect.width / 2;
   const first = { transform: style.transform, opacity: 1 };
   const face =
-    c.s.id === "swim" ? c.heading : !c.s.x ? (el === c.actors[0] ? -1 : 1) : Math.sign(initial.a);
+    (c.s.invited || c.s.id === "swim") ? c.heading : !c.s.x ? (el === c.actors[0] ? -1 : 1) : Math.sign(initial.a);
   // Turn on approach and turn back before resuming the same lane.
   const direction = (offset) => (offset < 0.2 || offset > 0.78 ? Math.sign(initial.a) : face);
   const frames = points.map(([offset, x, y, scale = 1, opacity = 1, angle = 0, heading]) => {
@@ -10713,7 +11122,8 @@ function secretPaths(c) {
       points.push([
         0.3 + 0.42 * t,
         p.left + p.width * (startX + (endX - startX) * u),
-        swimY + p.height * 0.07 * Math.sin(2 * Math.PI * u),
+        swimY + p.height * 0.07 * Math.sin(2 * Math.PI * u) -
+          (s.invited && s.actor === "baby" ? d * .55 * Math.abs(Math.sin(2*Math.PI*t)) : 0),
       ]);
     }
     meetPath(c, one, points);
@@ -10723,7 +11133,7 @@ function secretPaths(c) {
         p.turnTime = 0;
       }
     });
-    return [x, y, d];
+    return s.invited ? [p.left + p.width * startX, swimY, d] : [x, y, d];
   }
   guideTurtle(c, x < innerWidth / 2 ? 0.93 : 0.06, 0.42);
   const raw = (d + two.getBoundingClientRect().width) * 0.31;
@@ -10769,7 +11179,7 @@ function beginSecret(s, replay = false) {
   const c = (secretScene = {
     s,
     actors: s.min ? cast : [one, two],
-    duration: s.chance ? 4600 : s.ride ? 11000 : s.bg || s.id === "hatch" ? 10500 : 8200,
+    duration: s.invited ? 5400 : s.chance ? 4600 : s.ride ? 11000 : s.bg || s.id === "hatch" ? 10500 : 8200,
     paused: [],
     animations: [],
     nodes: [],
@@ -10799,6 +11209,11 @@ function beginSecret(s, replay = false) {
     }
   };
   later(c, s.gift ? 0.5 : s.id === "hatch" ? 0.55 : 0.29, () => {
+    if (s.invited) {
+      lifeSmile(c, "さいごまで がんばったね！");
+      sparkleScene(c, ...center);
+      return;
+    }
     if (!replay) {
       logSecret(state, s.id, Date.now());
       save();
@@ -11457,6 +11872,541 @@ function queueCheer(id) {
   cheerTimer = setTimeout(attempt, 4200);
 }
 </script>
+    <script>// Optional fields in lessons keep earlier version-8 backups readable.
+const hosts = {
+  unicorn: [0, "fairyBow", "たしざんで にじを かけよう！", "いっしょに たしざん しよう！"],
+  dolphin: [1, "splash", "ひきざんの うみへ いこう！", "ひきざんで あそぼうよ！"],
+  dragon: [2, "spell", "かけざんの まほうを つかおう！", "いっしょに くくを となえよう！"],
+  baby: [3, "splash", "わりざんで はんぶんこ！", "がお〜！ わりざん しよう！"],
+};
+// Other friends follow the wallet for their shop. Mixed goods use their first currency.
+for (const id of ids(3)) {
+  if (hosts[id]) continue;
+  const r = Math.max(0, prices(lookup(id)).findIndex(n => n > 0));
+  hosts[id] = [r, ["fairyBow","splash","spell","splash"][r],
+    routes[r].name+" いっしょに やろう！", "いっしょに 10もん どうかな？"];
+}
+const wishes = () => lessonData(state).wishes || [];
+function wishButton(id) {
+  const saved = wishes().includes(id);
+  return btn("wish:" + id, saved ? "♥ はずす" : "♡ ほしい！", "wish" + (saved ? " saved" : ""));
+}
+function toggleWish(id) {
+  if (!lookup(id)?.price || state.items.includes(id)) return;
+  const list = wishes();
+  if (list.includes(id)) list.splice(list.indexOf(id), 1);
+  else if (list.length < 3) list.push(id);
+  else {
+    const button = $('[data-do="wish:' + id + '"]');
+    button.textContent = "3つまでだよ";
+    setTimeout(() => { if (button.isConnected) button.outerHTML = wishButton(id); }, 1800);
+    return;
+  }
+  lessonData(state).wishes = list;
+  save();
+  if (page === "home") drawGoals();
+  else $('[data-do="wish:' + id + '"]').outerHTML = wishButton(id);
+}
+function goalFor(id) {
+  const item = lookup(id);
+  // Common goods can be bought using any one wallet.
+  const richest = routes.reduce((best, r, i) => state[r.wallet] > state[routes[best].wallet] ? i : best, 0);
+  const costs = prices(item, richest);
+  const gaps = costs.map((cost, i) => Math.max(0, cost - state[routes[i].wallet]));
+  const left = gaps.reduce((a,b) => a+b, 0);
+  return {item, costs, gaps, left, have: item.price-left, richest};
+}
+function suggestedLevel(r) {
+  const data = lessonData(state), path = state.routes[r];
+  const available = [];
+  let target = 1, latest = 0;
+  for (let i=1; i<=path.open; i++) {
+    if (routes[r].stages[i][1] === 8) continue;
+    const scores = path.recent[i];
+    const last = data.plays[r+"-0-"+i]?.last || 0;
+    if (scores.length && last >= latest) {
+      latest = last;
+      const avg = scores.reduce((a,b) => a+b,0) / scores.length;
+      target = i + (avg >= 8 ? 1 : avg < 6 ? -1 : 0);
+    }
+    if (!playStatus(data, r+"-0-"+i).seconds) available.push(i);
+  }
+  return available.slice().reverse().find(i => i <= target) || available[0] || 0;
+}
+function challenge(r) {
+  const l = suggestedLevel(r);
+  return !l ? "" : btn("adventure:"+r, token(r)+routes[r].name+" Lv."+l, "primary");
+}
+function goalArt(item) {
+  if (item.cat === 5) return turtle("happy", state.wear, item.id);
+  if (item.cat === 1) return turtle("happy", item.id);
+  return svg(itemArt(item.id));
+}
+function miniGoal(id) {
+  const {item, have} = goalFor(id);
+  return btn("goal:"+id, goalArt(item)+'<progress aria-label="'+item.name+'" max="'+item.price+'" value="'+have+'"></progress>',"goal-mini");
+}
+let inviteTimer, dismissTimer, returnTimer, acceptedHost, offeredHost;
+let nextInvite = 0, lastInvite = "", lastGoal, lastRoute;
+function drawGoals(content = "", host = "") {
+  const dock = $(".goals");
+  if (!dock) return;
+  clearTimeout(dismissTimer);
+  offeredHost = host;
+  dock.innerHTML = content ? '<div class="offer">'+content+btn("later","×","close-goal")+'</div>' :
+    atlasButton()+wishes().map(miniGoal).join("");
+  if (!content) return;
+  $(".close-goal").setAttribute("aria-label","とじる");
+  // Keep the turtle beside a landscape card without moving the tank or steering during play.
+  if (quietHome() && state.motion && innerWidth > innerHeight && pool.turn == null &&
+      !pool.pet.classList.contains("yawn") && (pool.mode==="rest" || pool.mode==="travel")) {
+    const edge = $(".offer").getBoundingClientRect().right;
+    const target = clamp((edge+pool.size*.55-pool.left)/pool.width, .44, .9);
+    if (pose.x < target || pool.goal?.x < target) swimTo(pool,target,.42,2.2);
+  }
+}
+function openGoal(id, line = "") {
+  const {item, costs, gaps, left, have} = goalFor(id);
+  const need = costs.map((n,i) => n ? '<span>'+token(i)+n+"　"+(gaps[i] ? "あと "+gaps[i]+"まい" : "そろった！")+"</span>" : "").join("");
+  const study = gaps.map((n,i) => n ? challenge(i) : "").join("");
+  drawGoals(`<div class="goal-title">${goalArt(item)}<div>${line}<strong>${item.name}</strong></div></div>
+    <progress max="${item.price}" value="${have}"></progress><div class="needs">${need}</div>
+    ${item.level > state.bond ? "<small>なかよし Lv."+item.level+"から</small>" : ""}
+    ${left ? study || "いまは ひとやすみ" : btn("goalShop:"+id,"ショップへ","primary")}
+    ${wishButton(id)}`);
+}
+function inviteLine(lines) {
+  lastInvite = pick(lines.filter(text => text !== lastInvite));
+  return lastInvite;
+}
+function offerAdventure() {
+  const playable = routes.map((_,i)=>i).filter(suggestedLevel);
+  if (!playable.length) return;
+  const friends = state.tank.filter(id => hosts[id] && playable.includes(hosts[id][0]));
+  if (friends.length && Math.random() < .45 && (playable.length===1 || friends.some(id=>hosts[id][0]!==lastRoute))) {
+    const others = friends.filter(id => hosts[id][0] !== lastRoute);
+    const id = pick(others.length ? others : friends), [r,,...lines] = hosts[id];
+    lastRoute = r;
+    drawGoals('<div class="goal-title">'+svg(itemArt(id))+'<div>'+lookup(id).name+'<strong>'+
+      inviteLine(lines)+'</strong></div></div>'+challenge(r), id);
+  } else {
+    const options = playable.filter(i => i !== lastRoute);
+    const choices = options.length ? options : playable;
+    const data = lessonData(state);
+    const recent = routes.map((_,i) => Math.max(data.lastPlayed?.[i] || 0,
+      ...Object.entries(data.plays).filter(([key]) => key.startsWith(i+"-")).map(([,row])=>row.last)));
+    const least = Math.min(...choices.map(i => recent[i] || 0));
+    const r = pick(Math.random() < .45 ? choices.filter(i => (recent[i] || 0) === least) : choices);
+    const goals = [...catalog.values()].filter(i => i.price && !i.restore && i.level <= state.bond &&
+      !state.items.includes(i.id) && i.id !== lastGoal && limited[i.id] !== undefined)
+      .map(i=>goalFor(i.id)).filter(g => g.gaps[r] && g.gaps.every((n,i)=>!n || playable.includes(i)))
+      .sort((a,b)=>a.left-b.left);
+    lastRoute = r;
+    if (goals.length && Math.random() < .8) {
+      const goal = pick(Math.random()<.15 ? goals.slice(-3) : goals.slice(0,3));
+      lastGoal = goal.item.id;
+      const lines = ["いっしょに あつめよう！", "これ、どうかな？"];
+      if (goal.left <= 20) lines.push("あと すこしだね！");
+      if (goal.item.cat === 3) lines.push("おともだちに なってみたいな！");
+      openGoal(lastGoal, inviteLine(lines));
+    } else {
+      drawGoals('<div class="goal-title">'+turtle("happy",state.wear)+'<div><strong>'+
+        inviteLine(["いっしょに さんすう しよう！","きょうは "+routes[r].name+" どうかな？"])+"</strong></div></div>"+challenge(r));
+    }
+  }
+  if (!offeredHost) {
+    const label = document.createElement("small");
+    label.textContent = state.name+" より";
+    $(".goal-title strong").parentNode.insertBefore(label,$(".goal-title strong"));
+  }
+  dismissTimer = setTimeout(()=>drawGoals(), 18000);
+}
+function quietHome() {
+  return page==="home" && pool && !document.hidden && !locked && !pool.food && !pool.activity &&
+    pool.mode!=="react" && !wonderGuard && !wonderScene && wonderWait==null && !secretScene &&
+    !wonderSpeaking() && !friendChannel && !$("dialog[open]");
+}
+function planAdventure() {
+  clearTimeout(inviteTimer);
+  if (!$(".offer")) drawGoals();
+  const pace = lessonData(state).invitePace ?? 1;
+  if (!pace) return;
+  const factor = pace===2 ? 2 : 1;
+  function tick() {
+    if (document.hidden) return;
+    if (quietHome() && !$(".offer")) {
+      offerAdventure();
+      nextInvite = Date.now()+factor*between(90,180);
+    }
+    inviteTimer=setTimeout(tick,Math.max(5000,nextInvite-Date.now()));
+  }
+  inviteTimer=setTimeout(tick,Math.max(factor*between(25,55),nextInvite-Date.now()));
+}
+function startAdventure(r) {
+  const l = suggestedLevel(r);
+  if (!l) return drawGoals();
+  miniMode = false;
+  acceptedHost = offeredHost;
+  route=r; level=l; table=0; training=mixed=false;
+  choose();
+}
+function welcomeBack(actor) {
+  function tryWelcome() {
+    if (page!=="home" || !state.tank.includes(actor)) return;
+    if (!quietHome()) {
+      returnTimer=setTimeout(tryWelcome,1000);
+      return;
+    }
+    beginSecret({actor,partner:"turtle",id:hosts[actor][1],invited:true});
+  }
+  returnTimer=setTimeout(tryWelcome,1200);
+}
+function stopAdventure() {
+  clearTimeout(inviteTimer);
+  clearTimeout(dismissTimer);
+  clearTimeout(returnTimer);
+  offeredHost = null;
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) clearTimeout(inviteTimer);
+  else if (page === "home" && pool && !pool.activity && !secretScene?.replay && !wonderScene)
+    planAdventure();
+});
+</script>
+    <script>// A ten-question lesson and a mini lesson share the same cooldown key.
+// Stamps are a lifetime total, so leaving a chest closed never loses later stamps.
+function treasure(s) {
+  return (lessonData(s).treasure ??= { stamps:0, mini:0, opened:0, dates:[], stats:{} });
+}
+function stampCount(t) {
+  return t.stamps - 3*t.opened;
+}
+function stampLesson(g, record) {
+  const t = treasure(state);
+  if (g.mini) {
+    record.rounds++;
+    t.mini = (t.mini + 1) % 3;
+    if (t.mini) return;
+  }
+  t.stamps++;
+  g.stamped = true;
+}
+function stampLabel(t) {
+  const n = stampCount(t);
+  return n >= 3 ? "あけよう！" : "あと "+(3-n)+"かい！";
+}
+function chestArt() {
+  return svg(
+    oval(40,71,36,6,"#14475930") +
+    '<g class="lid">'+paint("M6 39V25Q6 11 23 11H57Q74 11 74 25V39Z","#ef7962")+
+    path("M11 28Q11 16 24 16H56Q68 16 68 28","#ffb278")+
+    box(15,12,9,24,"#ffda63",ink,3)+box(56,12,9,24,"#ffda63",ink,3)+'</g>'+
+    box(6,35,68,35,"#b45b48",ink,8)+box(9,37,62,25,"#ed8656","none")+
+    repeat(2,i=>box(14+43*i,36,9,33,"#ffd259",ink,3))+
+    box(4,32,72,10,"#ffe488",ink,4)+box(29,32,22,23,"#ffcf48",ink,6)+
+    path("M37 49V45A5 5 0 1 1 43 45V49Z",ink)+shine(11,19,.8)+shine(67,55,.52));
+}
+function chestBadge() {
+  const t=state.lessons?.treasure || {stamps:0,opened:0}, n=stampCount(t);
+  return btn("chest",chestArt()+'<span>'+(n>=3 ? "スタンプ "+n+"こ" : "たからばこ "+n+" / 3")+'<strong>'+stampLabel(t)+'</strong></span>',"chest-badge");
+}
+function chestPage() {
+  const t=treasure(state), n=stampCount(t);
+  const item = lookup(chestPrizes[t.opened]?.[0]);
+  panel("chest","さんすう たからばこ",`<div class="treasure">
+    <div class="big-box">${chestArt()}</div>
+    <div class="seals">${repeat(3,i=>starIcon(n>i))}</div>
+    <h2>スタンプ ${n}こ ・ ${stampLabel(t)}</h2>
+    ${n>=3 ? btn("openChest","たからばこを あける","primary") : ""}
+    <p>つぎは ${item ? item.name : "きねん メダル"}</p>
+    ${btn("learn","さんすうで あそぶ！",n<3?"primary":"")}
+    <p>10もんで スタンプ 1こ<br>ちょこっとは 3かいで 1こ（${t.mini} / 3）</p>
+    <small>あけた たからばこ ${t.opened}こ ・ きねん メダル ${Math.max(0,t.opened-chestPrizes.length)}こ</small>
+  </div>`,"cheer");
+}
+function openChest() {
+  if (page!=="chest" || locked) return;
+  const t=treasure(state);
+  if (stampCount(t)<3) return;
+  const id=chestPrizes[t.opened]?.[0], item=lookup(id);
+  const added=item && !state.items.includes(id);
+  if (added) state.items.push(id);
+  t.opened++;
+  if (item) t.dates.push(Date.now());
+  if (!save()) {
+    if (added) state.items.pop();
+    if (item) t.dates.pop();
+    t.opened--;
+    return;
+  }
+  const label=item ? item.name : "きねん メダル "+(t.opened-chestPrizes.length)+"こめ";
+  const help=item ? "もちもの → "+categories[item.cat]+" で "+(item.cat===2?"かざろう！":"つけよう！") :
+    "たからばこに きろくしたよ！";
+  panel("prize","たからばこ",`<div class="treasure opening">
+    <div class="big-box">${chestArt()}<span class="box-stars">${starIcon(true)}${starIcon(true)}</span></div>
+    <div class="reveal"><div class="show-prize">${item ? goalArt(item) : starIcon(true)}</div>
+    <h2>${label}</h2><p>${help}</p></div></div>`,"happy");
+  const root=$(".opening");
+  const delay=state.motion ? 1650 : 800;
+  root.insertAdjacentHTML("afterbegin",particles(state.motion ? 14 : 0));
+  // Keep the prize on screen until a separate, deliberate action.
+  for (const el of document.querySelectorAll("header,.heading")) el.inert=true;
+  setTimeout(()=>{
+    $("header").inert=false;
+    if (!root.isConnected) return;
+    $(".heading").inert=false;
+    root.insertAdjacentHTML("beforeend",(item ? btn("prizeBag:"+id,"もちものへ","primary") : "")+btn("home","ホームへ"));
+    if (!document.hidden) {
+      effect("unlock");
+      speak("いっぱい がんばったね！");
+    }
+  },delay);
+}
+function miniReport() {
+  const t=lessonData(state).treasure;
+  if (!t) return "";
+  const rows=Object.entries(t.stats).map(([k,s])=>{
+    const [r,mode,l]=k.split("-").map(Number);
+    return `<tr><td>${routes[r].name}${mode?"・あなうめ":""} Lv.${l}</td><td>${s.rounds}</td><td>${s.first} / ${s.count}</td><td>${s.passes}</td></tr>`;
+  });
+  return `<h3>ちょこっと さんすう（3問）</h3>スタンプ累計 ${t.stamps}個 ・ 開封 ${t.opened}回
+    <table class="report"><tr><th>レベル</th><th>完了</th><th>初回正解／全問</th><th>パス</th></tr>${rows.join("")}</table>`;
+}
+function miniResults(g) {
+  const t=treasure(state);
+  const words="さいごまで がんばったね！";
+  panel("result","ちょこっと さんすう",`
+    <h2>3もん がんばったね！</h2><p>はじめに ${g.first}もん せいかい</p>
+    ${g.bondUp ? unlockMessage(state.bond) : g.stepPrize ? stepAward(g.stepPrize) : ""}
+    <div class="mini-pay">${token(route)} ＋${g.base}</div>
+    ${journeyResult(g)}<p>${g.stamped ? "スタンプ 1こ ゲット！" : "スタンプまで ちょこっと あと "+(3-t.mini)+"かい！"}<br>
+    ${stampCount(t)>=3 ? "たからばこを あけよう！" : "スタンプ "+stampCount(t)+" / 3"}</p>
+    ${btn("learn","レベルを えらぶ","primary")}${btn("home","ホームへ")}
+    <details><summary>こたえを みる</summary>${g.results.join("<br>")}</details>`,"happy");
+  effect("finishQuiz");
+  speak(words);
+}
+</script>
+    <script>// Append-only itinerary. Saves reference the visit number, not the translated text.
+// Each row holds a location, its illustration, a line of dialogue and optional discovery.
+const voyages = [
+  {name:"うみの たからさがし", lead:"ひかる かいがらを おってみよう！", places:[
+    ["サンゴの もり","coral","あれ？ かいがらに ちずが あるよ！"],
+    ["かいてい どうくつ","seaGrotto","あわの むこうに ふねの かげ！"],
+    ["ちんぼつせん","wreck","ふねの まどから うたが きこえるよ。"],
+    ["イルカの ひろば","dolphin","イルカさんの うただ！ いっしょに およごう！","pod"],
+    ["しんじゅの ひろば","greatPearl","しんじゅを ならべたら みちが できた！"],
+    ["かいていの おしろ","coralKeep","うたに あわせて たからばこが ひらいたよ！"],
+  ]},
+  {name:"きょうりゅうの しま", lead:"だれの あしあと かな？", places:[
+    ["おおきな もり","tree","きの はっぱに おおきな はがた！"],
+    ["きょうりゅうの あしあと","tracks","あしあとに あめが たまって いけに なったよ。"],
+    ["きりの たき","falls","たきの むこうで もくもく けむり！"],
+    ["かざん","lavaPeak","やまの うらから がおーって きこえたよ。"],
+    ["きょうりゅうの おか","trike","おおきな つのの おともだち！ どこへ いくの？"],
+    ["シダの こみち","plant","ちいさな こえが するね。ぴよぴよ！"],
+    ["たまごの す","eggNest","ぴきっ！ たまごから あかちゃんが うまれた！","hatch"],
+    ["ひみつの どうくつ","seaGrotto","あかちゃんの おうちだ！ きねんの たまごを どうぞ。"],
+  ]},
+  {name:"うちゅうへの たび", lead:"まいごの ほしを おうちに とどけよう！", places:[
+    ["ロケット はっしゃ","rocket","さん、にい、いち！ そらへ しゅっぱつ！"],
+    ["おつきさま","moon","ふわり。つきに あしあとが ついたよ。"],
+    ["ながれぼしの みち","comet","ちいさな ほしが ついてきた！","shoot"],
+    ["わっかの わくせい","planet","わっかを すべって ひとまわり！"],
+    ["うちゅう ステーション","station","ピポパ！ だれかが よんでる。"],
+    ["そらとぶ UFO","ufo","まあるい ふねの ドアが ひらいたよ。","saucer"],
+    ["うちゅうじんの まち","alien","ほしの おうちを おしえてくれたよ。"],
+    ["ぎんがの かわ","cosmic","おさかなの しっぽが やじるしに なった！"],
+    ["つきの もん","lunarKeep","まいごの ほしが ぴかぴか わらったよ。"],
+    ["ほしの おうこく","shrine","おかえり、おほしさま！ こうらにも ほしが いっぱい！"],
+  ]},
+  {name:"ようせいの もり", lead:"ちいさな たねに はなを さかせよう！", places:[
+    ["おはなばたけ","flower","かぜに のって たねが とんできた！"],
+    ["こりすの にわ","squirrel","りすさんが ふかふかの つちを くれたよ。"],
+    ["きのこの おうち","mushroomHut","まどに ちいさな みずさしが あるよ。"],
+    ["ことりの えだ","bird","ことりさん、おみずは どこかな？"],
+    ["はなの アーチ","cherryTree","はなびらが みちを つくったよ。"],
+    ["ようせいの かくれが","fairy","ようせいさんが ひかりの こなを ふわり！","fairy"],
+    ["まほうの いずみ","fountain","ひとしずくで めが でたよ！"],
+    ["かえるの いけ","frog","けろけろ うたうと くきが のびる！"],
+    ["ひかる おおきな き","tree","きの えだに ひかる つぼみが いっぱい。"],
+    ["あまい こみち","candyHut","はちみつの かおりが してきたね。"],
+    ["つぼみの もん","flowerCup","つぼみが ひらいた！ なかに かぎが あるよ。"],
+    ["ようせいの おしろ","fairyKeep","おしろじゅうに はなが さいた！ まほうの つえだよ。"],
+  ]},
+  {name:"こおりの おしろ", lead:"ゆきの くにに あかりを ともそう！", places:[
+    ["ゆきの もり","tree","ふわふわの ゆきに ちいさな あしあと。"],
+    ["ゆきの はな","flake","てのひらに はなの かたちの ゆき！"],
+    ["こおった みずうみ","frozen","こおりの したを だれかが すいすい。"],
+    ["あざらしの いわ","seal","あざらしさんが こおりの そりを くれたよ。"],
+    ["そりの さか","moonPillow","すいーっ！ しろい さかを ひとっとび！"],
+    ["ペンギンの むら","penguin","ペンギンさんと あかりを さがそう！"],
+    ["つららの トンネル","polarGem","つららが ちりんと なったよ。"],
+    ["こおりの どうくつ","seaGrotto","こおりの なかで ほしが ひかってる！"],
+    ["あおい ランタン","glowLamp","ほしの あかりを ランタンに いれよう。"],
+    ["ゆきの ひろば","starGlobe","あかりを かざすと ゆきが おどったよ。"],
+    ["きたの うみ","calf","クジラさんが そらを みてる！"],
+    ["オーロラの おか","aurora","わあ！ そらに ひかりの カーテン！","veil"],
+    ["にじいろの こおり","polarGem","ひかりが こおりに うつって きれいだね。"],
+    ["こおりの もん","ice","ランタンで もんを てらすよ。せーの！"],
+    ["こおりの きゅうでん","palace","まどが ぜんぶ ひかったよ！ こおりの おうかんだ！"],
+  ]},
+  {name:"にじの くに", lead:"なないろの ひかりで はしを かけよう！", places:[
+    ["くもの ひろば","cloud","くもに のったら ふわふわ はねた！"],
+    ["あかい おはな","flower","おはなから あかい ひかりを もらったよ。"],
+    ["みかんの おか","fruit","ころころ みかんの オレンジいろ！"],
+    ["おひさまの とう","sunClock","おひさまから きいろい ひかり！"],
+    ["みどりの こずえ","treeHut","はっぱの しずくが みどりに ぴかり。"],
+    ["あおい そら","bird","ことりさんの はねは そらの あお！"],
+    ["よぞらの いけ","moon","おつきさまの かげは ふかい あいいろ。"],
+    ["すみれの みち","bloomShell","むらさきも そろった！ ぜんぶで なないろ！"],
+    ["にじの はし","arch","なないろを ならべたら はしに なった！"],
+    ["つばさの おか","pegasus","ぱたぱた！ しろい はねが おちてきたよ。"],
+    ["ユニコーンの にわ","unicorn","ユニコーンさんが つので そらを とんとん！"],
+    ["おとの ひろば","seaHarp","にじが はじけて おんぷに なったよ。"],
+    ["うたう ことり","musicBox","ことりさんが つづきを うたってくれた！"],
+    ["まほうの クリスタル","amethyst","うたに あわせて すいしょうが ひかるよ。"],
+    ["ひかりの かぎ","wingKey","すいしょうの なかから かぎが とびだした！"],
+    ["ドラゴンの たに","dragon","ドラゴンさんが かぎを うけとめたよ！"],
+    ["にじの ダンス","unicorn","ふたりが くるり！ そらに おおきな にじ！","duet"],
+    ["ふうせんの そら","skyBalloons","ふうせんで おしろまで とんでいこう。"],
+    ["なないろの もん","fairyKeep","かぎを まわすよ。いっしょに あけよう！"],
+    ["にじいろの おしろ","prism","みんなが まってたよ！ いっしょに ここまで これたね！"],
+  ]},
+];
+
+const itinerary=voyages.flatMap(v=>v.places);
+const departures=voyages.map(v=>itinerary.indexOf(v.places[0]));
+const worldAt=i=>departures.filter(n=>n<=i).length-1;
+const logbook=()=>state.lessons?.journey || {starts:[],visits:[]};
+const prizeAt=w=>lookup(voyagePrizes[w][0]);
+let atlasReturn=false;
+
+function voyageRoute(){
+  const step=logbook().visits.length;
+  if(step>=itinerary.length) return -1;
+  const last=lessonData(state).lastPlayed || [];
+  const options=[0,1,2,3].map(i=>(i+step)%4).filter(i=>suggestedLevel(i));
+  if(step%3===2) options.sort((a,b)=>(last[a]||0)-(last[b]||0));
+  return options[0] ?? -1;
+}
+
+// Called in the lesson's save transaction, never by replay or rendering.
+function visitPlace(g){
+  const book=logbook(), i=book.visits.length, w=worldAt(i);
+  if(i===itinerary.length || g.voyageStep!=null || g.rehearsal) return;
+  lessonData(state).journey=book;
+  book.starts[w] ??= g.startedAt || Date.now();
+  if(!g.stamped) return;
+  g.voyageStep=i;
+  book.visits.push({at:Date.now(),r:route,bonus:g.suggested===route});
+  function award(n){
+    const id=prizeAt(n).id;
+    if(!state.items.includes(id)) state.items.push(id);
+  }
+  if(i+1===itinerary.length || worldAt(i+1)!==w) award(w);
+  if(i+1===itinerary.length) award(voyages.length);
+}
+
+function placeIcon(id){
+  if(id==="cloud") return svg(paint("M20 61C-4 61 1 31 20 32C25 5 60 11 59 33C81 30 82 61 60 61Z",white));
+  if(id==="arch") return svg(arch());
+  if(id==="fairy") return svg(wonderArt(id));
+  if(id==="tracks") return svg(oval(40,51,21,16,"#965437")+repeat(3,i=>oval(20+i*20,25-i%2*9,8,11,"#965437")));
+  return svg(itemArt(id));
+}
+function atlasButton(){
+  const next=itinerary[logbook().visits.length];
+  return btn("atlas",placeIcon(next?.[1]||"worldCup")+
+    "<span>ぼうけん"+(next&&!wishes().length?"<br>つぎは "+next[0]:"")+"</span>","atlas-link");
+}
+function voyageMemory(i,date){
+  const [name,id]=itinerary[i];
+  return `<article class="memory">${placeIcon(id)}<div><small>${date}</small>${name} に ついたよ！</div>${btn("visit:"+i,"みる","primary")}</article>`;
+}
+function encounter(kind){
+  const cast={pod:["dolphin","dolphin"],hatch:["eggNest","baby"],shoot:["comet","comet"],
+    saucer:["ufo","comet"],fairy:["fairy","dewWand"],veil:["aurora"],duet:["unicorn","dragon"]};
+  if(!kind) return "";
+  return `<div class="encounter ${kind}">${kind==="veil"?svg(wonderArt("veil")):cast[kind].map(placeIcon).join("")}</div>`;
+}
+function arrival(i){
+  const [name,id,line,event]=itinerary[i], visit=logbook().visits[i];
+  return `<div class="arrival"><div class="crossing">${turtle("happy",state.wear)}${placeIcon(id)}</div>
+    ${encounter(event)}<strong>${name}</strong><br>${line}
+    ${visit.bonus?"<small>おすすめの "+routes[visit.r].name+" に ちょうせん！ すてき！</small>":""}
+    ${btn("narrate:"+i,"よむ")}</div>`;
+}
+function journeyResult(g){
+  const i=g.voyageStep;
+  if(i==null) return g.mini && g.suggested===route ? "<p>おすすめに ちょうせん！ やったね！</p>" : "";
+  const w=worldAt(i), end=i+1===(departures[w+1]??itinerary.length);
+  return `<div class="journey-result">${arrival(i)}
+    ${end?prizeCard(w,true):""}${btn("atlas:"+w,"ちずを みる")}</div>`;
+}
+function prizeCard(w,done){
+  const gift=prizeAt(w);
+  return `<div class="atlas-gift">${goalArt(gift)}<span>${done?"もらったよ！":"ゴールの おたから"}<br>${gift.name}</span></div>`+
+    (done && w===5 ? '<div class="atlas-gift">'+goalArt(prizeAt(6))+'ぜんぶ クリア！ '+prizeAt(6).name+'</div>' : "");
+}
+function atlasLandscape(w){
+  const distant=(id,x,y,k)=>group("translate("+x+" "+y+") scale("+k+")",placeIcon(id).split(">").slice(1).join(">").replace("</svg>",""));
+  const ground=path("M0 330Q120 240 380 345T800 300V400H0Z","#ffffff55");
+  const stars=repeat(24,i=>shine(i*173%800,12+i*67%365,.4+i%3*.25));
+  switch(w){
+    case 0:return repeat(24,i=>oval(i*173%800,i*47%360,4+i%9,4+i%9,"#ffffff45"))+
+      path("M0 340Q250 397 490 337T800 353V400H0Z","#ffe9b5")+stamp("coral",-23,240,2)+stamp("plant",686,250,2);
+    case 1:return path("M0 310L216 28L350 212L580 38L800 286V400H0Z","#5b998f")+ground+stamp("tree",-55,180,3)+stamp("tree",650,206,2.6);
+    case 2:return stars+oval(695,70,78,78,"#f69baf")+group("rotate(-23 695 70)",oval(695,70,120,21,"none",'stroke="#ffe1a2" stroke-width="10"'))+stamp("ufo",-15,232,1.8);
+    case 3:return ground+stamp("tree",-80,-45,4)+stamp("tree",630,-40,4)+repeat(10,i=>stamp("flower",i*84,315+i%3*16,.81));
+    case 4:return stars+group("scale(10 4)",wonderArt("veil"))+repeat(6,i=>path("M"+(i*170-135)+" 400l150 -"+(140+i%3*42)+" 150 224Z","#d4faffbe"))+ground;
+    case 5:return stars+group("translate(70 -52) scale(8)",arch())+repeat(10,i=>distant("cloud",i*90-53,262+i%3*26,1.85));
+  }
+}
+function board(w,cleared){
+  const rows=voyages[w].places, cols=[3,3,4,4,4,5][w], height=Math.ceil((rows.length+1)/cols);
+  const coords=Array.from({length:rows.length+1},(_,j)=>{
+    const row=Math.floor(j/cols), pos=j%cols;
+    return [11+78*(row%2?cols-1-pos:pos)/(cols-1),86-72*row/(height-1)+Math.sin(j*2+w)*2];
+  });
+  const road=pts=>"M"+pts.map(([x,y])=>x*8+" "+y*4).join("L");
+  const trail=path(road(coords),"none","#30506669",24)+path(road(coords),"none","#fff4d8",18)+
+    '<g stroke-dasharray="4 17">'+path(road(coords),"none","#aa8566",5)+'</g>'+
+    (cleared?path(road(coords.slice(0,cleared+1)),"none","#ffc347",12):"");
+  return `<div class="atlas-board realm${w}">${svg(atlasLandscape(w)+trail,800,400,'preserveAspectRatio="none" class="terrain"')}`+
+    coords.map(([x,y],j)=>{
+      const place=rows[j-1], i=departures[w]+j-1, here=j===cleared;
+      const css="stop "+(here?"here":j<cleared?"visited":j===cleared+1?"next-stop":"future");
+      return `<button class="${css}" aria-label="${place?.[0]||"スタート"}" style="left:${x}%;top:${y}%"
+        ${place&&j<=cleared?'data-do="visit:'+i+'"':"disabled"}>
+        ${here?turtle("happy",state.wear):placeIcon(place?.[1]||"shell")}
+        <b>${j===0?"S":j<cleared?"✓":j}</b></button>`;
+    }).join("")+"</div>";
+}
+function showAtlas(w=worldAt(logbook().visits.length), replay){
+  const {starts,visits}=logbook(), v=voyages[w], size=v.places.length;
+  const count=Math.min(size,visits.length-departures[w]), done=count===size;
+  const next=v.places[Math.max(0,count)], r=voyageRoute();
+  const date=t=>new Date(t).toLocaleDateString("ja-JP");
+  atlasReturn=page==="result" || (page==="atlas" && atlasReturn);
+  const story=replay!=null ? arrival(replay)+btn("atlas:"+w,"ちずに もどる") :
+    done ? '<strong>ゴール！</strong>'+ (w<5?btn("atlas:"+(w+1),"つぎの ぼうけん","primary"):"みんなと だいぼうけん！") :
+    count<0 ? "まえの ぼうけんの つづきだよ" :
+    `<div class="atlas-next">${placeIcon(next[1])}<div>つぎは<br><strong>${next[0]}</strong></div></div>
+    <small>ちょこっと ${treasure(state).mini} / 3</small>
+    ${r>=0?"おすすめ "+challenge(r):""}${btn("learn","すきな さんすう")}`;
+  panel("atlas","さんすう ぼうけん",`
+    <div class="atlas-title">${w?btn("atlas:"+(w-1),"‹"):""}
+    ${w+1}. ${v.name}　${Math.max(0,count)}/${size}
+    ${w<5?btn("atlas:"+(w+1),"›"):""}</div>
+    <div class="atlas-layout">${board(w,count)}
+    <div class="atlas-info">${v.lead}${story}${prizeCard(w,done)}
+    <small>${starts[w]?"しゅっぱつ "+date(starts[w]):""}
+    ${done?"ゴール "+date(visits[departures[w]+size-1].at):""}</small>
+    ${replay!=null?"<small>"+date(visits[replay].at)+" に はっけん</small>":count>0?"<small>とおった ばしょを おすと おはなしが みられるよ</small>":""}</div></div>`,"happy");
+}
+</script>
     <script>const $ = (s) => document.querySelector(s);
 const main = $("main");
 const btn = (action, label, cls = "") => `<button class="${cls}" data-do="${action}">${label}</button>`;
@@ -11501,7 +12451,9 @@ function refreshMenu() {
   return menu;
 }
 function home(message = "", mood = "", food = "", replay = false, layout=state, activityMode=false) {
-  const completed = !replay && !food && claimLessonVisit(page, game);
+  acceptedHost = null;
+  const completed = !replay && !food && claimLessonVisit(page==="atlas" && atlasReturn ? "result" : page, game);
+  atlasReturn=false;
   // Let the current praise (including a name prefix) finish on the home screen.
   const finishing = completed && wonderSpeaking();
   if (finishing) message = $("#praise")?.textContent || "さいごまで がんばったね！";
@@ -11515,19 +12467,21 @@ function home(message = "", mood = "", food = "", replay = false, layout=state, 
 
   header();
   main.innerHTML = `<section class="home">${scenery(layout)}
- <div class="meters"></div>
+ <div class="meters"></div>${!replay && !activityMode ? chestBadge() : ""}
  <div class="pet"><div class="say">${message}</div>
  ${btn("pet", turtle(mood, state.wear) + '<span class="sr">なでる</span>', "turtle")}</div>
  ${btn("feed", icon("food") + "ごはん", "feed")}
- <nav>${["さんすう", "あそぶ", "ショップ", "もちもの", "きろく"].map((l, i) => btn(["learn", "fun", "shop", "bag", "log"][i], (i === 1 ? ballPic : icon(["learn", "fun", "shop", "bag", "log"][i])) + l)).join("")}</nav></section>`;
+ <nav>${["さんすう<br>ぼうけん！", "あそぶ", "ショップ", "もちもの", "きろく"].map((l, i) => btn(["learn", "fun", "shop", "bag", "log"][i], (i === 1 ? ballPic : icon(["learn", "fun", "shop", "bag", "log"][i])) + (i ? l : "<span>"+l+"</span>"))).join("")}<div class="goals"></div></nav></section>`;
   meters();
   clearTimeout(timer);
   startPool(finishing ? "" : message, finishing ? "" : mood, food);
   if (!food && !replay && !activityMode) wonderVisit(completed);
   if (!replay) planSecret();
+  if (!replay && !activityMode) planAdventure();
   if (completed) {
     playCheerUntil = 0;
-    queueCheer(lessonCheer(game));
+    if (game.host) welcomeBack(game.host);
+    else queueCheer(lessonCheer(game));
   }
   else if (!replay && !food && !activityMode && playCheerUntil > Date.now()) {
     playCheerUntil = 0;
@@ -11557,6 +12511,7 @@ function home(message = "", mood = "", food = "", replay = false, layout=state, 
   }
 }
 function panel(id, title, body, mood = "") {
+  if (id !== "learn") acceptedHost = null;
   document.body.classList.remove("choosing");
   depart();
   document.body.classList.add("away");
@@ -11596,9 +12551,11 @@ function settings() {
  }
  <div id="sample" role="status"></div></section>
  ${btn("motion", "うごき " + (state.motion ? "ON" : "OFF"))}
- <small class="release">かめさんの さんすうランド　Ver.0.8.3「いきている せかい」</small>
+ <small class="release">かめさんの さんすうランド　Ver.0.9「さんすう ぼうけん」</small>
  <hr><p>おうちの ひとと いっしょに</p>
  <details class="parent"><summary>保護者用・穴埋めの割合</summary>「まぜる」で通常の10問に含める上限です。解放済みの穴埋めの範囲だけ出題します。0％なら通常計算のみです。<br>${[-1, 0, 2, 4, 5, 10].map((n) => btn("rate:" + n, n < 0 ? "おまかせ" : n * 10 + "%", state.blankRate === n ? "selected" : "")).join("")}</details>
+ <details class="parent"><summary>保護者用・算数のお誘い</summary>
+ ${["なし", "ふつう", "ひかえめ"].map((t,i)=>btn("invitePace:"+i,t,(prefs.invitePace ?? 1)===i?"selected":"")).join("")}</details>
  <details class="parent"><summary>保護者用・ひとやすみ</summary>
  <label><input type="checkbox" id="useBreak" ${prefs.enabled ? "checked" : ""}>インターバルを使う</label><br>
  <label>完了回数 <input id="times" type="number" min="1" max="99" value="${prefs.limit}"> 回</label>
@@ -11630,6 +12587,7 @@ function log() {
     "log",
     "きろく",
     `ぜんぶで ${state.total} まい ・ ごはん ${state.feeds} かい ・ なかよし Lv.${state.bond}
+ ${miniReport()}
  ${routes
    .map(
      ({ name, stages }, r) =>
@@ -11716,6 +12674,37 @@ document.onclick = (e) => {
   )
     effect("tap");
   const actions = {
+    chest: chestPage,
+    openChest,
+    prizeBag: () => {
+      cat = lookup(v).cat;
+      store(true);
+      $('[data-do="use:'+v+'"]')?.scrollIntoView({block:"center"});
+    },
+    lengthMode: () => {
+      miniMode = v === "3";
+      choose(true);
+    },
+    invitePace: () => {
+      lessonData(state).invitePace = +v;
+      nextInvite = 0;
+      save();
+      document.querySelectorAll('[data-do^="invitePace:"]').forEach(el =>
+        el.classList.toggle("selected", el.dataset.do === action));
+    },
+    wish: () => toggleWish(v),
+    goal: () => openGoal(v),
+    later: () => drawGoals(),
+    atlas: () => showAtlas(v==="" || v==null ? undefined : +v),
+    visit: () => showAtlas(worldAt(+v),+v),
+    narrate: () => speak(itinerary[+v][2]),
+    adventure: () => startAdventure(+v),
+    goalShop: () => {
+      cat = shelf(v);
+      pay = goalFor(v).richest;
+      store();
+      $('[data-do="preview:'+v+'"]')?.scrollIntoView({block:"center"});
+    },
     secrets: secretBook,
     keepsakes: giftBook,
     skipWonder,
@@ -11863,6 +12852,7 @@ document.onclick = (e) => {
       $("#breakResult").textContent = "設定を反映しました。";
     },
     learn: () => {
+      if (page !== "result") miniMode = false;
       if (page !== "result") {
         training = mixed = false;
         level = table = 0;

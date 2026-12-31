@@ -315,7 +315,7 @@ function meetPath(c, el, points) {
   const r = rect.width / 2;
   const first = { transform: style.transform, opacity: 1 };
   const face =
-    c.s.id === "swim" ? c.heading : !c.s.x ? (el === c.actors[0] ? -1 : 1) : Math.sign(initial.a);
+    (c.s.invited || c.s.id === "swim") ? c.heading : !c.s.x ? (el === c.actors[0] ? -1 : 1) : Math.sign(initial.a);
   // Turn on approach and turn back before resuming the same lane.
   const direction = (offset) => (offset < 0.2 || offset > 0.78 ? Math.sign(initial.a) : face);
   const frames = points.map(([offset, x, y, scale = 1, opacity = 1, angle = 0, heading]) => {
@@ -459,7 +459,8 @@ function secretPaths(c) {
       points.push([
         0.3 + 0.42 * t,
         p.left + p.width * (startX + (endX - startX) * u),
-        swimY + p.height * 0.07 * Math.sin(2 * Math.PI * u),
+        swimY + p.height * 0.07 * Math.sin(2 * Math.PI * u) -
+          (s.invited && s.actor === "baby" ? d * .55 * Math.abs(Math.sin(2*Math.PI*t)) : 0),
       ]);
     }
     meetPath(c, one, points);
@@ -469,7 +470,7 @@ function secretPaths(c) {
         p.turnTime = 0;
       }
     });
-    return [x, y, d];
+    return s.invited ? [p.left + p.width * startX, swimY, d] : [x, y, d];
   }
   guideTurtle(c, x < innerWidth / 2 ? 0.93 : 0.06, 0.42);
   const raw = (d + two.getBoundingClientRect().width) * 0.31;
@@ -515,7 +516,7 @@ function beginSecret(s, replay = false) {
   const c = (secretScene = {
     s,
     actors: s.min ? cast : [one, two],
-    duration: s.chance ? 4600 : s.ride ? 11000 : s.bg || s.id === "hatch" ? 10500 : 8200,
+    duration: s.invited ? 5400 : s.chance ? 4600 : s.ride ? 11000 : s.bg || s.id === "hatch" ? 10500 : 8200,
     paused: [],
     animations: [],
     nodes: [],
@@ -545,6 +546,11 @@ function beginSecret(s, replay = false) {
     }
   };
   later(c, s.gift ? 0.5 : s.id === "hatch" ? 0.55 : 0.29, () => {
+    if (s.invited) {
+      lifeSmile(c, "さいごまで がんばったね！");
+      sparkleScene(c, ...center);
+      return;
+    }
     if (!replay) {
       logSecret(state, s.id, Date.now());
       save();

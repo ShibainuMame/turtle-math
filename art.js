@@ -18,6 +18,10 @@ function shellTile(id, x = 0) {
   const c = id === "rainbowShell" ? ["#f47d85", "#e9ad46", "#41bfa2", "#799afe"][x] : base;
   const tile = path("M0 -29L26 -15V15L0 29L-26 15V-15Z", c, edge, 5);
   switch (id) {
+    case "atlasShell":
+      return tile + path("M-15 9L0 -7L14 7","none","#aeefff",2) + shine(0,-7,1) + oval(-15,9,3,3,white)+oval(14,7,3,3,white);
+    case "twinkleShell":
+      return tile + shine(-6,-4,1.14) + shine(10,7,.56) + oval(9,-10,3,3,pink);
     case "plain":
       return tile;
     case "loveShell":

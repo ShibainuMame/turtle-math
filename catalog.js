@@ -161,6 +161,7 @@ for (const [cat, id, name, level, cost] of [
 goods[3].find((i) => i.id === "rainbow").price = 70;
 for (const id of [...Object.keys(combinations), "star", "royal"]) limited[id] = "mix";
 function shelf(id) {
+  if (lookup(id)?.journey || lookup(id)?.chest) return -1;
   return limited[id] === "mix" ? 5 : (limited[id] ?? -1) + 1;
 }
 function prices(item, pay = 0) {
@@ -221,6 +222,42 @@ for (const [cat, rows] of [
     limited[id] = route;
   }
 }
+// Permanent order: save files refer to the position of each prize.
+const chestPrizes = [
+  ["novaCap","ほしの ベレーぼう",1],
+  ["dewGem","しずくの ほうせき",2,"S"],
+  ["skyBalloons","にじの ふうせん",2,"M"],
+  ["pearlComb","かいがらの かんむり",1],
+  ["moonPillow","おつきさま クッション",2,"M"],
+  ["glowLamp","まほうの ランタン",2,"S"],
+  ["toyRex","ちびきょうりゅうの おきもの",2,"M"],
+  ["flowerCup","おはなの ティーカップ",2,"S"],
+  ["twinkleShell","きらきらの こうら",5],
+  ["starGlobe","ほしの スノードーム",2,"M"],
+  ["musicBox","ことりの オルゴール",2,"S"],
+  ["mintCake","いちごの ケーキハウス",2,"M"],
+  ["sproutCap","ふたばの ぼうし",1],
+  ["dreamBoat","ゆめの ヨット",2,"M"],
+  ["planetRing","わくせいの モビール",2,"M"],
+  ["tinyWell","にじの いど",2,"M"],
+  ["sunClock","おひさまどけい",2,"S"],
+  ["seaHarp","うみの ハープ",2,"M"],
+  ["wingKey","つばさの かぎ",2,"S"],
+  ["mintCup","さんすう トロフィー",2,"M"],
+];
+for (const [id,name,cat] of chestPrizes)
+  goods[cat].push(product(id,name,0,1,{chest:true}));
+const voyagePrizes = [
+  ["sunCoffer","おうごんの たからばこ",2,"M"],
+  ["fernEgg","もりの きょうりゅうの たまご",2,"M"],
+  ["atlasShell","せいざの ほしぞらこうら",5],
+  ["dewWand","ようせいの まほうの つえ",2,"M"],
+  ["frostDiadem","こおりの おうかん",1],
+  ["skyFort","にじの そらのおしろ",2,"XL"],
+  ["worldCup","ぼうけんの トロフィー",2,"M"],
+];
+for (const [id,name,cat] of voyagePrizes)
+  goods[cat].push(product(id,name,0,1,{journey:true}));
 const catalog = new Map(goods.flatMap((list, cat) => list.map((item) => [item.id, { ...item, cat }])));
 const ids = (cat) => goods[cat].map((g) => g.id);
 const lookup = (id) => catalog.get(id);
@@ -284,6 +321,7 @@ const tankSizes = {
   XL: { legend: 1.08, prism: 1.05, shrine: 1, ruins: 1.07 },
 };
 for (const [id, , , , , size, adjust] of [...newScenery, ...newFriends]) tankSizes[size][id] = adjust;
+for (const [id,,,size] of [...chestPrizes,...voyagePrizes]) if (size) tankSizes[size][id] = 1.06;
 for (const [size, entries] of Object.entries(tankSizes)) {
   const [cost, scale] = tankUnits[size];
   for (const [id, adjust] of Object.entries(entries))

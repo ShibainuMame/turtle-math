@@ -27,6 +27,8 @@ function cape() {
 }
 function itemArt(id) {
   if (lookup(id)?.cat === 5) return group("translate(40 40) scale(1.25)", shellTile(id));
+  if (lookup(id)?.journey) return journeyArt(id);
+  if (lookup(id)?.chest) return prizeArt(id);
   const red = "#ff7693",
     gold = "#ffd356";
   switch (id) {
@@ -277,6 +279,7 @@ function store(bag = false, message = "") {
             }
             if (limited[id] !== undefined || missing)
               body += links;
+            body += wishButton(id);
           }
           return `<article><button class="sample kind${lookup(id).cat} ${id}" data-do="preview:${id}" aria-label="${name}を みる">${dresses.includes(id) || id === "wizard" || id === "suit" ? turtle("", id) : svg(itemArt(id))}</button>${name}${sizeTag(lookup(id))}${body}</article>`;
         })
@@ -544,5 +547,83 @@ function mealCard(item) {
  ${stocked ? (recover ? btn("use:" + id, "あげる", "primary") : "<small>おなか いっぱい</small>") : ""}
  ${buyButton && state[routes[pay].wallet] < price ? btn("route:" + pay, token(pay) + routes[pay].name + "へ", "earn") : ""}
  ${buyButton || (!free ? `<small>${cost}　Lv.${level}から</small>` : "")}
+ ${page === "shop" && !free && price ? wishButton(id) : ""}
  </article>`;
+}
+
+// Tiny enamel keepsakes, drawn in the same 80-unit space as shop goods.
+function prizeArt(id) {
+  const gold="#ffca54", honey="#d68640", lilac="#b2a0f6", sea="#64d5d9", rose="#f87ca2";
+  const bead=(x,y,r,c)=>oval(x,y,r,r,c,'stroke="#31596b" stroke-width="2.6"')+
+    oval(x-r*.3,y-r*.36,r*.26,r*.18,white);
+  const star=(x,y,k)=>group(`translate(${x} ${y}) scale(${k})`,
+    paint("M0 -17L5 -6L18 -5L9 4L11 16L0 10L-11 16L-9 4L-18 -5L-5 -6Z",gold)+shine(-4,-4,.45));
+  const plinth=box(12,56,56,16,lilac,ink,7)+box(18,58,44,5,cream,"none")+bead(40,65,5,gold);
+  const leaves=paint("M40 32Q14 33 15 11Q36 9 40 32Q42 5 65 9Q65 30 40 32",mint)+
+    path("M25 19L40 32L55 16M40 32V41","none",ink,2);
+  switch(id){
+    case "novaCap": return paint("M11 55Q-2 36 27 26Q55 15 73 41Q79 55 61 59Z",lilac)+
+      box(11,52,57,12,"#7660c6",ink)+path("M15 41Q19 34 30 33","none",cream,4)+star(49,39,.94);
+    case "pearlComb": return paint("M15 58Q-3 31 16 29Q19 13 32 21Q40 5 49 21Q63 15 64 30Q82 29 65 58Z",pink)+
+      path("M18 34L34 54L28 25M40 20V53M54 25L46 54L63 35","none",white,3)+
+      repeat(7,i=>bead(10+10*i,57-Math.sin(i*Math.PI/6)*5,5,cream))+bead(40,48,10,sea);
+    case "sproutCap": return leaves+paint("M9 56Q13 25 40 31Q65 27 71 56",mint)+
+      box(5,51,70,15,sea,ink,7)+repeat(5,i=>oval(18+i*11,58,2,4,cream))+star(44,42,.5);
+    case "dewGem": return plinth+paint("M40 6Q81 50 40 58Q0 50 40 6",sea)+
+      path("M40 9L33 39L40 56L54 38Z","#7a9fee")+path("M40 9L43 38L27 36Z","#d8ffff")+shine(30,31,.72)+shine(56,18,.7);
+    case "skyBalloons": return path("M17 34Q19 55 40 63L61 32M40 64V28","none",ink,2)+
+      [rose,sea,gold].map((c,i)=>bead([19,61,40][i],[33,33,21][i],16,c)).join("")+star(40,62,.8);
+    case "moonPillow": return paint("M52 9Q5 -2 9 44Q15 84 62 64Q74 58 70 42Q34 62 33 27Q35 16 52 9",gold)+
+      path("M13 45Q22 75 59 59","none",honey,4)+path("M16 35Q20 41 25 35","none",ink)+oval(24,44,6,3,pink)+star(56,26,.77);
+    case "glowLamp": return path("M26 25Q40 -13 54 25","none",ink,5)+
+      paint("M17 30L40 13L63 30L57 63H23Z",lilac)+box(24,29,32,30,gold,ink)+shine(40,44,1)+box(18,61,44,10,sea,ink);
+    case "toyRex": return plinth+group("translate(7 1) scale(.83)",itemArt("baby"))+star(62,22,.47);
+    case "flowerCup": return paint("M49 41Q85 28 67 54L55 58","none")+
+      paint("M10 37H62Q61 74 36 69Q12 70 10 37",sea)+group("translate(14 0) scale(.61)",itemArt("flower"))+
+      group("translate(24 39) scale(.32)",heart)+box(8,66,57,7,cream,ink);
+    case "starGlobe": return bead(40,34,30,"#99cdfb")+path("M14 44Q33 31 68 46Q40 78 14 44",cream)+star(41,30,1)+shine(61,30,.47)+plinth;
+    case "musicBox": return box(12,43,56,28,pink,ink)+group("translate(14 -3) scale(.66)",itemArt("bird"))+
+      box(8,43,64,10,gold,ink)+bead(40,61,6,cream)+path("M62 29V12L72 9","none",ink)+oval(58,29,6,4,ink);
+    case "mintCake": return box(11,32,58,39,pink,ink)+paint("M8 34Q10 16 40 20Q71 17 72 34Q68 48 57 37Q44 52 34 36Q25 46 19 36Q7 46 8 34",cream)+
+      bead(40,16,11,rose)+paint("M29 70V59Q39 39 51 59V70Z",lilac)+bead(44,62,3,gold);
+    case "dreamBoat": return paint("M6 49H74L58 67H23Z",rose)+paint("M36 6V45H9Z",cream)+paint("M42 16V45H69Z",sea)+
+      star(48,13,.5)+repeat(3,i=>bead(26+14*i,57,4,cream))+path("M7 70Q23 63 39 70T73 70","none",sea,5);
+    case "planetRing": return path("M40 6V45M12 19Q38 10 68 19M12 19V37M68 19V52","none",ink,2)+
+      star(12,40,.56)+bead(68,56,8,pink)+bead(39,48,18,lilac)+
+      path("M21 45Q-7 70 41 53Q76 40 56 38","none",gold,5)+shine(46,44,.55);
+    case "tinyWell": return box(17,24,46,36,honey,ink)+box(25,28,30,26,sea,ink)+
+      paint("M6 29Q39 -14 74 29Z",pink)+star(40,19,.64)+box(11,48,58,22,lilac,ink)+
+      path("M13 59H67M28 50V58M47 60V68","none",cream,2)+box(8,44,64,9,gold,ink);
+    case "sunClock": return repeat(10,i=>group("rotate("+36*i+" 40 40)",paint("M30 20L40 3L50 20Z",gold)))+
+      bead(40,40,26,gold)+bead(40,40,20,cream)+path("M40 25V40L51 46","none",ink,4)+bead(40,40,4,rose);
+    case "seaHarp": return repeat(5,i=>path("M"+(23+i*7)+" 24v38","none",ink,2))+
+      paint("M7 17Q29 -1 50 18Q62 25 68 10Q78 59 22 70L11 26H21L28 57Q58 52 59 31Q20 18 7 30Z",gold)+
+      bead(16,18,9,sea)+star(55,53,.68);
+    case "wingKey": return paint("M39 30Q4 6 5 21Q6 44 34 42M41 30Q76 6 75 21Q74 44 46 42",cream)+
+      paint("M35 33V71H59V62H51V55H45V33Z",gold)+bead(40,25,19,gold)+bead(40,25,10,lilac)+shine(40,25,.6);
+    case "mintCup": return paint("M20 19Q-7 12 13 37L31 44M60 19Q87 12 67 37L49 44",gold)+
+      paint("M17 12H63Q63 41 46 46V59H34V46Q17 41 17 12",gold)+box(13,7,54,10,cream,ink)+
+      star(40,30,.73)+plinth;
+  }
+}
+
+function journeyArt(id) {
+  const gem=paint("M40 23L51 36L40 49L29 36Z","#64e6ff")+shine(38,33,.66);
+  switch(id){
+    case "sunCoffer":
+      return box(6,14,68,54,"#ea8b28",ink,12)+box(9,16,62,20,"#ffe873","none",8)+
+        repeat(2,i=>box(14+i*43,16,9,50,"#fff3a1",ink,3))+box(4,32,72,9,"#ffc533",ink,4)+gem+shine(66,13,1);
+    case "fernEgg":
+      return stamp("plant",0,4,.88)+paint("M17 50C15 26 34 -6 47 8S79 69 40 69Q17 69 17 50","#d5ffc0")+
+        oval(37,23,6,8,"#79c682")+oval(25,46,6,8,"#56b18d")+oval(52,44,9,11,"#56b18d")+shine(44,14,.6)+path("M8 61Q40 86 72 61","none","#98603a",6);
+    case "dewWand":
+      return path("M44 30L17 70","none",ink,10)+path("M44 30L17 70","none","#ffd776",5)+
+        repeat(5,i=>group("rotate("+72*i+" 46 27)",oval(46,14,9,12,pink,'stroke="#275e58" stroke-width="2"')))+group("translate(6 -9)",gem)+shine(14,20,.9)+shine(65,56,1);
+    case "frostDiadem":
+      return paint("M7 25L24 40L40 8L56 40L73 25L65 61H15Z","#91dbff")+box(11,51,58,12,"#e2ffff",ink,5)+gem+shine(12,23,.85)+shine(68,23,.85);
+    case "skyFort":
+      return arch()+stamp("fairyKeep",10,8,.77)+repeat(5,i=>oval(12+i*14,66-i%2*4,11,7,"#fff",'stroke="#90bde1" stroke-width="2"'))+shine(39,12,1);
+    case "worldCup":
+      return oval(40,28,34,17,"none",'stroke="#cb8429" stroke-width="7"')+box(34,40,12,26,"#f4ad38",ink,4)+paint("M15 12H65Q63 52 40 52Q17 52 15 12","#ffe270")+box(17,60,46,13,"#96583d",ink,4)+group("translate(0 -5)",gem)+shine(21,14,1);
+  }
 }

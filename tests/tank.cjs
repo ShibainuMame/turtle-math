@@ -18,7 +18,7 @@ for (const src of [
   vm.runInContext(fs.readFileSync(src + ".js", "utf8"), context);
 vm.runInContext(
   `
-assert.equal(ids(2).length,41)
+assert.equal(ids(2).length,62)
 assert.equal(ids(3).length,35)
 for(const i of catalog.values()){
  if([2,3].includes(i.cat)){
@@ -74,7 +74,7 @@ vm.runInContext(
   `
 const sideTest=fresh()
 const large=ids(2).filter(largeDecor)
-assert.equal(large.length,28)
+assert.equal(large.length,29)
 sideTest.items.push(...large,"temple","shell","gold")
 sideTest.tank=["castle","gold","wreck","tree","temple","shell"]
 const migrated=decode(JSON.stringify(sideTest))

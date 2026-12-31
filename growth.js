@@ -2,6 +2,8 @@
 const activities = { stroke: [1, 60000], ball: [2, 60000], lesson: [3, 30000] };
 const letters = [10, 20, 30];
 const shellStyles = {
+  atlasShell: ["せいざ",0,"#352975","#7aaefa"],
+  twinkleShell: ["きらきら", 0, "#4664ad", "#8feae5"],
   plain: ["いつもの", 1, "#4b8b65", "#92d485"],
   petal: ["おはな", 5, "#368965", "#b6ee97"],
   loveShell: ["ハート", 0, "#c5527c", "#ffcede"],
@@ -140,7 +142,7 @@ function stepEvent(l, stage) {
         : "きらきら ハート",
   };
 }
-function grow(s, action, now = Date.now(), mealGain = 1) {
+function grow(s, action, now = Date.now(), mealGain = 1, mini = false) {
   recentStep.delete(s);
   const f = s.friendship,
     old = s.bond;
@@ -155,7 +157,7 @@ function grow(s, action, now = Date.now(), mealGain = 1) {
     if (f.last[action] && now - f.last[action] < wait) return false;
     const variety = old >= 10 && f.last[action] < pace.start ? 6 : 0;
     f.last[action] = now;
-    f.extra += Math.min(gain + variety, Math.max(1, regularHearts - pace.earned));
+    f.extra += Math.min(mini ? 1 : gain + variety, Math.max(1, regularHearts - pace.earned));
   } else {
     memory(s, "feed", now);
     s.feeds++;

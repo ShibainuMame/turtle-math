@@ -386,6 +386,8 @@ function wardrobe() {
           body + (state.friendship.shell === id ? "<small>つかってる</small>" : ""),
           state.friendship.shell === id ? "selected" : "",
         );
+      if (lookup(id)?.journey) return btn("atlas:2",body+"<small>ぼうけん</small>");
+      if (lookup(id)?.chest) return btn("chest",body+"<small>たからばこ</small>");
       if (l) return "<button disabled>" + body + "<small>なかよし Lv." + l + "</small></button>";
       return btn("shopShell:" + id, body + "<small>" + themes[shelf(id)] + " の おみせへ</small>");
     })
@@ -419,6 +421,8 @@ function album() {
     .map((n) => btn("mail:" + n, "おてがみ " + n))
     .join("");
   const rows = Object.entries(f.log)
+    .concat((state.lessons?.journey?.visits || []).map((v,i)=>["voyage_"+i,v.at]))
+    .concat((state.lessons?.treasure?.dates || []).map((date,i)=>["chest_"+i,date]))
     .concat(Object.entries(f.discoveries || {}).map(([id, d]) => ["wonder_" + id, d.first]))
     .concat(Object.entries(f.secrets || {}).map(([id,d]) => ["secret_"+id,d.first]))
     .reverse()
@@ -426,6 +430,11 @@ function album() {
     .map(([k, t]) => {
       const date = t === null ? "ひづけの きろくなし" : new Date(t).toLocaleDateString("ja-JP");
       const snap = f.photos[k];
+      if (k.startsWith("voyage_")) return voyageMemory(+k.slice(7),date);
+      if (k.startsWith("chest_")) {
+        const item = lookup(chestPrizes[Number(k.slice(6))][0]);
+        return `<article class="memory">${goalArt(item)}<div><small>${date}</small>たからばこから ${item.name}</div></article>`;
+      }
       if (k.startsWith("secret_")) {
         const event = secrets.find(s=>s.id===k.slice(7));
         return `<article class="memory">${secretIcon(event)}<div><small>${date}</small>${event.name} を みつけたよ</div>${btn("secret:"+event.id,"みる","primary")}</article>`;

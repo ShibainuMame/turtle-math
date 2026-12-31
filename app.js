@@ -42,7 +42,9 @@ function refreshMenu() {
   return menu;
 }
 function home(message = "", mood = "", food = "", replay = false, layout=state, activityMode=false) {
-  const completed = !replay && !food && claimLessonVisit(page, game);
+  acceptedHost = null;
+  const completed = !replay && !food && claimLessonVisit(page==="atlas" && atlasReturn ? "result" : page, game);
+  atlasReturn=false;
   // Let the current praise (including a name prefix) finish on the home screen.
   const finishing = completed && wonderSpeaking();
   if (finishing) message = $("#praise")?.textContent || "さいごまで がんばったね！";
@@ -56,19 +58,21 @@ function home(message = "", mood = "", food = "", replay = false, layout=state, 
 
   header();
   main.innerHTML = `<section class="home">${scenery(layout)}
- <div class="meters"></div>
+ <div class="meters"></div>${!replay && !activityMode ? chestBadge() : ""}
  <div class="pet"><div class="say">${message}</div>
  ${btn("pet", turtle(mood, state.wear) + '<span class="sr">なでる</span>', "turtle")}</div>
  ${btn("feed", icon("food") + "ごはん", "feed")}
- <nav>${["さんすう", "あそぶ", "ショップ", "もちもの", "きろく"].map((l, i) => btn(["learn", "fun", "shop", "bag", "log"][i], (i === 1 ? ballPic : icon(["learn", "fun", "shop", "bag", "log"][i])) + l)).join("")}</nav></section>`;
+ <nav>${["さんすう<br>ぼうけん！", "あそぶ", "ショップ", "もちもの", "きろく"].map((l, i) => btn(["learn", "fun", "shop", "bag", "log"][i], (i === 1 ? ballPic : icon(["learn", "fun", "shop", "bag", "log"][i])) + (i ? l : "<span>"+l+"</span>"))).join("")}<div class="goals"></div></nav></section>`;
   meters();
   clearTimeout(timer);
   startPool(finishing ? "" : message, finishing ? "" : mood, food);
   if (!food && !replay && !activityMode) wonderVisit(completed);
   if (!replay) planSecret();
+  if (!replay && !activityMode) planAdventure();
   if (completed) {
     playCheerUntil = 0;
-    queueCheer(lessonCheer(game));
+    if (game.host) welcomeBack(game.host);
+    else queueCheer(lessonCheer(game));
   }
   else if (!replay && !food && !activityMode && playCheerUntil > Date.now()) {
     playCheerUntil = 0;
@@ -98,6 +102,7 @@ function home(message = "", mood = "", food = "", replay = false, layout=state, 
   }
 }
 function panel(id, title, body, mood = "") {
+  if (id !== "learn") acceptedHost = null;
   document.body.classList.remove("choosing");
   depart();
   document.body.classList.add("away");
@@ -137,9 +142,11 @@ function settings() {
  }
  <div id="sample" role="status"></div></section>
  ${btn("motion", "うごき " + (state.motion ? "ON" : "OFF"))}
- <small class="release">かめさんの さんすうランド　Ver.0.8.3「いきている せかい」</small>
+ <small class="release">かめさんの さんすうランド　Ver.0.9「さんすう ぼうけん」</small>
  <hr><p>おうちの ひとと いっしょに</p>
  <details class="parent"><summary>保護者用・穴埋めの割合</summary>「まぜる」で通常の10問に含める上限です。解放済みの穴埋めの範囲だけ出題します。0％なら通常計算のみです。<br>${[-1, 0, 2, 4, 5, 10].map((n) => btn("rate:" + n, n < 0 ? "おまかせ" : n * 10 + "%", state.blankRate === n ? "selected" : "")).join("")}</details>
+ <details class="parent"><summary>保護者用・算数のお誘い</summary>
+ ${["なし", "ふつう", "ひかえめ"].map((t,i)=>btn("invitePace:"+i,t,(prefs.invitePace ?? 1)===i?"selected":"")).join("")}</details>
  <details class="parent"><summary>保護者用・ひとやすみ</summary>
  <label><input type="checkbox" id="useBreak" ${prefs.enabled ? "checked" : ""}>インターバルを使う</label><br>
  <label>完了回数 <input id="times" type="number" min="1" max="99" value="${prefs.limit}"> 回</label>
@@ -171,6 +178,7 @@ function log() {
     "log",
     "きろく",
     `ぜんぶで ${state.total} まい ・ ごはん ${state.feeds} かい ・ なかよし Lv.${state.bond}
+ ${miniReport()}
  ${routes
    .map(
      ({ name, stages }, r) =>
@@ -257,6 +265,37 @@ document.onclick = (e) => {
   )
     effect("tap");
   const actions = {
+    chest: chestPage,
+    openChest,
+    prizeBag: () => {
+      cat = lookup(v).cat;
+      store(true);
+      $('[data-do="use:'+v+'"]')?.scrollIntoView({block:"center"});
+    },
+    lengthMode: () => {
+      miniMode = v === "3";
+      choose(true);
+    },
+    invitePace: () => {
+      lessonData(state).invitePace = +v;
+      nextInvite = 0;
+      save();
+      document.querySelectorAll('[data-do^="invitePace:"]').forEach(el =>
+        el.classList.toggle("selected", el.dataset.do === action));
+    },
+    wish: () => toggleWish(v),
+    goal: () => openGoal(v),
+    later: () => drawGoals(),
+    atlas: () => showAtlas(v==="" || v==null ? undefined : +v),
+    visit: () => showAtlas(worldAt(+v),+v),
+    narrate: () => speak(itinerary[+v][2]),
+    adventure: () => startAdventure(+v),
+    goalShop: () => {
+      cat = shelf(v);
+      pay = goalFor(v).richest;
+      store();
+      $('[data-do="preview:'+v+'"]')?.scrollIntoView({block:"center"});
+    },
     secrets: secretBook,
     keepsakes: giftBook,
     skipWonder,
@@ -404,6 +443,7 @@ document.onclick = (e) => {
       $("#breakResult").textContent = "設定を反映しました。";
     },
     learn: () => {
+      if (page !== "result") miniMode = false;
       if (page !== "result") {
         training = mixed = false;
         level = table = 0;
