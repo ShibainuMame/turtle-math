@@ -146,7 +146,7 @@ function arrival(i){
   return `<div class="arrival"><div class="crossing">${turtle("happy",state.wear)}${placeIcon(id)}</div>
     ${encounter(event)}<strong>${name}</strong><br>${line}
     ${visit.bonus?"<small>おすすめの "+routes[visit.r].name+" に ちょうせん！ すてき！</small>":""}
-    ${btn("narrate:"+i,"よむ")}</div>`;
+    ${btn("narrate:"+i,"おはなしを きく","primary")}</div>`;
 }
 function journeyResult(g){
   const i=g.voyageStep;

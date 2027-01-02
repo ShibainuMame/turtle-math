@@ -37,6 +37,7 @@ html = html.replace('<link rel="stylesheet" href="style.css" />', f"<style>{css}
 def include(match):
     script = (root / match[1]).read_text(encoding="utf-8")
     if match[1] == "voice.js":
+        names.extend(f"story/{i:02}.mp3" for i in range(1,72))
         clips = {
             name: "data:audio/mpeg;base64," + base64.b64encode((voice_dir / name).read_bytes()).decode()
             for name in names

@@ -61,6 +61,7 @@ function drawSwimmer(p) {
   }
 }
 function depart() {
+  if (typeof closeStory === "function") closeStory();
   stopAdventure();
   clearTimeout(cheerTimer);
   stopSecret();

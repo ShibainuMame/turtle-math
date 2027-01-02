@@ -363,6 +363,7 @@ for (const [scene, texts] of Object.entries(lines)) {
 }
 let currentVoice = null;
 function stopVoice() {
+  if (typeof releaseStory === "function") releaseStory();
   if (currentVoice) {
     const old = currentVoice;
     currentVoice = null;

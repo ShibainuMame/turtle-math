@@ -142,7 +142,7 @@ function settings() {
  }
  <div id="sample" role="status"></div></section>
  ${btn("motion", "うごき " + (state.motion ? "ON" : "OFF"))}
- <small class="release">かめさんの さんすうランド　Ver.0.9「さんすう ぼうけん」</small>
+ <small class="release">かめさんの さんすうランド　Ver.0.9.1「ぼうけんのおはなし」</small>
  <hr><p>おうちの ひとと いっしょに</p>
  <details class="parent"><summary>保護者用・穴埋めの割合</summary>「まぜる」で通常の10問に含める上限です。解放済みの穴埋めの範囲だけ出題します。0％なら通常計算のみです。<br>${[-1, 0, 2, 4, 5, 10].map((n) => btn("rate:" + n, n < 0 ? "おまかせ" : n * 10 + "%", state.blankRate === n ? "selected" : "")).join("")}</details>
  <details class="parent"><summary>保護者用・算数のお誘い</summary>
@@ -260,7 +260,7 @@ document.onclick = (e) => {
   if (!action || (wonderGuard && action !== "skipWonder")) return;
   const [a, v] = action.split(":");
   if (
-    !["friend", "preview", "nature", "song", "start", "rehearse", "pet"].includes(a) &&
+    !["narrate", "visit", "friend", "preview", "nature", "song", "start", "rehearse", "pet"].includes(a) &&
     (page !== "quiz" || !["key", "next"].includes(a))
   )
     effect("tap");
@@ -287,8 +287,8 @@ document.onclick = (e) => {
     goal: () => openGoal(v),
     later: () => drawGoals(),
     atlas: () => showAtlas(v==="" || v==null ? undefined : +v),
-    visit: () => showAtlas(worldAt(+v),+v),
-    narrate: () => speak(itinerary[+v][2]),
+    visit: () => { showAtlas(worldAt(+v),+v); openStory(+v); },
+    narrate: () => openStory(+v),
     adventure: () => startAdventure(+v),
     goalShop: () => {
       cat = shelf(v);
